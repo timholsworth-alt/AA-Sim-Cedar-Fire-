@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.timholsworth.aa230",
+  "appName": "AA 230 Trainer",
+  "webDir": "www",
+  "backgroundColor": "#151715",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}
