@@ -1,0 +1,50 @@
+# Builds the native apps whenever the trainer or the app wrapper changes.
+#  • Android: a debug APK you can install on any Android phone or tablet
+#    (Actions → latest run → Artifacts → aa230-android-debug).
+#  • iOS: a simulator build that proves the Xcode project compiles. Putting it
+#    on a real iPhone/iPad needs an Apple Developer account (see app/README.md).
+name: App build
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'icons/**', 'app/**', '.github/workflows/app-build.yml']
+  pull_request:
+    paths: ['index.html', 'icons/**', 'app/**', '.github/workflows/app-build.yml']
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run build && npx cap sync android
+      - name: Build debug APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aa230-android-debug
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios:
+    runs-on: macos-15
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: npm run build && npx cap sync ios
+      - name: Build for the iOS simulator (no signing)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}

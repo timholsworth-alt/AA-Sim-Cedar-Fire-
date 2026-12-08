@@ -8,6 +8,15 @@ Open the GitHub Pages address for this repository in **Chrome or Edge**, click *
 - Hold a radio key (mouse, **Space**, or number keys **1–7**) and talk. Your call goes out when you release.
 - **Scripts** shows the standard wording for every call. **End** shows your report card.
 
+## Install it as an app
+- **Computer (Chrome or Edge):** open the site, then click the install icon at the right end of the address bar. It opens in its own window with its own icon.
+- **Android:** open the site in Chrome → ⋮ menu → **Install app** (or Add to Home screen).
+- **iPad / iPhone:** open the site in Safari → Share → **Add to Home Screen**. Voice recognition in Safari is less reliable than Chrome; the native app in `app/` fixes that.
+
+Once installed, the trainer loads offline after the first launch. Speech recognition still needs a connection.
+
+The native iOS/Android version lives in [`app/`](app/README.md).
+
 ## Publish or update
 1. Upload `index.html` to the repository root (Add file → Upload files → Commit changes). The file must be named exactly `index.html`.
 2. Settings → Pages → Deploy from a branch → `main` / root.

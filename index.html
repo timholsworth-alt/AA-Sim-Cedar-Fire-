@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cedar Fire — Air Attack 230</title>
+<!-- Installable app (PWA) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#272B27">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AA 230">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
@@ -1556,7 +1565,15 @@ async function requestMic(){
   if(pp&&pp.allowsFeature&&!pp.allowsFeature('microphone')){
     MIC.blocked=true;micUnavailable('This page isn’t allowed to use the microphone inside this window.',false);return false;}
   if(MIC.requesting)return false;
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  if(window.NATIVE_SPEECH){
+    // App build: the device's own speech recognizer owns the microphone, so
+    // there is no web audio stream (and no level meter) to open alongside it.
+    MIC.requesting=true;heardShow('Allow the microphone and speech recognition when asked…',true);
+    let ok=false;try{ok=await window.NATIVE_SPEECH.requestPermission();}catch(e){mlog('native permission error: '+e);}
+    MIC.requesting=false;
+    if(!ok){MIC.deniedAt=Date.now();mlog('native permission declined');
+      micUnavailable('Microphone or speech recognition is turned off for this app. Turn both on in Settings.',true);return false;}
+  } else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
     MIC.requesting=true;
     heardShow('Allow the microphone when your browser asks…',true);
     $('micBtn').textContent='Waiting for permission…';$('micBtn').disabled=true;
@@ -1649,6 +1666,7 @@ function micWarm(){
   if(!micUsable()||speaking||speechQ.length)return;
   MIC.hold=false;
   if(MIC.cold||document.hidden||S.userPaused)return;
+  if(window.NATIVE_SPEECH&&!MIC.active)return;   // app build: a session opens when you key
   recStart();
 }
 function micHoldForTTS(){
@@ -4667,6 +4685,15 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
   }catch(e){}
 })();
 
+</script>
+<script>
+// Installable app: register the service worker on the hosted site only
+// (not inside the native app build, a preview frame or a local file).
+(function(){
+  if(!('serviceWorker' in navigator)||window.Capacitor||location.protocol!=='https:')return;
+  try{if(window.top!==window.self)return;}catch(e){return;}
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+})();
 </script>
 </body>
 </html>
