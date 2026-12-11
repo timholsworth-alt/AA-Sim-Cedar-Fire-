@@ -237,6 +237,11 @@ button{font:inherit;color:inherit;}
 #diffRow .tbtn{font-size:14px;padding:5px 12px;color:var(--placard);}
 #diffRow .tbtn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1b1b;font-weight:600;}
 #diffDesc{flex-basis:100%;font-size:12.5px;line-height:1.45;color:var(--muted);min-height:1.45em;}
+#fireRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px;max-width:52ch;}
+#fireRow .dl{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;color:var(--muted);margin-right:4px;}
+#fireRow .tbtn{font-size:14px;padding:5px 12px;color:var(--placard);}
+#fireRow .tbtn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1b1b;font-weight:600;}
+#fireDesc{flex-basis:100%;font-size:12.5px;line-height:1.45;color:var(--muted);}
 #diffTag{color:var(--amber)!important;}
 
 @media (max-width:860px){
@@ -339,8 +344,9 @@ button{font:inherit;color:inherit;}
   <div class="inner">
     <h1>Cedar Fire</h1>
     <div class="who">Air Attack 230, back seat of the OV-10</div>
-    <p>A timber understory fire is running upslope off Ridgeline Road with homes on the north side. Tankers 88 and 89 and Copter 5 Bravo Tango are on the order.</p>
+    <p id="introBlurb">A timber understory fire is running upslope off Ridgeline Road with homes on the north side. Tankers 88 and 89 and Copter 5 Bravo Tango are on the order.</p>
     <p>Make your 12- and 7-mile calls in the blind on Air Tactics 4, 122.925 and Rotor Victor, in that order. Then clear aircraft in with all five components, give target descriptions, and clear tankers to drop on final. Every call is graded against the CAL FIRE CSAS standard scripts.</p>
+    <div id="fireRow"><span class="dl">Fire</span><div id="fireDesc"></div></div>
     <div id="scnRow">Scenario <b id="scnCode"></b>
       <button class="tbtn" type="button" data-scn="random" aria-pressed="false">Random</button>
       <button class="tbtn" type="button" data-scn="standard" aria-pressed="false">Standard</button>
@@ -395,6 +401,234 @@ button{font:inherit;color:inherit;}
 
 <div class="modal" id="progress"></div>
 
+<!-- Every fire the sim can fly. Each entry is the place itself: names, map, fuel,
+     weather ranges and the radio vocabulary for its names. The code reads this
+     block (see SC below); add a fire by adding an entry. -->
+<script type="application/json" id="scenario-data">
+{
+  "fires": [
+    {
+      "id": "cedar",
+      "name": "Cedar Fire",
+      "atgs": "Cedar Air Attack",
+      "inc": "Cedar",
+      "area": "Cedar Ridge",
+      "pick": "Timber understory on a midslope. The head runs upslope with homes off the left flank; the wind shift turns it onto them.",
+      "blurb": "A timber understory fire is running upslope off Ridgeline Road with homes on the north side.",
+      "road": "Ridgeline Road",
+      "roadAbbr": "Ridgeline Rd",
+      "roadWord": "Ridgeline",
+      "dip": "Pilgrim Pond",
+      "dipWhere": "southwest of the fire",
+      "eng": "2362",
+      "engFrom": "west",
+      "engToward": "east",
+      "keep": "south",
+      "across": "north",
+      "divert": "Smartsville",
+      "n412From": "southeast",
+      "n412Stay": "south",
+      "fuelDesc": "timber understory",
+      "pos": "midslope",
+      "run": " upslope",
+      "ros": "moderate",
+      "covNote": "timber litter and understory",
+      "headNote": "a running head in timber",
+      "cov": {"flank": 4, "head": 6},
+      "covHelp": "Timber litter and understory is coverage level 4; use 6 on a running head. A full S-2T load lays about 320 ft at coverage level 4 and 140 ft at coverage level 6.",
+      "treesWord": "timber",
+      "map": {
+        "road": [
+          [-6000, -300],
+          [-3000, -420],
+          [-1400, -520],
+          [-600, -475],
+          [-100, -488],
+          [500, -520],
+          [1300, -700],
+          [2600, -1100],
+          [6000, -1600]
+        ],
+        "roadLabel": [-1500, -528],
+        "homes": [
+          {"x": -185, "z": -426, "rot": 0.03},
+          {"x": -105, "z": -429, "rot": -0.04},
+          {"x": -25, "z": -433, "rot": 0.05}
+        ],
+        "homesLabel": [-105, -540],
+        "drive": -58,
+        "pond": {"x": -1150, "z": 660, "r": 165},
+        "engine": {"x": -560, "z": -478, "rot": -0.05, "to": [-262, -480]},
+        "power": {"x0": -1650, "x1": 1550, "off": -34, "label": [700, -640]}
+      },
+      "terrain": {"amp": 620, "ridge": 240, "tx": 0.032, "tz": -0.032, "rock": 780, "bare": 770},
+      "fuel": {
+        "spread": 1,
+        "flame": 1,
+        "trees": "conifer",
+        "density": 0.92,
+        "cover0": 0.37,
+        "coverW": 0.16,
+        "grassMax": 0.34,
+        "grassSlope": 0.22,
+        "brushMax": 0.42,
+        "rock": [112, 106, 93],
+        "grass": [150, 133, 84],
+        "brush": [90, 94, 56],
+        "floor": [60, 70, 42]
+      },
+      "wx": {
+        "std": {"altimV": 3002, "elev": 1500, "dir": 220, "wind": 12, "shiftDir": 175, "temp": 94, "rh": 8},
+        "elevs": [1000, 1500, 2000, 2500, 3000, 3500],
+        "dirs": [215, 220, 225],
+        "winds": [8, 9, 10, 11, 12, 13, 14, 15],
+        "shifts": [165, 170, 175, 180, 185, 190, 195],
+        "temp": [85, 18],
+        "rh": [6, 10]
+      },
+      "rx": {
+        "inc": "cedar",
+        "area": "cedar\\s*ridge",
+        "road": "ridgeline",
+        "dip": "pilgrim",
+        "vic": "grass\\s*valley|nevada\\s*county"
+      },
+      "norm": [["\\bseeder\\b", "cedar"], ["\\bridge\\s+line\\b", "ridgeline"]],
+      "vocab": [
+        [
+          "\\b(?:cedar|seeder|ceder|seater|cedars)\\s+(?:air\\s*(?:attack|tack|attach|tac|tak|track)|airtac|airtack)\\b",
+          "cedar air attack",
+          "Cedar Air Attack"
+        ],
+        ["\\bpilgrim(?:'?s)?\\s+(?:pawn|pawns|pawned|palm|palms|pon|pound|pond)\\b", "pilgrim pond", "Pilgrim Pond"],
+        [
+          "\\b(?:ridge\\s*line|rich\\s*line|bridge\\s*line|ridgeland|ridge\\s+lion)\\s+(?:road|rd)\\b",
+          "ridgeline road",
+          "Ridgeline Road"
+        ],
+        ["\\b(?:seeder|ceder)\\b", "cedar", "Cedar"],
+        ["\\bcedar\\s+bridge\\b", "cedar ridge", "Cedar Ridge"],
+        ["\\b(?:smarts\\s+ville|smart\\s+ville|smartville)\\b", "smartsville", "Smartsville"]
+      ],
+      "rosLong": "moderate to rapid"
+    },
+    {
+      "id": "spenceville",
+      "name": "Spenceville Fire",
+      "atgs": "Spenceville Air Attack",
+      "inc": "Spenceville",
+      "area": "Dry Creek",
+      "pick": "Annual grass and oak woodland on rolling ground. A north wind drives a fast head with homes off the right flank; light coverage levels lay long lines.",
+      "blurb": "A grass fire is running through oak woodland off Oak Knoll Road on a north-northwest wind, with homes on the south side.",
+      "road": "Oak Knoll Road",
+      "roadAbbr": "Oak Knoll Rd",
+      "roadWord": "Oak Knoll",
+      "dip": "Fairview Pond",
+      "dipWhere": "northwest of the fire",
+      "eng": "2381",
+      "engFrom": "east",
+      "engToward": "west",
+      "keep": "north",
+      "across": "south",
+      "divert": "Penn Valley",
+      "n412From": "northeast",
+      "n412Stay": "north",
+      "fuelDesc": "grass and oak woodland",
+      "pos": "on rolling ground",
+      "run": "",
+      "ros": "rapid",
+      "covNote": "grass under oak",
+      "headNote": "a running head in grass",
+      "cov": {"flank": 2, "head": 3},
+      "covHelp": "Grass under oak is coverage level 2; use 3 on a running head. Light coverage stretches a load: a full S-2T lays about 690 ft at coverage level 2 and 460 ft at coverage level 3. Grass runs fast, so anchor and keep the line moving.",
+      "treesWord": "oak woodland",
+      "map": {
+        "road": [
+          [-6000, 760],
+          [-3000, 620],
+          [-1200, 520],
+          [-500, 476],
+          [-250, 480],
+          [100, 494],
+          [800, 556],
+          [2400, 780],
+          [6000, 1120]
+        ],
+        "roadLabel": [-1500, 556],
+        "homes": [{"x": -336, "z": 412, "rot": 0.04}, {"x": -260, "z": 421, "rot": -0.03}, {"x": -184, "z": 428, "rot": 0.05}],
+        "homesLabel": [-260, 535],
+        "drive": 58,
+        "pond": {"x": -900, "z": -860, "r": 150},
+        "engine": {"x": 300, "z": 512, "rot": 3.05, "to": [-110, 486]},
+        "power": {"x0": -1700, "x1": 1500, "off": 34, "label": [700, 622]}
+      },
+      "terrain": {"amp": 300, "ridge": 110, "tx": 0.006, "tz": 0.012, "rock": 620, "bare": 600},
+      "fuel": {
+        "spread": 1.45,
+        "flame": 0.75,
+        "trees": "oak",
+        "density": 0.55,
+        "cover0": 0.48,
+        "coverW": 0.14,
+        "grassMax": 0.46,
+        "grassSlope": 0.6,
+        "brushMax": 0.53,
+        "rock": [138, 126, 104],
+        "grass": [186, 161, 102],
+        "brush": [162, 143, 90],
+        "floor": [112, 108, 66]
+      },
+      "wx": {
+        "std": {"altimV": 3008, "elev": 1000, "dir": 335, "wind": 14, "shiftDir": 30, "temp": 91, "rh": 12},
+        "elevs": [500, 1000, 1500],
+        "dirs": [330, 335, 340],
+        "winds": [10, 11, 12, 13, 14, 15, 16, 17],
+        "shifts": [20, 25, 30, 35, 40],
+        "temp": [80, 16],
+        "rh": [8, 10]
+      },
+      "rx": {
+        "inc": "spenceville",
+        "area": "dry\\s*creek",
+        "road": "oak\\s*knoll",
+        "dip": "fairview",
+        "vic": "spenceville|grass\\s*valley|nevada\\s*county|yuba\\s*county|penn\\s*valley|smartsville"
+      },
+      "norm": [
+        ["\\bspencer\\s*ville\\b", "spenceville"],
+        ["\\bspence\\s+ville\\b", "spenceville"],
+        ["\\boak\\s+(?:noll|nole|knowle|null|nol|knol)\\b", "oak knoll"],
+        ["\\bfair\\s+view\\b", "fairview"]
+      ],
+      "vocab": [
+        [
+          "\\b(?:spenceville|spencerville|spence\\s+ville|spencer\\s+ville|spenseville|spencer\\s+bill|spence\\s+bill|spencer\\s+vill)\\s+(?:air\\s*(?:attack|tack|attach|tac|tak|track)|airtac|airtack)\\b",
+          "spenceville air attack",
+          "Spenceville Air Attack"
+        ],
+        [
+          "\\b(?:spencerville|spence\\s+ville|spencer\\s+ville|spenseville|spencer\\s+bill|spence\\s+bill)\\b",
+          "spenceville",
+          "Spenceville"
+        ],
+        [
+          "\\b(?:oak\\s*(?:knoll|noll|nole|knowle|null|nol|knol)|okay\\s+knoll)\\s+(?:road|rd)\\b",
+          "oak knoll road",
+          "Oak Knoll Road"
+        ],
+        [
+          "\\b(?:fair\\s*view|fairy\\s+view)\\s+(?:pawn|pawns|pawned|palm|palms|pon|pound|pond)\\b",
+          "fairview pond",
+          "Fairview Pond"
+        ],
+        ["\\bdry\\s+(?:creak|crick)\\b", "dry creek", "Dry Creek"],
+        ["\\b(?:pen|pin)\\s+valley\\b", "penn valley", "Penn Valley"]
+      ],
+      "rosLong": "rapid"
+    }
+  ]
+}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
@@ -424,6 +658,45 @@ function dirName(c){return ['north','northeast','east','southeast','south','sout
 function dirAbbr(c){return ['N','NE','E','SE','S','SW','W','NW'][Math.round(((c%360)+360)%360/45)%8];}
 
 // ════════════════════════════════════════════════════════════════════
+//  FIRE — the place itself: names, map, fuel, the weather ranges its runs
+//  draw from, and the radio vocabulary for its names. All of it comes from
+//  the scenario-data JSON block, so a second build (or a port) can read the
+//  same file. Selection: URL ?fire= beats localStorage 'atgsFire'; with
+//  neither, the first fire in the data (Cedar).
+// ════════════════════════════════════════════════════════════════════
+const SC=(function(){
+  let fires=[];
+  try{fires=JSON.parse(document.getElementById('scenario-data').textContent).fires||[];}catch(e){console.error('Scenario data could not be read',e);}
+  let want=null,src='default';
+  try{const q=new URLSearchParams(location.search).get('fire');if(q){want=q;src='url';}}catch(e){}
+  if(want==null){try{const v=localStorage.getItem('atgsFire');if(v){want=v;src='storage';}}catch(e){}}
+  const id=String(want||'').trim().toLowerCase(),f=fires.find(x=>x.id===id)||fires[0],hs=f.map.homes;
+  return Object.assign({},f,{src,
+    list:fires.map(a=>({id:a.id,name:a.name,pick:a.pick})),
+    homeC:{x:hs.reduce((s,o)=>s+o.x,0)/hs.length,z:hs.reduce((s,o)=>s+o.z,0)/hs.length},   // centroid of the homes
+    normFix:(f.norm||[]).map(([r,t])=>[new RegExp(r,'g'),t]),                               // speech slips on this fire's names
+    // Select a fire by id and reload into it
+    choose(v){
+      let u=null;try{u=new URL(location.href);}catch(e){}
+      if(u&&u.searchParams.has('fire')){u.searchParams.set('fire',v);location.replace(u.href);return;}
+      try{localStorage.setItem('atgsFire',v);location.reload();}
+      catch(e){if(u){u.searchParams.set('fire',v);location.replace(u.href);}}
+    }});
+})();
+const TERR=SC.terrain,FUEL=SC.fuel;
+// The page's own words for this fire, and the fire picker on the intro card
+(function(){
+  document.title=SC.name+' — Air Attack 230';
+  const sh=document.querySelector('#side .inc h1');if(sh&&sh.firstChild)sh.firstChild.nodeValue=SC.name;
+  const ih=document.querySelector('#intro h1');if(ih)ih.textContent=SC.name;
+  const bl=$('introBlurb');if(bl)bl.textContent=SC.blurb+' Tankers 88 and 89 and Copter 5 Bravo Tango are on the order.';
+  const row=$('fireRow'),desc=$('fireDesc');if(!row)return;
+  SC.list.forEach(a=>{const b=document.createElement('button');b.className='tbtn';b.type='button';b.textContent=a.name;
+    b.setAttribute('aria-pressed',String(a.id===SC.id));if(a.id!==SC.id)b.addEventListener('click',()=>SC.choose(a.id));row.insertBefore(b,desc);});
+  if(desc)desc.textContent=SC.pick;
+})();
+
+// ════════════════════════════════════════════════════════════════════
 //  SCENARIO — every value that changes from run to run, in one place.
 //  Everything else (parser, grading, hints, readbacks, HUD, scripts) reads
 //  SCN; nothing else holds a scenario number. 'standard' is the v3.3 fire
@@ -431,20 +704,21 @@ function dirAbbr(c){return ['N','NE','E','SE','S','SW','W','NW'][Math.round(((c%
 //  character) that replays the same scenario wherever it is entered.
 //  Selection: URL ?scn= beats localStorage 'cedarScn' ('standard' |
 //  'random' | a code); with neither set, a new random scenario.
-//  The 3D world (terrain, homes, road, pond) is the same in every scenario;
+//  The 3D world (terrain, homes, road, pond) and the ranges below come from
+//  the selected fire (SC); a code replays the same conditions on that fire.
 //  altitudes are the nominal MSL stack used on the radio and the HUD.
 // ════════════════════════════════════════════════════════════════════
 const SCN=(function(){
   const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';               // no I, O, 0 or 1
   const ALTIMS=[];for(let v=2980;v<=3020;v++)if(v!==3000)ALTIMS.push(v);   // 29.80–30.20; 30.00 is left out ("3000" reads as an altitude)
-  const ELEVS=[1000,1500,2000,2500,3000,3500];               // foothill fire elevations, 500-ft steps
+  const ELEVS=SC.wx.elevs;                                   // fire elevations, 500-ft steps
   // Wind from 215–225: the head runs 035–045 upslope with the homes off the left flank. Tested and
   // rejected: 230–250 (head 050–070). With this fixed layout the homes sit behind the left flank
   // and the model tactics (left flank, then the head after the shift) lose homes at moderate wind.
-  const DIRS=[215,220,225];
-  const WINDS=[8,9,10,11,12,13,14,15];                       // mph
-  const SHIFTS=[165,170,175,180,185,190,195];                // the wind shift turns the head (345–015) onto the homes
-  const STD={mode:'standard',std:true,code:'STANDARD',altimV:3002,elev:1500,dir:220,wind:12,shiftDir:175,temp:94,rh:8};
+  const DIRS=SC.wx.dirs;                                     // Cedar: 215, 220, 225
+  const WINDS=SC.wx.winds;                                   // mph
+  const SHIFTS=SC.wx.shifts;                                 // the wind shift turns the head (345–015) onto the homes
+  const STD=Object.assign({mode:'standard',std:true,code:'STANDARD'},SC.wx.std);   // Cedar: v3.3 exactly
   function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
   function checkCh(d){let c=0;for(let i=0;i<4;i++)c+=(2*i+1)*AB.indexOf(d[i]);return AB[c%32];}
   function encode(n){n=(n>>>0)&0xFFFFF;let d='';for(let i=0;i<4;i++){d=AB[n&31]+d;n>>>=5;}return d+checkCh(d);}
@@ -456,7 +730,7 @@ const SCN=(function(){
   function gen(n,mode){
     const r=rng(Math.imul(n+1,0x9E3779B1)^0x5CE7A11),pk=a=>a[Math.floor(r()*a.length)];
     return {mode,std:false,code:encode(n),altimV:pk(ALTIMS),elev:pk(ELEVS),dir:pk(DIRS),wind:pk(WINDS),shiftDir:pk(SHIFTS),
-      temp:85+Math.floor(r()*18),rh:6+Math.floor(r()*10)};
+      temp:SC.wx.temp[0]+Math.floor(r()*SC.wx.temp[1]),rh:SC.wx.rh[0]+Math.floor(r()*SC.wx.rh[1])};
   }
   function build(o){
     const x=Object.assign({},o);
@@ -498,23 +772,24 @@ const SCN=(function(){
 })();
 
 // ════════════════════════════════════════════════════════════════════
-//  GEOGRAPHY — one coherent place, used by every system
+//  GEOGRAPHY — one coherent place, used by every system (from SC.map).
+//  Cedar, for reference:
 //  Fire on a midslope; head runs NE upslope; homes on Ridgeline Rd to the
 //  north (threatened from the left flank); E-2362 staged west on the road;
 //  Pilgrim Pond to the southwest, away from the head, for bucket work.
 // ════════════════════════════════════════════════════════════════════
 const WORLD={size:12000,seg:256,nocomR:3000,icomR:4800,holdR:3700,spawnR:6300,
   aaR:1250,aaAGL:762,orbitPeriod:58};
-const POND={x:-1150,z:660,r:165};
-const ROAD=[[-6000,-300],[-3000,-420],[-1400,-520],[-600,-475],[-100,-488],[500,-520],[1300,-700],[2600,-1100],[6000,-1600]];
-const HOUSES=[{x:-185,z:-426,rot:.03},{x:-105,z:-429,rot:-.04},{x:-25,z:-433,rot:.05}];
-const ENGINE={x:-560,z:-478,rot:-.05};
+const POND=SC.map.pond;          // dip site
+const ROAD=SC.map.road;          // the road the homes sit on, west to east
+const HOUSES=SC.map.homes;
+const ENGINE=SC.map.engine;      // the IC's engine: staged position and where it advances to
 let POND_H=0, FIRE_H=0, FIRE_TOP=0;
 
 function rawH(x,z){
   const n=fbm(x/2900+11.3,z/2900+4.7,5);
   const r=1-Math.abs(fbm(x/1800+3.1,z/1800+9.2,4)*2-1);
-  return n*620+r*r*240+(x-z)*0.032;      // regional tilt: uphill to the NE
+  return n*TERR.amp+r*r*TERR.ridge+x*TERR.tx+z*TERR.tz;      // regional tilt (Cedar: uphill to the NE)
 }
 function roadDist(x,z){
   let best=1e9;
@@ -539,22 +814,22 @@ function groundColor(x,z){
   const sl=Math.hypot(hAt(x+e,z)-hAt(x-e,z),hAt(x,z+e)-hAt(x,z-e))/(2*e);
   const fuel=fbm(x/950+40,z/950-12,4), patch=fbm(x/240+7,z/240+3,3), fine=vnoise(x/38,z/38);
   let r,g,b;
-  if(h>780||sl>.72){                               // rock and scree on the steep/high ground
-    const k=.8+patch*.25; r=112*k;g=106*k;b=93*k;
-  } else if(fuel<.34&&sl<.22){                     // dry grass flats
-    const k=.84+patch*.22; r=150*k;g=133*k;b=84*k;
-  } else if(fuel<.42){                             // open understory / brush transition
-    const k=.8+patch*.28; r=90*k;g=94*k;b=56*k;
-  } else {                                         // timber floor: duff and needle cast
-    const k=.7+patch*.3; r=60*k;g=70*k;b=42*k;
+  if(h>TERR.rock||sl>.72){                               // rock and scree on the steep/high ground
+    const k=.8+patch*.25; r=FUEL.rock[0]*k;g=FUEL.rock[1]*k;b=FUEL.rock[2]*k;
+  } else if(fuel<FUEL.grassMax&&sl<FUEL.grassSlope){ // dry grass
+    const k=.84+patch*.22; r=FUEL.grass[0]*k;g=FUEL.grass[1]*k;b=FUEL.grass[2]*k;
+  } else if(fuel<FUEL.brushMax){                   // open understory / brush transition
+    const k=.8+patch*.28; r=FUEL.brush[0]*k;g=FUEL.brush[1]*k;b=FUEL.brush[2]*k;
+  } else {                                         // under canopy: duff and needle cast, or oak litter
+    const k=.7+patch*.3; r=FUEL.floor[0]*k;g=FUEL.floor[1]*k;b=FUEL.floor[2]*k;
   }
   const f=.9+fine*.2;
   return [clamp(r*f,0,255),clamp(g*f,0,255),clamp(b*f,0,255)];
 }
 function isTimber(x,z){
-  const h=hAt(x,z);if(h>770)return 0;
+  const h=hAt(x,z);if(h>TERR.bare)return 0;
   const fuel=fbm(x/950+40,z/950-12,4);
-  return clamp((fuel-.37)/.16,0,1);
+  return clamp((fuel-FUEL.cover0)/FUEL.coverW,0,1);
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -644,7 +919,7 @@ function drawRoadAndFeatures(g,w2t,k){
     const [a,b]=w2t(hs.x,hs.z);
     g.fillStyle='rgba(150,138,96,.95)';g.beginPath();g.ellipse(a,b,46*k,38*k,0,0,TAU);g.fill();
     g.strokeStyle='rgba(190,175,135,1)';g.lineWidth=Math.max(1.5,6*k);
-    const [c,d]=w2t(hs.x,hs.z-58);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();
+    const [c,d]=w2t(hs.x,hs.z+SC.map.drive);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();
   });
   const [pa,pb]=w2t(POND.x,POND.z);
   g.fillStyle='rgba(120,110,80,1)';g.beginPath();g.arc(pa,pb,(POND.r+22)*k,0,TAU);g.fill();
@@ -652,25 +927,26 @@ function drawRoadAndFeatures(g,w2t,k){
 }
 
 function buildTrees(){
-  // Individual conifers as instanced cones: thousands of real 3D crowns.
+  // Individual trees as instances: conifers as cones, oaks as round crowns.
   const cand=[];
   for(let i=0;i<70000&&cand.length<12500;i++){
     const ang=rnd()*TAU,rad=Math.sqrt(rnd())*5600;
     const x=Math.cos(ang)*rad,z=Math.sin(ang)*rad,t=isTimber(x,z);
-    if(rnd()>t*0.92)continue;
+    if(rnd()>t*FUEL.density)continue;
     if(roadDist(x,z)<34)continue;
     if(Math.hypot(x-POND.x,z-POND.z)<POND.r+55)continue;
     if(HOUSES.some(hs=>Math.hypot(x-hs.x,z-hs.z)<70))continue;
     cand.push([x,z]);
   }
-  const geo=new THREE.ConeGeometry(1,1,7,1);geo.translate(0,.5,0);
+  const oak=FUEL.trees==='oak',geo=oak?new THREE.IcosahedronGeometry(1,1):new THREE.ConeGeometry(1,1,7,1);
+  if(oak){geo.translate(0,1,0);geo.scale(1,.5,1);}else geo.translate(0,.5,0);
   const mat=new THREE.MeshLambertMaterial({color:0xffffff});
   treeMesh=new THREE.InstancedMesh(geo,mat,cand.length);
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),col=new THREE.Color();
   cand.forEach(([x,z],i)=>{
-    const hgt=22+rnd()*20,rad=hgt*(.26+rnd()*.08);
+    const hgt=oak?9+rnd()*7:22+rnd()*20,rad=hgt*(oak?.42+rnd()*.14:.26+rnd()*.08);
     ps.set(x,hAt(x,z)-1,z);sc.set(rad,hgt,rad);m.compose(ps,q,sc);treeMesh.setMatrixAt(i,m);
-    const v=rnd(),base=v<.82?[.17+v*.05,.29+v*.06,.16]:[.30,.36,.19];
+    const v=rnd(),base=oak?[.24+v*.06,.29+v*.05,.15]:v<.82?[.17+v*.05,.29+v*.06,.16]:[.30,.36,.19];
     col.setRGB(base[0],base[1],base[2]);treeMesh.setColorAt(i,col);
     treeData.push({x,z,h:hgt,r:rad,state:0});
     if(Math.hypot(x,z)<OV.half)nearTrees.push(i);
@@ -695,7 +971,7 @@ function buildStructures(){
     g.add(walls,roof);g.position.set(hs.x,y,hs.z);g.rotation.y=hs.rot;scene.add(g);
     houseObjs.push({g,walls,roof,lost:false,hs});
   });
-  // Engine 2362 — Type 3 engine, red
+  // The IC's Type 3 engine, red
   const e=new THREE.Group(),red=new THREE.MeshLambertMaterial({color:0xc4162b});
   const body=new THREE.Mesh(new THREE.BoxGeometry(17,6.5,6.8),red);body.position.set(-1.5,4.2,0);
   const cab=new THREE.Mesh(new THREE.BoxGeometry(5.5,5.8,6.6),red);cab.position.set(8.2,3.9,0);
@@ -708,8 +984,9 @@ function roadZ(x){for(let i=0;i<ROAD.length-1;i++){const [ax,az]=ROAD[i],[bx,bz]
 function buildPowerLine(){
   const poleM=new THREE.MeshLambertMaterial({color:0x5a4632}),wireM=new THREE.LineBasicMaterial({color:0x1c1c1c});
   const tops=[];
-  for(let x=-1650;x<=1550;x+=150){
-    const z=roadZ(x)-34,y=hAt(x,z);
+  const PW=SC.map.power;          // poles run beside the road, on the side away from the fire
+  for(let x=PW.x0;x<=PW.x1;x+=150){
+    const z=roadZ(x)+PW.off,y=hAt(x,z);
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(1,1.4,28,6),poleM);pole.position.set(x,y+14,z);scene.add(pole);
     const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,13),poleM);arm.position.set(x,y+26,z);scene.add(arm);
     tops.push([x,y+26,z]);
@@ -848,7 +1125,7 @@ function rayHit(th,L){
   return {t:t-(L.w*.5)/sinA,s};
 }
 function fireStep(dt){
-  const th0=spreadTheta(),R=(.30+S.wx.wind*.075)*S.fireSpeed,e=.866;
+  const th0=spreadTheta(),R=(.30+S.wx.wind*.075)*S.fireSpeed*FUEL.spread,e=.866;   // FUEL.spread: grass runs faster than timber understory
   for(let i=0;i<FIRE.N;i++){
     if(FIRE.held[i]>=0)continue;
     const th=rayTheta(i),c=Math.cos(th),s=Math.sin(th),r=FIRE.r[i];
@@ -980,7 +1257,7 @@ function emitFire(dt){
     if(Math.random()>.22+.78*head)continue;
     const x=Math.cos(t)*r,z=Math.sin(t)*r;
     psEmit(flamePS,x,hAt(x,z)+4,z,wx*.25+(Math.random()-.5)*6,20+Math.random()*24+head*26,wz*.25+(Math.random()-.5)*6,
-      .45+Math.random()*.6,(16+Math.random()*16)*(1+head*.8),5,.75,1,.62,.25,0);
+      .45+Math.random()*.6,(16+Math.random()*16)*(1+head*.8)*FUEL.flame,5,.75,1,.62,.25,0);
   }
   guard=0;
   while(emitAcc.smoke>=1&&guard++<60){
@@ -1027,9 +1304,9 @@ function burnTick(){
   houseObjs.forEach(h=>{
     if(h.lost||!insideFire(h.hs.x,h.hs.z))return;
     h.lost=true;h.walls.material.color.setHex(0x1d1a17);h.roof.visible=false;h.walls.scale.y=.45;h.walls.position.y=2.5;
-    adjustScore('ops',-10,'structure lost on Ridgeline Rd');
-    addLog('SYSTEM','A structure on Ridgeline Road has been lost.','sys');
-    flashLeg('Structure lost on Ridgeline Rd','#7a1420');
+    adjustScore('ops',-10,('structure lost on '+SC.roadAbbr));
+    addLog('SYSTEM',('A structure on '+SC.road+' has been lost.'),'sys');
+    flashLeg(('Structure lost on '+SC.roadAbbr),'#7a1420');
   });
 }
 // Retardant coats the canopy it lands on — keeps the line visible through the trees
@@ -1120,7 +1397,7 @@ function makeHeli(){
 function acCreate(def){
   const ac={...def,obj:def.role==='heli'?makeHeli():makeTanker(),pos:{x:0,y:0,z:0},psi:0,spd:def.cruise,bank:0,
     route:[],status:'inbound',currentLeg:'',onCanvas:false,spawned:false,cleared:false,
-    turnRate:def.role==='heli'?1.6:(def.turn||.5),dropLen:Math.round(lineFeet(def.capacity,4)*.3048*LINE_SCALE),dropW:24};
+    turnRate:def.role==='heli'?1.6:(def.turn||.5),dropLen:Math.round(lineFeet(def.capacity,SC.cov.flank)*.3048*LINE_SCALE),dropW:24};
   if(def.scale)ac.obj.scale.multiplyScalar(def.scale);
   ac.obj.visible=false;scene.add(ac.obj);
   const el=document.createElement('div');el.className='lbl lbl-ac';el.style.color=def.color;el.style.display='none';
@@ -1257,7 +1534,7 @@ function startDropRun(ac){
   LINES.push(L);
   const len=Math.hypot(L.x2-L.x1,L.z2-L.z1),dx=(L.x2-L.x1)/len,dz=(L.z2-L.z1)/len;
   ac.status='dropping';ac.currentLeg='';
-  L.cov=ac.cov||4;L.need=ac.assignment==='head'?6:4;L.short=ac.short;
+  L.cov=ac.cov||SC.cov.flank;L.need=ac.assignment==='head'?SC.cov.head:SC.cov.flank;L.short=ac.short;
   if(L.cov<L.need)L.breachAt=S.simT+60+150*(L.cov/L.need);
   const hc=rotorConflict(ac);
   if(hc){S.safety.deconf++;adjustScore('ops',-5,`deconfliction — ${ac.short} dropped with ${hc.short} working nearby`);
@@ -1265,10 +1542,10 @@ function startDropRun(ac){
     flashLeg('Deconfliction — rotor traffic in the drop area','#7a4a00');}
   if(engineConflict(ac)){
     S.lastNearEngineDrop=S.elapsed;S.engineToldComplete=false;
-    if(S.engineWarnedAt!=null&&S.elapsed-S.engineWarnedAt<150)adjustScore('ops',2,'E-2362 warned before a nearby drop');
-    else{S.safety.unwarned++;adjustScore('ops',-3,'retardant near E-2362 without warning');
-      addLog('!','E-2362 is working that road. Warn ground resources on CDF A/G 3 before retardant comes in near them.','fb');
-      after(4,()=>rtx('ENGINE 2362','Air Attack 230, Engine 2362 — we just took that load! Give us a heads up next time.','gnd','ground','cdf'));}
+    if(S.engineWarnedAt!=null&&S.elapsed-S.engineWarnedAt<150)adjustScore('ops',2,('E-'+SC.eng+' warned before a nearby drop'));
+    else{S.safety.unwarned++;adjustScore('ops',-3,('retardant near E-'+SC.eng+' without warning'));
+      addLog('!',('E-'+SC.eng+' is working that road. Warn ground resources on CDF A/G 3 before retardant comes in near them.'),'fb');
+      after(4,()=>rtx(('ENGINE '+SC.eng),('Air Attack 230, Engine '+SC.eng+' — we just took that load! Give us a heads up next time.'),'gnd','ground','cdf'));}
   }
   ac.route=[{k:'line',px:L.x1,pz:L.z1,dx,dz,look:280,spd:ac.cruise*.8,
     yFn:(al,a)=>hAt(a.pos.x,a.pos.z)+72,
@@ -1314,22 +1591,22 @@ function endDrop(ac,L,dx,dz){
   });
 }
 function schedReload(ac){
-  if(ac.released){addLog('',`${ac.short} released from the Cedar Fire.`,'sys');ac.status='released';return;}
+  if(ac.released){addLog('',`${ac.short} released from the ${SC.name}.`,'sys');ac.status='released';return;}
   after(26+Math.random()*8+(ac.holdAtBase?75:0),()=>{ac.holdAtBase=false;
-    if(ac.released){addLog('',`${ac.short} released from the Cedar Fire.`,'sys');ac.status='released';return;}
+    if(ac.released){addLog('',`${ac.short} released from the ${SC.name}.`,'sys');ac.status='released';return;}
     const b=rnd()*TAU;placeAt(ac,b,WORLD.spawnR,FIRE_H+1000);
     ac.onCanvas=true;ac.obj.visible=true;ac.status='inbound';ac._held7=false;ac._established=false;routeHold(ac);
     const where=dirName(thetaToCompass(b));
     ac.clr=null;ac.clearedAlt=null;
-    rtx(ac.callsign,`Cedar Air Attack, ${ac.spokenCS}, 12 miles from the ${where} at ${fmtAlt(SCN.tkIn)}, on Air Tactics 4, reloaded.`,'rx',ac.role,'tac');
+    rtx(ac.callsign,`${SC.atgs}, ${ac.spokenCS}, 12 miles from the ${where} at ${fmtAlt(SCN.tkIn)}, on Air Tactics 4, reloaded.`,'rx',ac.role,'tac');
     ac._nextCall=S.opsElapsed+DIFF.recall;
     after(1.6,()=>{if(ac.status==='inbound')setAwaiting(ac);});
   });
 }
 
-// ── HELICOPTER: dip Pilgrim Pond, drop on its assigned flank, repeat
+// ── HELICOPTER: dip at the fire’s dip site (SC.dip), drop on its assigned flank, repeat
 function heliDropTheta(ac){
-  const th=spreadTheta(),a=ac.assignment||'right';
+  const th=spreadTheta(),a=ac.assignment||copterSide();
   return a==='left'?th-Math.PI/2:a==='head'?th:a==='heel'?th+Math.PI:th+Math.PI/2;
 }
 function heliQuiet(gap){return S.simT-S.heliCallT>=gap;}
@@ -1446,7 +1723,7 @@ const S={simT:0,secAcc:0,elapsed:0,launched:false,blindPhase:false,blindT:0,opsA
   score:{total:0,blind:0,timing:0,freq:0,ops:0,ledger:[]},hints:true,extrasOrdered:false,selFreq:'tac',review:false,zoom:1.5,noDivert:false,divertDue:0,divertDone:false,ordered:{},heliCallT:-99,pending:null,paused:false,userPaused:false,micTest:false,vol:1,
   reps:{blind:[],airspace:[],ic:[],report:[],clear:[],target:[],dropclr:[],depart:[],rotor:[]},icContacted:false,lastNearEngineDrop:null,engineToldComplete:false,safety:{deconf:0,unwarned:0,goaround:0,aborts:0},
   bl:{round:1,nm:13.5,dir:'south',dirC:180,done:{1:{},2:{}},seq:{1:[],2:[]}},
-  enginePos:{x:-560,z:-478},engineMove:null,engineWarnedAt:null};
+  enginePos:{x:ENGINE.x,z:ENGINE.z},engineMove:null,engineWarnedAt:null};
 let TIMESCALE=1,DEBUG=false;
 
 // ════════════════════════════════════════════════════════════════════
@@ -1477,8 +1754,9 @@ function loadV(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]
   VM.dispatch={v:pick(['Microsoft Zira','Microsoft Aria','Microsoft Jenny','Samantha','Karen','Victoria','Google US English'],1),rate:1.06,pitch:.9};
   VM.ground={v:pick(['Microsoft Mark','Microsoft David','Fred','Ralph','Daniel','Bruce'],3),rate:1.04,pitch:.62};}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadV;loadV();}
+const ENG_SPOKEN=SC.eng.split('').join(' '),RX_ENG_SAY=new RegExp('(?:Engine\\s*)?\\b'+SC.eng+'\\b','g');   // 'Engine 2 3 6 2'
 function spokenify(t){return t.replace(/\bN-?E-?U\b/g,'N E U').replace(/Air Attack\s*230/g,'Air Attack 2 3 0')
-  .replace(/Engine\s*2362/g,'Engine 2 3 6 2').replace(/\b2362\b/g,'2 3 6 2').replace(/\b(Tanker|Copter)\s*(\d)(\d)(\d)\b/gi,'$1 $2 $3 $4').replace(/\bTANKER\s*(\d)(\d)\b/gi,'Tanker $1 $2')
+  .replace(RX_ENG_SAY,m=>(/^Engine/.test(m)?'Engine ':'')+ENG_SPOKEN).replace(/\b(Tanker|Copter)\s*(\d)(\d)(\d)\b/gi,'$1 $2 $3 $4').replace(/\bTANKER\s*(\d)(\d)\b/gi,'Tanker $1 $2')
   .replace(/122\.925/g,'one two two point nine two five').replace(/\bCDF A\/G 3\b/g,'C D F air to ground 3').replace(/\s—\s/g,', ');}
 // Long utterances are spoken sentence by sentence: Chrome's network voices
 // cut out after about 15 seconds, and short pieces recover faster from a stall.
@@ -1869,8 +2147,9 @@ function normCall(text){
      .replace(/\b(?:for|fore)\s+thousand\b/g,'four thousand').replace(/\b(?:to|too)\s+thousand\b/g,'two thousand').replace(/\btree\s+thousand\b/g,'three thousand')
      .replace(/\b(left|right)\s+(?:plank|flake|flag|blank|flanc|flink|frank)\b/g,'$1 flank')
      .replace(/\bcl\s*(\d)\b/g,'coverage level $1').replace(/\bcoverage\s+levels?\b/g,'coverage level')
-     .replace(/\bseeder\b/g,'cedar').replace(/\bridge\s+line\b/g,'ridgeline').replace(/\bhazzards?\b/g,'hazard').replace(/\bretarded\b/g,'retardant')
+     .replace(/\bhazzards?\b/g,'hazard').replace(/\bretarded\b/g,'retardant')
      .replace(/\bman\s*(?:ure|oeuvre|oover|euver)\b/g,'maneuver').replace(/\bthe\s+heal\b/g,'the heel');
+  SC.normFix.forEach(([r,t])=>{s=s.replace(r,t);});   // this fire's names (e.g. seeder -> cedar)
   s=s.replace(/[!?;:,"()]/g,' ').replace(/\.(?!\d)/g,' ').replace(/[\u2013\u2014]/g,' ').replace(/([a-z])-([a-z])/g,'$1 $2');
   s=s.replace(RX_THOU,(m,a,b)=>{const A=numOf(a),B=b==null?0:numOf(b);if(A==null||B==null||A>30||B>9)return m;return ' '+(A*1000+B*100)+' ';});
   s=s.replace(RX_HUND,(m,a,b)=>{const A=numOf(a),B=b!=null?numOf(b):null;
@@ -1916,7 +2195,7 @@ function parseAltim(s){
 }
 function stripAltim(s){return s.replace(/(altimet\w*\s+(?:is\s+|setting\s+)?)(\d{2}\.\d{2}|\d{4}|(?:(?:\d|zero|oh|one|two|three|four|five|six|seven|eight|nine|niner|twenty|thirty)\s*){1,4})/,'$1 ');}
 function parseAtgsAlt(s){
-  const m=stripAltim(s).match(/(?:cedar\s+)?air\s*attack\s*(?:230\s*|2 3 0\s*|two thirty\s*)?(?:is\s*|will\s*be\s*|'s\s*|orbiting\s*|holding\s*|up\s*|at\s*)*(\d{4})\b/)||s.match(/\b(?:i'm|i\s+am|we're|we\s+are|i'll\s+be|we'll\s+be|i\s+will\s+be|we\s+will\s+be|i\s+am\s+going\s+to\s+be)\s+(?:up\s+|orbiting\s+|holding\s+)?(?:at\s+)?(\d{4})\b/)||s.match(/\b(\d{4})\s+(?:for|is)\s+(?:cedar\s+)?air\s*attack\b/);
+  const m=stripAltim(s).match(/(?:[a-z]+\s+)?air\s*attack\s*(?:230\s*|2 3 0\s*|two thirty\s*)?(?:is\s*|will\s*be\s*|'s\s*|orbiting\s*|holding\s*|up\s*|at\s*)*(\d{4})\b/)||s.match(/\b(?:i'm|i\s+am|we're|we\s+are|i'll\s+be|we'll\s+be|i\s+will\s+be|we\s+will\s+be|i\s+am\s+going\s+to\s+be)\s+(?:up\s+|orbiting\s+|holding\s+)?(?:at\s+)?(\d{4})\b/)||s.match(/\b(\d{4})\s+(?:for|is)\s+(?:[a-z]+\s+)?air\s*attack\b/);
   return m?+m[1]:null;
 }
 function parseOthers(s,ac){
@@ -1954,8 +2233,8 @@ const BL_ORDER=['tac','vhf','rv'];
 const BL_FNAME={tac:'Air Tactics 4',vhf:'122.925',rv:'Rotor Victor'};
 function gradeBlind(s,freq,round){
   const g={};
-  g.rx=/any\s*(?:aircraft|traffic|one|body)|all\s*(?:aircraft|traffic|stations)|aircraft\s+(?:at|on|responding)|responding\s+to|cedar\s*(?:fire\s*|incident\s*)?(?:traffic|aircraft)|fire\s*traffic|attention\s+(?:all\s+)?aircraft/.test(s);
-  g.vic=/vicinity|\bnear\b|cedar\s*ridge|ridgeline|\barea\b|grass\s*valley|nevada\s*county|\boff\s+(?:of\s+)?\w+\s+road|north\s+of|south\s+of|east\s+of|west\s+of|cedar\s+(?:fire|incident)\b/.test(s);
+  g.rx=new RegExp(String.raw`any\s*(?:aircraft|traffic|one|body)|all\s*(?:aircraft|traffic|stations)|aircraft\s+(?:at|on|responding)|responding\s+to|(?:${SC.rx.inc})\s*(?:fire\s*|incident\s*)?(?:traffic|aircraft)|fire\s*traffic|attention\s+(?:all\s+)?aircraft`).test(s);
+  g.vic=new RegExp(String.raw`vicinity|\bnear\b|(?:${SC.rx.area})|(?:${SC.rx.road})|\barea\b|(?:${SC.rx.vic})|\boff\s+(?:of\s+)?\w+\s+road|north\s+of|south\s+of|east\s+of|west\s+of|(?:${SC.rx.inc})\s+(?:fire|incident)\b`).test(s);
   g.cs=/air\s*attack/.test(s);
   const mi=s.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)\s*(?:nautical\s*)?(?:miles?|nm|mi)\b/);
   const dist=mi?numOf(mi[1]):null;
@@ -1976,11 +2255,13 @@ function gradeBlind(s,freq,round){
 //    location, drop objective, coverage level, load portion, hazards, exit.
 const TD_EL=[['orient','orientation'],['loc','target location'],['obj','drop objective'],['cov','coverage level'],['load','load portion'],['haz','hazards'],['exit','exit']];
 function structSide(dir){
-  const th=dir==null?spreadTheta():compassToTheta((dir+180)%360),hb=Math.atan2(-430,-105),d=angDiff(hb,th);
+  const th=dir==null?spreadTheta():compassToTheta((dir+180)%360),hb=Math.atan2(SC.homeC.z,SC.homeC.x),d=angDiff(hb,th);
   return Math.abs(d)<Math.PI/4?'head':d<0?'left':'right';
 }
+// The copter works the flank away from the homes, clear of the tankers
+function copterSide(){return structSide(SCN.dir)==='left'?'right':'left';}
 function parseAssignment(s){
-  const pick=w=>/left/.test(w)?'left':/right/.test(w)?'right':/heel|rear|back\s*end|origin/.test(w)?'heel':/struct|home|house|road|ridgeline|neighbou?rhood/.test(w)?structSide():/head|front/.test(w)?'head':null;
+  const pick=w=>/left/.test(w)?'left':/right/.test(w)?'right':/heel|rear|back\s*end|origin/.test(w)?'heel':new RegExp(String.raw`struct|home|house|road|(?:${SC.rx.road})|neighbou?rhood`).test(w)?structSide():/head|front/.test(w)?'head':null;
   // the assignment itself ("your drop is the left flank", "target is the head") beats orientation remarks
   const m=s.match(/(?:drop|target|line|load|work(?:ing)?|assignment|hit|start(?:ing)?|put\s+it|go|lay\s+it|want\s+(?:it|you|the\s+load))\s+(?:is\s+|will\s+be\s+|to\s+be\s+)?(?:on\s+|at\s+|across\s+|along\s+|down\s+)?(?:the\s+)?(?:fire'?s?\s+)?(left\s*flank|right\s*flank|left\s*side|right\s*side|left|right|head|heel|rear|structures?|homes?|houses?)\b/);
   if(m)return pick(m[1]);
@@ -1988,7 +2269,7 @@ function parseAssignment(s){
   const t=s.replace(/(?:tie|tying)\s*(?:it\s*)?(?:in\s*)?(?:in)?to\s*the\s*head/g,' ').replace(/(?:the\s+)?head\s+(?:is\s+|was\s+)?(?:running|moving|making|pushing|heading)/g,' ');
   const ex=t.match(/left\s*flank|right\s*flank|\bthe\s*head\b|\bthe\s*heel\b/);
   if(ex)return pick(ex[0]);
-  if(/between\s+the\s+fire\s+and\s+(?:the\s+)?(?:structures|homes|houses|road)|protect\s+(?:the\s+)?(?:structures|homes|houses)|structure\s+(?:protection|defense|defence)|point\s+protection|in\s+front\s+of\s+the\s+(?:structures|homes|houses)|pretreat\s+along|along\s+(?:the\s+)?(?:road|ridgeline)\s+(?:to|in\s+front)/.test(s))return structSide();
+  if(new RegExp(String.raw`between\s+the\s+fire\s+and\s+(?:the\s+)?(?:structures|homes|houses|road)|protect\s+(?:the\s+)?(?:structures|homes|houses)|structure\s+(?:protection|defense|defence)|point\s+protection|in\s+front\s+of\s+the\s+(?:structures|homes|houses)|pretreat\s+along|along\s+(?:the\s+)?(?:road|(?:${SC.rx.road}))\s+(?:to|in\s+front)`).test(s))return structSide();
   const f=t.match(/left\s*flank|right\s*flank|left\s*side|right\s*side|\bthe\s*head\b|across\s*the\s*head|pinch\s*the\s*head|\bthe\s*heel\b/);
   return f?pick(f[0]):null;
 }
@@ -2020,7 +2301,7 @@ function gradeRotor(s){
   const asn=parseAssignment(s);
   // the ceiling, if a number is given, has to be this fire's 500 AGL ceiling
   const cm=s.match(/\b(\d{4})\s*(?:feet\s*)?(?:and\s+below|or\s+below|max)|(?:below|ceiling|maximum|max|not\s+above|at\s+or\s+below)\D{0,10}(\d{4})/),cv=cm?+(cm[1]||cm[2]):null;
-  return {asn,ceil:cv,g:{loc:!!asn,dip:/pond|\bdip|water\s*source|pilgrim/.test(s),
+  return {asn,ceil:cv,g:{loc:!!asn,dip:new RegExp(String.raw`pond|\bdip|water\s*source|(?:${SC.rx.dip})`).test(s),
     alt:cv!=null?cv===SCN.hc:/\bceiling\b/.test(s),
     haz:RX_HAZ.test(s),calls:/\bcall|report|on\s+and\s+off|dips?\s+and\s+drops?/.test(s)}};
 }
@@ -2140,7 +2421,7 @@ function handleAC(ac,s,c){
   //      "Copter 5 Bravo Tango, check at the pond" — acknowledged, remembered, graded as ops credit
   if(c.fence&&!c.drop&&!c.clear&&!c.brief){
     const side=(s.match(/\b(north|south|east|west)\s+of\b/)||[])[1];
-    const lm=/ridgeline|\broad\b/.test(s)?'Ridgeline Road':/pond|pilgrim/.test(s)?'Pilgrim Pond':/power\s*lines?|wires/.test(s)?'the power lines':/\bhead\b/.test(s)?'the head':/\bheel\b/.test(s)?'the heel':/structures?|homes?|houses?/.test(s)?'the structures':/nocom|7\s*miles?|seven\s*miles?/.test(s)?'the 7-mile ring':null;
+    const lm=new RegExp(String.raw`(?:${SC.rx.road})|\broad\b`).test(s)?SC.road:new RegExp(String.raw`pond|(?:${SC.rx.dip})`).test(s)?SC.dip:/power\s*lines?|wires/.test(s)?'the power lines':/\bhead\b/.test(s)?'the head':/\bheel\b/.test(s)?'the heel':/structures?|homes?|houses?/.test(s)?'the structures':/nocom|7\s*miles?|seven\s*miles?/.test(s)?'the 7-mile ring':null;
     const chk=/\bcheck|call|report/.test(s)&&!/fence/.test(s);
     ac.fence={side,lm,chk,t:S.elapsed};S.fences=(S.fences||0)+1;
     if(S.fences===1)adjustScore('ops',2,'fence/check set for an aircraft');
@@ -2157,7 +2438,7 @@ function handleAC(ac,s,c){
     if(fqOf(ac)===to){say(`${cs} is already on ${flbl(to)}.`);return;}
     say(`${cs} switching to ${flbl(to)}.`);ac.freq=to;
     if(to==='rv'&&!S.rvScored){S.rvScored=true;adjustScore('ops',1,'rotor traffic moved to Rotor Victor');}
-    rtx(ac.callsign,`Cedar Air Attack, ${cs}, up on ${flbl(to)}.`,tag,r,to);return;
+    rtx(ac.callsign,`${SC.atgs}, ${cs}, up on ${flbl(to)}.`,tag,r,to);return;
   }
   // 1 — abort / go around (tanker in the pattern)
   if(r==='tanker'&&(c.abort||(c.hold&&!c.drop))&&(ac.status==='maneuvering'||ac.status==='on_final')){
@@ -2290,9 +2571,9 @@ function targetDesc(ac,s,say,expectManeuver){
     const exitBad=g.exitAltG!=null&&g.exitAltG!==SCN.tk;   // exit back to the tanker orbit altitude
     const have={orient:g.orient,loc:!!asn||!!tagLine,obj:g.obj,cov:!!g.cov,load:!!g.load,haz:g.haz,exit:g.exit&&!exitBad};
     const miss=TD_EL.filter(([k])=>!have[k]).map(([,n])=>n),notes=[];
-    const need=(asn||ac.assignment)==='head'?6:4;
-    if(g.cov&&g.cov<need)notes.push(`coverage ${g.cov} is light for ${need===6?'a running head in timber':'timber litter and understory'} — use ${need}`);
-    if(g.haz&&!g.pwr)notes.push('the hazard here is the power line along Ridgeline Road');
+    const need=(asn||ac.assignment)==='head'?SC.cov.head:SC.cov.flank;
+    if(g.cov&&g.cov<need)notes.push(`coverage ${g.cov} is light for ${need===SC.cov.head?SC.headNote:SC.covNote} — use ${need}`);
+    if(g.haz&&!g.pwr)notes.push(('the hazard here is the power line along '+SC.road));
     if(g.tag&&!tagLine)notes.push('there is no retardant line to tag yet');
     if(exitBad)notes.push(`exit to the tanker orbit, ${fmtAlt(SCN.tk)} (1,500 AGL), not ${fmtAlt(g.exitAltG)}`);
     recordRep('target',`Target description — ${ac.short}`,7-miss.length,7,miss,notes.join('; '));
@@ -2313,11 +2594,11 @@ function targetDesc(ac,s,say,expectManeuver){
 function rotorBrief(ac,s,say){
   const cs=ac.spokenCS,{asn,g}=gradeRotor(s);
   const miss=RB_EL.filter(([k])=>!g[k]).map(([,n])=>n);
-  const {ceil}=gradeRotor(s),rn=[];if(g.haz&&!RX_PWR.test(s))rn.push('the hazard here is the power line along Ridgeline Road');
+  const {ceil}=gradeRotor(s),rn=[];if(g.haz&&!RX_PWR.test(s))rn.push(('the hazard here is the power line along '+SC.road));
   if(ceil!=null&&ceil!==SCN.hc)rn.push(`hard ceiling is 500 AGL — ${fmtAlt(SCN.hc)} over a ${fmtAlt(SCN.elev)}-foot fire, not ${fmtAlt(ceil)}`);
   recordRep('rotor',`Copter briefing — ${ac.short}`,5-miss.length,5,miss,rn.join('; '));
-  ac.assignment=asn||ac.assignment||'right';
-  say(`${cs} copies — ${asnLabel(ac.assignment)}, dipping Pilgrim Pond${RX_PWR.test(s)?', copy the power lines':''}. Will call out of the dip and off the drop.`);
+  ac.assignment=asn||ac.assignment||copterSide();
+  say(`${cs} copies — ${asnLabel(ac.assignment)}, dipping ${SC.dip}${RX_PWR.test(s)?', copy the power lines':''}. Will call out of the dip and off the drop.`);
   ac.status='maneuvering';markP('p3');markP('p4');hidePrompt();clearAwaiting(ac);
   heliCycle(ac);
 }
@@ -2348,7 +2629,7 @@ function clearIn(ac,s){
   const issue=P.alt?altConflict(ac,P.alt,P.atgs):null;
   if(fresh&&!ac.clr.graded){
     ac.clr.graded=true;
-    const notes=[],gm=miss.slice();if(g.haz&&!g.pwr)notes.push('the hazard here is the power line along Ridgeline Road');
+    const notes=[],gm=miss.slice();if(g.haz&&!g.pwr)notes.push(('the hazard here is the power line along '+SC.road));
     CLR_EL.forEach(([k])=>{if(bad[k])notes.push(bad[k]);});
     if(issue){gm.push('a safe clearance altitude');notes.unshift('unsafe altitude — '+issue.replace(/\.$/,''));}
     if(ac.flight&&!/\bflight\b/.test(s))notes.push(`address the flight — "${ac.spokenCS} flight"`);
@@ -2428,20 +2709,20 @@ function trafficPhrase(ac){
 }
 function missingExample(ac,miss){
   const m={altimeter:`altimeter ${SCN.altim}`,'clearance altitude':`cleared in at ${fmtAlt(suggestAlt(ac))}`,'Air Attack altitude':`Air Attack is at ${fmtAlt(SCN.aa)}`,
-    'other aircraft altitudes':trafficPhrase(ac).replace(/\.$/,''),hazards:'power lines along Ridgeline Road are your hazard'};
+    'other aircraft altitudes':trafficPhrase(ac).replace(/\.$/,''),hazards:('power lines along '+SC.road+' are your hazard')};
   return `"${ac.spokenCS}, ${miss.map(k=>m[k]).join(', ')}."`;
 }
 function hintFor(ac){
   const cs=ac.spokenCS,head=dirName((S.wx.dir+180)%360);
   if(ac.status==='inbound'||ac.status==='waiting_clearance'){
     if(ac.clr&&ac.clr.pending){const miss=CLR_EL.filter(([k])=>!ac.clr.P[k]).map(([,n])=>n);if(miss.length)return missingExample(ac,miss);}
-    return `"${csFor(ac)}, Cedar Air Attack, altimeter ${SCN.altim}, you're cleared in ${ac.role==='heli'?'at or below '+fmtAlt(SCN.hc):'at '+fmtAlt(SCN.tk)}. Cedar Air Attack is at ${fmtAlt(SCN.aa)}. ${trafficPhrase(ac)} Power lines along Ridgeline Road are your hazard."`;
+    return `"${csFor(ac)}, ${SC.atgs}, altimeter ${SCN.altim}, you're cleared in ${ac.role==='heli'?'at or below '+fmtAlt(SCN.hc):'at '+fmtAlt(SCN.tk)}. ${SC.atgs} is at ${fmtAlt(SCN.aa)}. ${trafficPhrase(ac)} Power lines along ${SC.road} are your hazard."`;
   }
   if(ac.status==='orbit'){
-    if(ac.role==='heli')return `${ac.freq==='rv'?'On Rotor Victor: ':''}"${cs}, objective is direct attack on the right flank. Dip site is Pilgrim Pond, southwest of the fire. Hard ceiling ${fmtAlt(SCN.hc)}. Caution power lines along Ridgeline Road. Call your dips and drops."`;
+    if(ac.role==='heli')return `${ac.freq==='rv'?'On Rotor Victor: ':''}"${cs}, objective is direct attack on the ${asnLabel(copterSide())}. Dip site is ${SC.dip}, ${SC.dipWhere}. Hard ceiling ${fmtAlt(SCN.hc)}. Caution power lines along ${SC.road}. Call your dips and drops."`;
     if(ac.targetReady)return `"${cs}, cleared to maneuver."`;
-    if(S.windShifted)return `"${cs}, wind has shifted — the head is running ${head} at the homes on Ridgeline Road. Objective is point protection: your target is the head, between the fire and the structures. Coverage level 6, full load. Caution power lines along the road. Exit straight out at ${fmtAlt(SCN.tk)}."\nThen: "${cs}, cleared to maneuver."`;
-    const ss=asnLabel(structSide());return `"${cs}, the head is running ${head} upslope with homes on Ridgeline Road off the ${ss}. Objective is direct attack: your target is the ${ss}, anchor at the heel and tie in to the head. Coverage level 4, full load. Caution power lines along Ridgeline Road. Exit straight out at ${fmtAlt(SCN.tk)}."\nThen: "${cs}, cleared to maneuver."`;
+    if(S.windShifted)return `"${cs}, wind has shifted — the head is running ${head} at the homes on ${SC.road}. Objective is point protection: your target is the head, between the fire and the structures. Coverage level ${SC.cov.head}, full load. Caution power lines along the road. Exit straight out at ${fmtAlt(SCN.tk)}."\nThen: "${cs}, cleared to maneuver."`;
+    const ss=asnLabel(structSide());return `"${cs}, the head is running ${head}${SC.run} with homes on ${SC.road} off the ${ss}. Objective is direct attack: your target is the ${ss}, anchor at the heel and tie in to the head. Coverage level ${SC.cov.flank}, full load. Caution power lines along ${SC.road}. Exit straight out at ${fmtAlt(SCN.tk)}."\nThen: "${cs}, cleared to maneuver."`;
   }
   if(ac.status==='on_final')return `"${cs}, I have your final; clear to drop."`;
   if(ac.status==='maneuvering'&&ac.currentLeg)return `Watch ${cs} on ${ac.currentLeg} (CSAS: observe and acknowledge). The verbal call that's required: "I have your final; clear to drop."`;
@@ -2462,7 +2743,7 @@ function lineFeet(gal,cov){
 }
 const LINE_SCALE=1.0;   // 1.0 = CSAS Table 6 lengths at true scale
 function applyBrief(ac,b){ac.brief={...b};
-  const cov=parseFloat(b.coverage)||4;ac.cov=cov;
+  const cov=parseFloat(b.coverage)||SC.cov.flank;ac.cov=cov;
   const gal=ac.capacity*((b.load==='half load'||b.load==='split load')?.5:1);
   ac.dropLen=Math.max(25,Math.round(lineFeet(gal,cov)*.3048*LINE_SCALE));ac.dropW=Math.round(clamp(30-cov*1.5,14,30));}
 
@@ -2482,23 +2763,23 @@ function engineTraffic(s){
     const g={air:/aircraft|traffic|anybody|anyone\s+else|helicopter|copter|air\s*resources/.test(s),obj:/objective|priorit|what\s+do\s+you\s+need|plan|strategy|where\s+do\s+you\s+want/.test(s)};
     const miss=[];if(!g.air)miss.push('verifying no other aircraft on scene');if(!g.obj)miss.push('objectives and priorities');
     recordRep('ic','IC contact on CDF A/G 3',2-miss.length,2,miss,'');
-    after(1.4,()=>rtx('ENGINE 2362','Air Attack 230, Engine 2362, Cedar IC. '+(inFTA().length?'':'No aircraft on scene. ')+'Priority one is the structures on Ridgeline Road; priority two, keep it south of the road. We\u2019re anchored on the road west of the homes.','gnd','ground','cdf'));
+    after(1.4,()=>rtx(('ENGINE '+SC.eng),('Air Attack 230, Engine '+SC.eng+', '+SC.inc+' IC. ')+(inFTA().length?'':'No aircraft on scene. ')+('Priority one is the structures on '+SC.road+'; priority two, keep it '+SC.keep+' of the road. We\u2019re anchored on the road '+SC.engFrom+' of the homes.'),'gnd','ground','cdf'));
     return;
   }
   const warn=/retardant|\bdrop|tanker|\bload\b|heads?\s*up|incoming|clear\s+(?:of\s+)?(?:the\s+)?(?:area|road|line)/.test(s);
   if(warn)S.engineWarnedAt=S.elapsed;
   if(/drop\s+(?:is\s+)?complete|back\s+to\s+work|return\s+to\s+(?:work|the\s+line)|clear\s+to\s+return|go\s+back\s+in|move\s+back\s+in/.test(s)&&S.lastNearEngineDrop!=null&&!S.engineToldComplete){
-    S.engineToldComplete=true;adjustScore('ops',1,'told E-2362 the drop was complete');
-    after(1.4,()=>rtx('ENGINE 2362','Engine 2362 copies, moving back in.','gnd','ground','cdf'));return;}
-  if(!S.engineAtScene){S.engineAtScene=true;reply='Air Attack 230, Engine 2362, Cedar IC. Go ahead.';}
+    S.engineToldComplete=true;adjustScore('ops',1,('told E-'+SC.eng+' the drop was complete'));
+    after(1.4,()=>rtx(('ENGINE '+SC.eng),('Engine '+SC.eng+' copies, moving back in.'),'gnd','ground','cdf'));return;}
+  if(!S.engineAtScene){S.engineAtScene=true;reply=('Air Attack 230, Engine '+SC.eng+', '+SC.inc+' IC. Go ahead.');}
   else if(/advance|proceed|move\s*up|go\s*ahead|clear\s+to\s+(?:move|go|advance)|you're\s+clear|you\s+are\s+clear/.test(s)&&!S.engineLineCleared){
-    S.engineLineCleared=true;markP('p6');adjustScore('ops',2,'E-2362 cleared to advance');hidePrompt();
-    S.engineMove={x0:S.enginePos.x,z0:S.enginePos.z,x1:-262,z1:-480,t:0,d:40};
-    reply='Engine 2362 copies, advancing east on Ridgeline Road to the structures. Advise before retardant comes in on us.';}
-  else if(warn)reply='Engine 2362 copies retardant inbound, we\u2019ll stay clear.';
-  else if(/hold|stand\s*by|negative|stay/.test(s))reply='Engine 2362 copies, holding west of the structures.';
-  else reply='Engine 2362 copies.';
-  after(1.4,()=>rtx('ENGINE 2362',reply,'gnd','ground','cdf'));
+    S.engineLineCleared=true;markP('p6');adjustScore('ops',2,('E-'+SC.eng+' cleared to advance'));hidePrompt();
+    S.engineMove={x0:S.enginePos.x,z0:S.enginePos.z,x1:ENGINE.to[0],z1:ENGINE.to[1],t:0,d:40};
+    reply=('Engine '+SC.eng+' copies, advancing '+SC.engToward+' on '+SC.road+' to the structures. Advise before retardant comes in on us.');}
+  else if(warn)reply=('Engine '+SC.eng+' copies retardant inbound, we\u2019ll stay clear.');
+  else if(/hold|stand\s*by|negative|stay/.test(s))reply=('Engine '+SC.eng+' copies, holding '+SC.engFrom+' of the structures.');
+  else reply=('Engine '+SC.eng+' copies.');
+  after(1.4,()=>rtx(('ENGINE '+SC.eng),reply,'gnd','ground','cdf'));
 }
 function neuTraffic(s){
   const actual=Math.round(fireStats().acres);
@@ -2512,18 +2793,18 @@ function neuTraffic(s){
     S.fbDue=0;markP('p7');
     after(1.4,()=>rtx('NEU WEST','Air Attack 230, NEU West copies your update.','dsp','dispatch','neu'));return;
   }
-  const looksReport=/acres?|timber|understory|brush|grass|rate|spread|flank|threat|structure|slope|assum|at\s+scene|on\s+scene|potential|fuel|power\s*lines?|values|resources|cedar\s+air\s+attack|homes?/.test(s);
+  const looksReport=new RegExp(String.raw`acres?|timber|understory|brush|grass|rate|spread|flank|threat|structure|slope|assum|at\s+scene|on\s+scene|potential|fuel|power\s*lines?|values|resources|(?:${SC.rx.inc})\s+air\s+attack|homes?`).test(s);
   if(looksReport&&!S.conditionsReported){
     const R=SIZEUP.grade(s),EL=SIZEUP.EL,got=EL.length-R.miss.length;
     if(got<DIFF.sizeupMin){after(1.4,()=>rtx('NEU WEST','Air Attack 230, NEU West, say again your size-up.','dsp','dispatch','neu'));return;}
     S.conditionsReported=true;markP('p2');
     recordRep('report','Size-up to NEU West',got,EL.length,R.miss,R.notes.join('; '));
     after(1.6,()=>{
-      rtx('NEU WEST','Air Attack 230, NEU West copies your Cedar Fire. Tanker 88 and Tanker 89 assigned, Copter 5 Bravo Tango en route. You are Cedar Air Attack.','dsp','dispatch','neu');
+      rtx('NEU WEST',('Air Attack 230, NEU West copies your '+SC.name+'. Tanker 88 and Tanker 89 assigned, Copter 5 Bravo Tango en route. You are '+SC.atgs+'.'),'dsp','dispatch','neu');
       S.aircraft.filter(a=>a.onCanvas&&!isWing(a)&&(a.status==='inbound'||a.status==='waiting_clearance')).forEach((a,i)=>{
         a._nextCall=S.opsElapsed+45+i*7;
         after(7+i*7,()=>{if(a.status!=='inbound'&&a.status!=='waiting_clearance')return;
-          rtx(a.callsign,`Cedar Air Attack, ${a.spokenCS} — ${a.status==='inbound'?'12 miles':'7 miles, holding outside'}, request clearance into the fire traffic area.`,a.role==='heli'?'heli':'rx',a.role,'tac');
+          rtx(a.callsign,`${SC.atgs}, ${a.spokenCS} — ${a.status==='inbound'?'12 miles':'7 miles, holding outside'}, request clearance into the fire traffic area.`,a.role==='heli'?'heli':'rx',a.role,'tac');
           after(1.6,()=>{if(a.status==='inbound'||a.status==='waiting_clearance')setAwaiting(a);});});
       });
     });
@@ -2538,7 +2819,7 @@ function neuTraffic(s){
 //  in order: Air Tactics, 122.925, Rotor Victor. Every call graded.
 // ════════════════════════════════════════════════════════════════════
 function blindModel(f,round){
-  return `"Any aircraft at scene or responding to the Cedar incident, in the vicinity of Cedar Ridge, Air Attack 230, ${round===1?12:7} miles from the ${S.bl.dir} at ${fmtAlt(SCN.aa)}, advise on ${BL_FNAME[f]}."`;
+  return `"Any aircraft at scene or responding to the ${SC.inc} incident, in the vicinity of ${SC.area}, Air Attack 230, ${round===1?12:7} miles from the ${S.bl.dir} at ${fmtAlt(SCN.aa)}, advise on ${BL_FNAME[f]}."`;
 }
 function blindPrompt(){
   if(!S.blindPhase)return;
@@ -2576,15 +2857,15 @@ function showCritique(){
   $('critBody').innerHTML=rows.join('')+
     `<div class="mlabel">CSAS blind call script (Scenario 3, no aircraft at scene): receiving unit, incident vicinity, call sign, distance and direction, altitude, "advise on" frequency. Air Tactics, then 122.925, then Rotor Victor.</div>
      <div class="model">${blindModel('tac',1)}</div>
-     <div class="mlabel">Next, per CSAS: call the IC on CDF A/G 3 to verify no other aircraft are on scene and get objectives and priorities</div><div class="model">“Engine 2362, Air Attack 230, 12 miles southwest inbound. Any aircraft on scene? Say your objectives and priorities.”</div>
-     <div class="mlabel">Then notify NEU West you're on scene, with a size-up</div><div class="model">“NEU West, Air Attack 230 at scene Cedar Fire, Cedar Ridge area off Ridgeline Road. 10 acres, potential 100, timber understory, midslope, moderate to rapid rate of spread, structures threatened on Ridgeline Road. Current resources sufficient. Air Attack 230 will be Cedar Air Attack.”</div>`;
+     <div class="mlabel">Next, per CSAS: call the IC on CDF A/G 3 to verify no other aircraft are on scene and get objectives and priorities</div><div class="model">“Engine ${SC.eng}, Air Attack 230, 12 miles southwest inbound. Any aircraft on scene? Say your objectives and priorities.”</div>
+     <div class="mlabel">Then notify NEU West you're on scene, with a size-up</div><div class="model">“NEU West, Air Attack 230 at scene ${SC.name}, ${SC.area} area off ${SC.road}. 10 acres, potential 100, ${SC.fuelDesc}, ${SC.pos}, ${SC.rosLong} rate of spread, structures threatened on ${SC.road}. Current resources sufficient. Air Attack 230 will be ${SC.atgs}.”</div>`;
   $('crit').classList.add('show');
 }
 
 function beginOps(){
   $('crit').classList.remove('show');$('blindBar').classList.remove('show');
   S.blindPhase=false;S.critiqueShown=true;S.opsActive=true;S.opsElapsed=0;markP('p0');hidePrompt();syncPause();
-  setNextStep('Call the IC (Engine 2362) on CDF A/G 3, then NEU West — tankers will call on Air Tactics 4');
+  setNextStep(('Call the IC (Engine '+SC.eng+') on CDF A/G 3, then NEU West — tankers will call on Air Tactics 4'));
   CB.plan();
   addLog('','Operations. Aircraft will call you on frequency.','sys');
 }
@@ -2614,7 +2895,7 @@ function spawnAC(ac){
   const go=()=>{
     if(inPattern()){after(3,go);return;}
     const fl=wings.length&&ac.flight?`, flight of ${wings.length+1} with ${wings.map(w=>w.spokenCS).join(' and ')}`:'';
-    rtx(ac.callsign,`Cedar Air Attack, ${ac.spokenCS}${fl}, 12 miles from the ${where} at ${fmtAlt(ac.role==='heli'?SCN.hIn:SCN.tkIn)}, on Air Tactics 4.`,ac.role==='heli'?'heli':'rx',ac.role,fq);
+    rtx(ac.callsign,`${SC.atgs}, ${ac.spokenCS}${fl}, 12 miles from the ${where} at ${fmtAlt(ac.role==='heli'?SCN.hIn:SCN.tkIn)}, on Air Tactics 4.`,ac.role==='heli'?'heli':'rx',ac.role,fq);
     ac.checkInT=S.elapsed;ac._nextCall=S.opsElapsed+DIFF.recall;
     after(1.8,()=>{if(ac.status==='inbound'||ac.status==='waiting_clearance')setAwaiting(ac);});
   };
@@ -2632,13 +2913,13 @@ function opsTick(){
     if(isWing(ac)){if(ac.status==='inbound'&&d<WORLD.holdR+240){ac._held7=true;ac.status='waiting_clearance';}}
     else if(ac.status==='inbound'&&d<WORLD.holdR+240&&!ac._held7){
       ac._held7=true;ac.status='waiting_clearance';ac._nextCall=S.opsElapsed+DIFF.recall;
-      rtx(ac.callsign,`Cedar Air Attack, ${csFor(ac)}, holding at 7 miles, standing by for clearance.`,tag,ac.role,fq);
+      rtx(ac.callsign,`${SC.atgs}, ${csFor(ac)}, holding at 7 miles, standing by for clearance.`,tag,ac.role,fq);
       after(1.6,()=>{if(ac.status==='waiting_clearance')setAwaiting(ac);});
     }
     if(!isWing(ac)&&(ac.status==='inbound'||ac.status==='waiting_clearance')&&ac._nextCall!==undefined&&S.opsElapsed>=ac._nextCall){
       if(inPattern()){ac._nextCall=S.opsElapsed+10;}
       else{ac._nextCall=S.opsElapsed+DIFF.recall;
-        rtx(ac.callsign,`Cedar Air Attack, ${csFor(ac)} — ${ac.status==='inbound'?'12 miles':'holding outside at 7 miles'}, standing by for clearance.`,tag,ac.role,fq);
+        rtx(ac.callsign,`${SC.atgs}, ${csFor(ac)} — ${ac.status==='inbound'?'12 miles':'holding outside at 7 miles'}, standing by for clearance.`,tag,ac.role,fq);
         after(1.5,()=>{if(ac.status==='inbound'||ac.status==='waiting_clearance')setAwaiting(ac);});}
     }
     if(ac.seqBehind){const t=S.aircraft.find(a=>a.id===ac.seqBehind);
@@ -2651,27 +2932,27 @@ function opsTick(){
   });
   if(!S.engineAsked&&!S.engineLineCleared&&S.opsElapsed>=DIFF.tEngine){
     S.engineAsked=true;S.engineAtScene=true;
-    rtx('ENGINE 2362','Air Attack 230, Engine 2362, we have a good anchor on Ridgeline Road west of the structures. Requesting to advance east along the road to protect the homes.','gnd','ground','cdf');
-    after(1,()=>{showPromptRaw('Engine 2362 is waiting on you','On CDF A/G 3: "Engine 2362, Air Attack 230, line is clear, you\u2019re clear to advance." — or hold them if a drop is coming.');
-      setNextStep('Answer E-2362 on CDF A/G 3');});
+    rtx(('ENGINE '+SC.eng),('Air Attack 230, Engine '+SC.eng+', we have a good anchor on '+SC.road+' '+SC.engFrom+' of the structures. Requesting to advance '+SC.engToward+' along the road to protect the homes.'),'gnd','ground','cdf');
+    after(1,()=>{showPromptRaw(('Engine '+SC.eng+' is waiting on you'),('On CDF A/G 3: "Engine '+SC.eng+', Air Attack 230, line is clear, you\u2019re clear to advance." — or hold them if a drop is coming.'));
+      setNextStep(('Answer E-'+SC.eng+' on CDF A/G 3'));});
   }
   if(S.conditionsReported){S.fbTimer++;if(S.fbTimer>=DIFF.fbGap){S.fbTimer=0;S.fbDue=S.elapsed||1;
     rtx('NEU WEST','Air Attack 230, NEU West, requesting an updated size and fire behavior when able.','dsp','dispatch','neu');
     setNextStep('Give NEU West an update — acres, rate of spread, containment');}}
   if(!S.divertDone&&S.opsElapsed>=DIFF.tDivert&&!S.divertDue&&!CB.cur){
-    if(S.noDivert){S.divertDone=true;rtx('NEU WEST','Air Attack 230, NEU West, information: new start near Smartsville. Your Grass Valley tankers remain no divert.','dsp','dispatch','neu');}
+    if(S.noDivert){S.divertDone=true;rtx('NEU WEST',('Air Attack 230, NEU West, information: new start near '+SC.divert+'. Your Grass Valley tankers remain no divert.'),'dsp','dispatch','neu');}
     else{S.divertDue=S.elapsed||1;
-      rtx('NEU WEST','Air Attack 230, NEU West, new start near Smartsville. Can you release a tanker, or do you need no divert on the Grass Valley tankers?','dsp','dispatch','neu');
-      after(1,()=>{if(!S.divertDue)return;showPromptRaw('NEU West is waiting on you','On NEU West: "NEU West, Air Attack 230, negative. Structures threatened on Ridgeline Road. Request no divert on Tanker 88 and Tanker 89."');setNextStep('Answer NEU West about the divert');});}
+      rtx('NEU WEST',('Air Attack 230, NEU West, new start near '+SC.divert+'. Can you release a tanker, or do you need no divert on the Grass Valley tankers?'),'dsp','dispatch','neu');
+      after(1,()=>{if(!S.divertDue)return;showPromptRaw('NEU West is waiting on you',('On NEU West: "NEU West, Air Attack 230, negative. Structures threatened on '+SC.road+'. Request no divert on Tanker 88 and Tanker 89."'));setNextStep('Answer NEU West about the divert');});}
   }
   if(S.divertDue&&S.elapsed-S.divertDue>DIFF.divertWait){
     S.divertDue=0;S.divertDone=true;hidePrompt();
-    rtx('NEU WEST','Air Attack 230, NEU West, no response. Tanker 89 is diverted to the Smartsville incident.','dsp','dispatch','neu');
+    rtx('NEU WEST',('Air Attack 230, NEU West, no response. Tanker 89 is diverted to the '+SC.divert+' incident.'),'dsp','dispatch','neu');
     addLog('!','With structures threatened, request "no divert" from dispatch to keep your tankers on the fire.','fb');divertAC(S.aircraft.find(a=>a.id==='t89'));
   }
   if(!S.windShifted&&S.opsElapsed>=DIFF.windShiftAt&&!CB.cur){
     S.windShifted=true;S.windShiftAt=S.elapsed;S.wx.dir=SCN.shiftDir;S.wx.wind=Math.min(30,S.wx.wind+3);
-    rtx('ENGINE 2362',`Air Attack 230, Engine 2362, wind\u2019s come around out of the ${dirName(SCN.shiftDir)} and it\u2019s gusting. Fire\u2019s making a run ${dirName(SCN.shiftDir+180)} toward the structures on Ridgeline.`,'gnd','ground','cdf');
+    rtx(('ENGINE '+SC.eng),`Air Attack 230, Engine ${SC.eng}, wind\u2019s come around out of the ${dirName(SCN.shiftDir)} and it\u2019s gusting. Fire\u2019s making a run ${dirName(SCN.shiftDir+180)} toward the structures on ${SC.roadWord}.`,'gnd','ground','cdf');
     flashLeg(`Wind shift — head now running ${dirName(SCN.shiftDir+180)}`,'#6a4508');
     setNextStep('Re-brief your tankers onto the new head');
     addLog('','The head has turned toward the homes. Re-brief tankers with a new assignment.','sys');
@@ -2684,7 +2965,7 @@ function checkBreaches(){
     if(L.kind!=='ret'||L.breached||!L.breachAt||S.simT<L.breachAt)return;
     L.breached=true;ovDirty=true;let n=0;
     for(let i=0;i<FIRE.N;i++)if(FIRE.held[i]===k){FIRE.held[i]=-1;n++;}
-    if(n)addLog('!',`Fire burned through ${L.short}'s line — coverage level ${L.cov} was too light (needed ${L.need}). IRPG: timber litter and understory is coverage level 4; go heavier on a running head.`,'fb');
+    if(n)addLog('!',`Fire burned through ${L.short}'s line — coverage level ${L.cov} was too light (needed ${L.need}). IRPG: ${SC.covNote} is coverage level ${SC.cov.flank}; go heavier on a running head.`,'fb');
   });
 }
 function secondTick(){
@@ -2701,7 +2982,7 @@ function secondTick(){
 //  UI
 // ════════════════════════════════════════════════════════════════════
 const PROC_DEFS=[['p0','Blind calls complete'],['p1','Aircraft cleared into the FTA'],['p2','At-scene report to NEU West'],
-  ['p3','Tactical brief issued'],['p4','Cleared to maneuver'],['p5','Clear to drop on final'],['p6','E-2362 cleared to advance'],['p7','Fire behavior update'],['p8','IC contacted — objectives and priorities']];
+  ['p3','Tactical brief issued'],['p4','Cleared to maneuver'],['p5','Clear to drop on final'],['p6',('E-'+SC.eng+' cleared to advance')],['p7','Fire behavior update'],['p8','IC contacted — objectives and priorities']];
 function markP(id){const p=S.procedures.find(p=>p.id===id);if(p&&!p.done){p.done=true;renderProcs();}}
 function renderProcs(){$('procs').innerHTML=S.procedures.map(p=>`<div class="pi${p.done?' done':''}"><i>${p.done?'✓':'○'}</i>${p.text}</div>`).join('');}
 function renderGauges(st){
@@ -2719,7 +3000,7 @@ function renderAC(){
     return `<div class="acrow"><b style="color:${a.color}">${a.short}</b><span class="acst ${c}">${l}</span></div>`;}).join('')||
     '<div class="acrow" style="color:var(--dim)">None on frequency yet</div>';
 }
-const GROUND_LBL=[{t:'Ridgeline Rd',x:-1500,z:-528},{t:'Pilgrim Pond',x:POND.x,z:POND.z+230},{t:'E-2362',x:ENGINE.x,z:ENGINE.z-70,eng:true},{t:'Structures',x:-105,z:-540},{t:'Power line',x:700,z:-640,hint:true}];
+const GROUND_LBL=[{t:SC.roadAbbr,x:SC.map.roadLabel[0],z:SC.map.roadLabel[1]},{t:SC.dip,x:POND.x,z:POND.z+230},{t:('E-'+SC.eng),x:ENGINE.x,z:ENGINE.z-70,eng:true},{t:'Structures',x:SC.map.homesLabel[0],z:SC.map.homesLabel[1]},{t:'Power line',x:SC.map.power.label[0],z:SC.map.power.label[1],hint:true}];
 const lblEls={};
 function lblEl(key,cls){if(!lblEls[key]){const e=document.createElement('div');e.className='lbl '+cls;$('labels').appendChild(e);lblEls[key]=e;}return lblEls[key];}
 const _v=new THREE.Vector3();
@@ -2751,7 +3032,7 @@ function orderAC(def){
   if(S.ordered[def.id]){rtx('NEU WEST',`Air Attack 230, NEU West, ${def.spokenCS} is already assigned to you.`,'dsp','dispatch','neu');return false;}
   S.ordered[def.id]=true;const ac=acCreate(def);S.aircraft.push(ac);
   const mins=Math.max(1,Math.round(def.eta/60));
-  rtx('NEU WEST',`Air Attack 230, NEU West copies. ${def.spokenCS}, ${def.type}, is assigned to the Cedar Fire, about ${mins} minute${mins>1?'s':''} out.`,'dsp','dispatch','neu');
+  rtx('NEU WEST',`Air Attack 230, NEU West copies. ${def.spokenCS}, ${def.type}, is assigned to the ${SC.name}, about ${mins} minute${mins>1?'s':''} out.`,'dsp','dispatch','neu');
   after(def.eta,()=>{if(!ac.spawned)spawnAC(ac);});
   renderOrderMenu();return true;
 }
@@ -2761,7 +3042,7 @@ function requestNoDivert(){
   if(S.noDivert){rtx('NEU WEST','Air Attack 230, NEU West, affirmative, your Grass Valley tankers are still no divert.','dsp','dispatch','neu');return;}
   S.noDivert=true;adjustScore('ops',2,'no divert requested for the structure threat');
   if(S.divertDue){S.divertDue=0;hidePrompt();setNextStep('');}
-  rtx('NEU WEST','Air Attack 230, NEU West copies. Tanker 88 and Tanker 89 are no divert for the Cedar Fire.','dsp','dispatch','neu');
+  rtx('NEU WEST',('Air Attack 230, NEU West copies. Tanker 88 and Tanker 89 are no divert for the '+SC.name+'.'),'dsp','dispatch','neu');
   renderOrderMenu();
 }
 function divertAC(ac){
@@ -2784,7 +3065,7 @@ function dispatchRequests(s){
   else if(S.divertDue&&/releas|you\s+can\s+have|can\s+spare|take\s+(?:tanker|one|89|88)|affirm|go\s+ahead|divert\s+(?:tanker|one|89|88)/.test(s)){
     const t=S.aircraft.find(a=>a.role==='tanker'&&a.id!=='t89'&&acIndex(a,s)>=0)||S.aircraft.find(a=>a.id==='t89');
     S.divertDue=0;S.divertDone=true;hidePrompt();setNextStep('');
-    rtx('NEU WEST',`Air Attack 230, NEU West copies, diverting ${t.spokenCS} to the Smartsville incident.`,'dsp','dispatch','neu');divertAC(t);did=true;}
+    rtx('NEU WEST',`Air Attack 230, NEU West copies, diverting ${t.spokenCS} to the ${SC.divert} incident.`,'dsp','dispatch','neu');divertAC(t);did=true;}
   const ov=did?null:s.match(/\b(?:order|ordering|request|requesting|need|send|add|launch|start)\b/);
   if(ov){
     // look only at what follows the request word, and ignore callsigns already on the fire
@@ -2820,25 +3101,25 @@ function showSummary(){
   const avg=nSk?Math.round(sumPct/nSk):0;
   $('sumTitle').textContent=!nSk?'Exercise ended':avg>=90?'Sharp radio work':avg>=75?'Solid — keep the reps going':avg>=55?'Getting there':'Needs reps';
   $('sumLead').textContent=`${DIFF.name} level${DIFF.hintLock?', hints locked off':''}. ${fmt(S.elapsed)} on scene${nSk?`, ${avg}% across your calls`:''}. ${saved} of ${houseObjs.length} structures saved, ${Math.round(st.acres)} acres, ${Math.round(st.contain)}% contained.`;
-  const sf=S.safety,safety=[['Deconfliction violations',sf.deconf],['Drops near E-2362 without warning',sf.unwarned],['Go-arounds (no clearance on final)',sf.goaround],
+  const sf=S.safety,safety=[['Deconfliction violations',sf.deconf],[('Drops near E-'+SC.eng+' without warning'),sf.unwarned],['Go-arounds (no clearance on final)',sf.goaround],
     ['Wind shift re-brief',S.windShifted?(S.windRebriefed?'done':'missed'):'not reached'],
     ['No divert for the structure threat',S.noDivert?'requested':sf.diverted?`not requested — ${sf.diverted} diverted`:'not requested']];
   if(DIFF.hintLock)safety.push(['Scripts page opened',DIFF.helpOpens]);
   $('sumBody').innerHTML=`<div class="mlabel">Report card</div>`+cards+`<div class="mlabel">Safety and outcome</div>`+
     safety.map(([a,b])=>`<div class="row"><span>${a}</span><b${(typeof b==='number'&&b>0)||b==='missed'?' style="color:var(--amber)"':''}>${b}</b></div>`).join('')+
     `<div class="mlabel">Scenario ${SCN.std?'Standard':SCN.code}</div><div class="model">Altimeter ${SCN.altim}. Fire elevation ${fmtAlt(SCN.elev)}: Air Attack ${fmtAlt(SCN.aa)}, tankers ${fmtAlt(SCN.tk)}, copters at or below ${fmtAlt(SCN.hc)}. Wind ${dirName(SCN.dir)} ${SCN.wind}, shifting ${dirName(SCN.shiftDir)}.</div>`+
-    `<div class="model">“Tanker 88, Cedar Air Attack, altimeter ${SCN.altim}, you're cleared in at ${fmtAlt(SCN.tk)}. Cedar Air Attack is at ${fmtAlt(SCN.aa)}. No other aircraft. Power lines along Ridgeline Road are your hazard.” — copters: “cleared in at or below ${fmtAlt(SCN.hc)}”.</div>`+
+    `<div class="model">“Tanker 88, ${SC.atgs}, altimeter ${SCN.altim}, you're cleared in at ${fmtAlt(SCN.tk)}. ${SC.atgs} is at ${fmtAlt(SCN.aa)}. No other aircraft. Power lines along ${SC.road} are your hazard.” — copters: “cleared in at or below ${fmtAlt(SCN.hc)}”.</div>`+
     `<div class="mlabel">Every rep</div><div class="ledger">${S.score.ledger.slice().reverse().map(l=>`<div><span>${fmt(l.t)} ${l.reason}</span><span class="${l.delta>=0?'p':'n'}">${l.delta>0?'+':''}${l.delta}</span></div>`).join('')}</div>`;
   $('summary').classList.add('show');
-  try{if(window.PROGRESS)PROGRESS.onSummary({scenarioCode:SCN.std?'STANDARD':SCN.code,scenarioName:SCN.std?'Cedar Fire':'Cedar Fire, elev '+fmtAlt(SCN.elev),difficulty:DIFF.name,hintsUsed:DIFF.hintLock?false:!!S.hints,models:debriefModels()});}catch(e){}
+  try{if(window.PROGRESS)PROGRESS.onSummary({scenarioCode:SCN.std?'STANDARD':SCN.code,scenarioName:SCN.std?SC.name:(SC.name+', elev ')+fmtAlt(SCN.elev),difficulty:DIFF.name,hintsUsed:DIFF.hintLock?false:!!S.hints,models:debriefModels()});}catch(e){}
 }
 function debriefModels(){
   // Model answers for the printed debrief, built from the scenario being flown.
   const A=fmtAlt,head=dirName((SCN.dir+180)%360),ss=asnLabel(structSide(SCN.dir)),m={};
   try{m.blind=blindModel('tac',1);}catch(e){}
-  m.clear=`Tanker 88, Cedar Air Attack, altimeter ${SCN.altim}, you\u2019re cleared in at ${A(SCN.tk)}. Cedar Air Attack is at ${A(SCN.aa)}. No other aircraft. Power lines along Ridgeline Road are your hazard.`;
-  m.target=`Tanker 88, the head is running ${head} upslope with homes on Ridgeline Road off the ${ss}. Objective is direct attack: your target is the ${ss}, anchor at the heel and tie in to the head. Coverage level 4, full load. Caution power lines along Ridgeline Road. Exit straight out at ${A(SCN.tk)}.`;
-  m.rotor=`Copter 5 Bravo Tango, objective is direct attack on the right flank. Dip site is Pilgrim Pond. Hard ceiling ${A(SCN.hc)}. Caution power lines along Ridgeline Road. Call your dips and drops.`;
+  m.clear=`Tanker 88, ${SC.atgs}, altimeter ${SCN.altim}, you\u2019re cleared in at ${A(SCN.tk)}. ${SC.atgs} is at ${A(SCN.aa)}. No other aircraft. Power lines along ${SC.road} are your hazard.`;
+  m.target=`Tanker 88, the head is running ${head}${SC.run} with homes on ${SC.road} off the ${ss}. Objective is direct attack: your target is the ${ss}, anchor at the heel and tie in to the head. Coverage level ${SC.cov.flank}, full load. Caution power lines along ${SC.road}. Exit straight out at ${A(SCN.tk)}.`;
+  m.rotor=`Copter 5 Bravo Tango, objective is direct attack on the ${asnLabel(copterSide())}. Dip site is ${SC.dip}. Hard ceiling ${A(SCN.hc)}. Caution power lines along ${SC.road}. Call your dips and drops.`;
   return m;
 }
 
@@ -2885,7 +3166,7 @@ async function boot(){
   POND_H=rawH(POND.x,POND.z)-4;FIRE_H=hAt(0,0);
   initRenderer();
   await step('Building terrain…',buildTerrain);
-  await step('Growing timber…',buildTrees);
+  await step(`Growing ${SC.treesWord}…`,buildTrees);
   await step('Placing structures…',()=>{buildStructures();buildPowerLine();buildRings();});
   await step('Mapping the fire zone…',()=>{buildOverlay();buildParticles();onResize();});
   fireInit();FIRE_TOP=fireTop();paintOverlay();
@@ -2905,7 +3186,7 @@ function launch(){
   after(4,blindPrompt);
   try{if(!localStorage.getItem('cedarTips')){S.showTips=true;localStorage.setItem('cedarTips','1');}}catch(e){S.showTips=true;}
   if(S.showTips)after(1.5,()=>{addLog('','Tips: hold the key the whole time you talk; lead with the callsign; say numbers in thousands ("three thousand"). Press Scripts any time for the wording.','sys');});
-  setTimeout(()=>dispatchBeeps(()=>rtx('NEU WEST',`Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango, vegetation fire, Cedar Ridge area off Ridgeline Road. elevation ${fmtAlt(SCN.elev)}. Engine 2362 at scene, Cedar IC, reporting 10 acres in timber understory, dangerous rate of spread, structures threatened. Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango.`,'dsp','dispatch','neu')),900);
+  setTimeout(()=>dispatchBeeps(()=>rtx('NEU WEST',`Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango, vegetation fire, ${SC.area} area off ${SC.road}. elevation ${fmtAlt(SCN.elev)}. Engine ${SC.eng} at scene, ${SC.inc} IC, reporting 10 acres in ${SC.fuelDesc}, dangerous rate of spread, structures threatened. Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango.`,'dsp','dispatch','neu')),900);
 }
 
 // ── wiring
@@ -2930,34 +3211,34 @@ function openHelp(){
   <tr><td>Tankers</td><td>${A(SCN.tk)} (1,500 AGL), all the same altitude</td><td>left-hand orbit and pattern</td></tr>
   <tr><td>Copters</td><td>at or below ${A(SCN.hc)} (500 AGL hard ceiling)</td><td>as assigned</td></tr></table>
   <h3>1. Calls in the blind — Air Tactics 4, then 122.925, then Rotor Victor, at 12 and 7 miles</h3>
-  <div class="model">“Any aircraft at scene or responding to the Cedar incident, in the vicinity of Cedar Ridge, Air Attack 230, 12 miles from the ${S.bl.dir} at ${A(SCN.aa)}, advise on Air Tactics 4.”</div>
+  <div class="model">“Any aircraft at scene or responding to the ${SC.inc} incident, in the vicinity of ${SC.area}, Air Attack 230, 12 miles from the ${S.bl.dir} at ${A(SCN.aa)}, advise on Air Tactics 4.”</div>
   <h3>2. IC on CDF A/G 3, then size-up to NEU West</h3>
-  <div class="model">“Engine 2362, Air Attack 230, any aircraft on scene? Say your objectives and priorities.”</div>
+  <div class="model">“Engine ${SC.eng}, Air Attack 230, any aircraft on scene? Say your objectives and priorities.”</div>
   <div class="model">“${SIZEUP.example}”</div>
   <p>CSAS size-up elements: on scene as aerial supervision, location, size, potential, fuel, rate of spread, fire behavior (wind, slope), values at risk, strategy, resource needs.</p>
   <h3>Transiting aircraft on 122.925</h3>
   <div class="model">“${N412.model}”</div>
   <h3>3. Clearance into the FTA — altimeter, assigned altitude, Air Attack altitude, other aircraft, hazards</h3>
-  <div class="model">“Tanker 88, Cedar Air Attack, altimeter ${SCN.altim}, you're cleared in at ${A(SCN.tk)}. Cedar Air Attack is at ${A(SCN.aa)}. No other aircraft. Power lines along Ridgeline Road are your hazard.”</div>
+  <div class="model">“Tanker 88, ${SC.atgs}, altimeter ${SCN.altim}, you're cleared in at ${A(SCN.tk)}. ${SC.atgs} is at ${A(SCN.aa)}. No other aircraft. Power lines along ${SC.road} are your hazard.”</div>
   <p>A flight checks in together (“Tanker 88, flight of 2 with Tanker 89”). Clear it with one call to “Tanker 88 flight”; each tanker reads back. Then brief and clear them to maneuver one at a time: “Tanker 88, cleared to maneuver number 1. Tanker 89, number 2.”</p>
   <h3>4. Tactical briefing — orientation, objective, target, coverage level, load, hazards, exit</h3>
-  <div class="model">“Tanker 88, the head is running ${head} upslope with homes on Ridgeline Road off the ${ss}. Objective is direct attack: your target is the ${ss}, anchor at the heel and tie in to the head. Coverage level 4, full load. Caution power lines along Ridgeline Road. Exit straight out at ${A(SCN.tk)}.”</div>
-  <div class="model">Tag and extend: “Tanker 89, do you have the retardant on the ${ss}? Objective is direct attack, tag and extend, coverage level 4, full load. Caution power lines. Exit straight out at ${A(SCN.tk)}.”</div>
-  <p>Timber litter and understory is coverage level 4; use 6 on a running head. A full S-2T load lays about 320 ft at coverage level 4 and 140 ft at coverage level 6.</p>
+  <div class="model">“Tanker 88, the head is running ${head}${SC.run} with homes on ${SC.road} off the ${ss}. Objective is direct attack: your target is the ${ss}, anchor at the heel and tie in to the head. Coverage level ${SC.cov.flank}, full load. Caution power lines along ${SC.road}. Exit straight out at ${A(SCN.tk)}.”</div>
+  <div class="model">Tag and extend: “Tanker 89, do you have the retardant on the ${ss}? Objective is direct attack, tag and extend, coverage level ${SC.cov.flank}, full load. Caution power lines. Exit straight out at ${A(SCN.tk)}.”</div>
+  <p>${SC.covHelp}</p>
   <h3>5. Maneuver and drop</h3>
   <div class="model">“Tanker 88, cleared to maneuver.” … on final: “Tanker 88, I have your final; clear to drop.”</div>
   <p>No more than two tankers maneuvering at once. The tanker gives you about 15 seconds on final (with two reminders) before it goes around. “Tanker 88, go around” aborts a run. “Tanker 88, show me the line” flies a dry run first.</p>
   <h3>Fences and checks</h3>
-  <div class="model">“Tanker 89, your fence is Ridgeline Road, stay south of it.” … “Copter 5 Bravo Tango, check at the pond, call me passing it.”</div>
+  <div class="model">“Tanker 89, your fence is ${SC.road}, stay ${SC.keep} of it.” … “Copter 5 Bravo Tango, check at the pond, call me passing it.”</div>
   <p>Other drop objectives the tankers understand: structure protection or defense, point protection, pretreat along the road, parallel, indirect, tag and extend.</p>
   <h3>6. Departure briefing — start, line, end, then instructions</h3>
   <div class="model">“Tanker 88, good start, good line, good end. Load and return.”</div>
   <h3>7. Copters — target, dip site, hard ceiling, hazards, reports</h3>
-  <div class="model">“Copter 5 Bravo Tango, objective is direct attack on the right flank. Dip site is Pilgrim Pond. Hard ceiling ${A(SCN.hc)}. Caution power lines along Ridgeline Road. Call your dips and drops.”</div>
+  <div class="model">“Copter 5 Bravo Tango, objective is direct attack on the ${asnLabel(copterSide())}. Dip site is ${SC.dip}. Hard ceiling ${A(SCN.hc)}. Caution power lines along ${SC.road}. Call your dips and drops.”</div>
   <p>Copters dip one at a time, in order. To move them off the tanker frequency: “Copter 5 Bravo Tango, switch to Rotor Victor (127.325)” — then talk to that copter on Rotor Victor. Hold them with “hold at the dip”, “hold out for the tanker”, “hold short of the fire” or “stay at the pond”; release them with “resume”, “back to work” or “tankers are clear”.</p>
   <p>Deconflict before a tanker drops: “Copter 5 Bravo Tango, hold at the pond” then “resume”, or “clear to target, number 2 behind Tanker 88”.</p>
   <h3>8. Ground</h3>
-  <p>On CDF A/G 3, warn Engine 2362 before retardant comes in near them (“retardant inbound, clear the area”), and tell them when the drop is complete. Give NEU West a fire behavior update when they ask. Order more aircraft by type on NEU West (“request one large airtanker”, “one type 1 helicopter”, “one SEAT”) or from Order aircraft. With structures threatened: “NEU West, Air Attack 230, request no divert on Tanker 88 and Tanker 89.” Say “end exercise” for your report card.</p>`;
+  <p>On CDF A/G 3, warn Engine ${SC.eng} before retardant comes in near them (“retardant inbound, clear the area”), and tell them when the drop is complete. Give NEU West a fire behavior update when they ask. Order more aircraft by type on NEU West (“request one large airtanker”, “one type 1 helicopter”, “one SEAT”) or from Order aircraft. With structures threatened: “NEU West, Air Attack 230, request no divert on Tanker 88 and Tanker 89.” Say “end exercise” for your report card.</p>`;
   $('help').classList.add('show');syncPause();
 }
 // ── scenario selector on the briefing screen (choosing reloads into the scenario)
@@ -3119,12 +3400,12 @@ boot();
     // Strip other units' "at scene" so E-2362 at scene doesn't count as ours
     var own=s.replace(/\b(?:engine|e|eng|ic|dozer|crews?|units?|resources|ground\s+\w+|tankers?|copters?|helicopters?)\s+(?:\d+\s+)*(?:is\s+|are\s+)?(?:already\s+)?(?:at|on)\s+scene\b/g,' ');
     // place names that would otherwise read as terrain
-    var terr=s.replace(/\bcedar\s+ridge\b|\bridgeline\s+(?:road|rd|drive)\b|\bridge\s+(?:road|rd)\b|\b(?:on|off|along|at|near)\s+ridgeline\b/g,' ');
+    var terr=s.replace(new RegExp(String.raw`\b(?:${SC.rx.area})\b|\b(?:${SC.rx.road})\s+(?:road|rd|drive)\b|\bridge\s+(?:road|rd)\b|\b(?:on|off|along|at|near)\s+(?:${SC.rx.road})\b`,'g'),' ');
     var g={
       onscene:/(?:air\s+attack(?:\s+(?:2\s*30|two\s+thirty))?|\b230|\btwo\s+thirty|\bi\s+am|\bi'm|\bwe\s+are|\bwe're|aerial\s+supervision|\baa)\s+(?:is\s+)?(?:now\s+|just\s+)?(?:arrived\s+|arriving\s+)?(?:at|on|over)\s+(?:the\s+)?(?:scene|station|fire|incident)\b/.test(own)||
-        /^\s*(?:at|on)\s+scene\b/.test(own)||/\boverhead\s+(?:the\s+)?(?:cedar|fire|incident)|\b(?:arrived|arriving)\s+(?:at|on)\s+scene/.test(own)||
-        /\bassum\w*\s+(?:cedar\s+)?(?:air\s+attack|aerial\s+supervision|air\s+tactical|command\s+of\s+the\s+air|the\s+air|atgs)|\b(?:will\s+be|is\s+now|is|be)\s+cedar\s+air\s+attack|\bcedar\s+air\s+attack\b|\bdesignat\w*\s+(?:as\s+)?cedar/.test(own),
-      loc:/\bcedar\s+ridge\b|\bridgeline\b|\bridge\s+road\b|\b\w+\s+(?:road|rd|highway|hwy|creek|drive|lane|lake|river)\b|\bhighway\s+\d+|\b(?:lat(?:itude)?|long(?:itude)?|lat\s+long|coordinates|center\s*point|centre\s*point|vicinity|located|location)\b|\b39\s+\d{1,2}\b[^]{0,30}\b121\s+\d{1,2}\b|\b(?:\d+|one|two|three|four|five|a)\s+(?:and\s+a\s+half\s+)?miles?\s+(?:to\s+the\s+)?(?:north|south|east|west|northeast|northwest|southeast|southwest)\s+of\b|\b(?:north|south|east|west|northeast|northwest|southeast|southwest)\s+of\s+(?:the\s+)?(?!the\s+fire|fire|it\b|us\b)\w+|\bnear\s+(?!the\s+(?:head|heel|flank))\w+|\boff\s+(?:of\s+)?(?:ridgeline|\w+\s+(?:road|rd|highway))/.test(joinDirs(s)),
+        /^\s*(?:at|on)\s+scene\b/.test(own)||new RegExp(String.raw`\boverhead\s+(?:the\s+)?(?:(?:${SC.rx.inc})|fire|incident)|\b(?:arrived|arriving)\s+(?:at|on)\s+scene`).test(own)||
+        new RegExp(String.raw`\bassum\w*\s+(?:(?:${SC.rx.inc})\s+)?(?:air\s+attack|aerial\s+supervision|air\s+tactical|command\s+of\s+the\s+air|the\s+air|atgs)|\b(?:will\s+be|is\s+now|is|be)\s+(?:${SC.rx.inc})\s+air\s+attack|\b(?:${SC.rx.inc})\s+air\s+attack\b|\bdesignat\w*\s+(?:as\s+)?(?:${SC.rx.inc})`).test(own),
+      loc:new RegExp(String.raw`\b(?:${SC.rx.area})\b|\b(?:${SC.rx.road})\b|\bridge\s+road\b|\b\w+\s+(?:road|rd|highway|hwy|creek|drive|lane|lake|river)\b|\bhighway\s+\d+|\b(?:lat(?:itude)?|long(?:itude)?|lat\s+long|coordinates|center\s*point|centre\s*point|vicinity|located|location)\b|\b39\s+\d{1,2}\b[^]{0,30}\b121\s+\d{1,2}\b|\b(?:\d+|one|two|three|four|five|a)\s+(?:and\s+a\s+half\s+)?miles?\s+(?:to\s+the\s+)?(?:north|south|east|west|northeast|northwest|southeast|southwest)\s+of\b|\b(?:north|south|east|west|northeast|northwest|southeast|southwest)\s+of\s+(?:the\s+)?(?!the\s+fire|fire|it\b|us\b)\w+|\bnear\s+(?!the\s+(?:head|heel|flank))\w+|\boff\s+(?:of\s+)?(?:(?:${SC.rx.road})|\w+\s+(?:road|rd|highway))`).test(joinDirs(s)),
       size:acres!=null,
       pot:/\bpotential\b|\bcould\s+(?:go|reach|get|make|run|burn|be)\b|\bwill\s+(?:go|reach|get|make|burn)\b|\bexpect\w*\b|\bproject(?:ed|ing)?\b|\bforecast|\bthreatening\s+to\s+(?:go|reach|make)|\bup\s+to\s+\d+\s+acres|\bif\s+(?:it|this|we)\s+(?:gets?|reach\w*|don't|do\s+not|cross\w*)|\blarge\s+fire\b|\bextended\s+attack\b|\bhas\s+room\s+to\s+run|\bgood\s+chance|\blikely\s+to\b/.test(s),
       fuel:/\btimber\b|\bunderstory\b|\blitter\b|\bneedle\s+cast|\bbrush\b|\bchaparral\b|\bchamise\b|\bmanzanita\b|\bceanothus\b|\bgrass(?!\s+valley)\w*|\boak\w*|\bpines?\b|\bconifers?\b|\bfuels?\b|\bfuel\s+model\b|\bfm\s*\d+|\bwoodland|\bslash\b|\bheavy\s+(?:dead\s+)?(?:down|fuel)|\bmixed\s+(?:conifer|timber|brush)|\bforest|\bdead\s+and\s+down|\bfir\b|\bcedar\s+(?:trees|stand)|\btrees\b/.test(s),
@@ -3153,19 +3434,19 @@ boot();
 
   window.SIZEUP={EL:EL,grade:grade,windFrom:windFrom,sizeOf:sizeOf,
     get example(){var ss=asnLabel(structSide(SCN.dir));
-      return 'NEU West, Air Attack 230 is on scene at the Cedar Fire. Center point Cedar Ridge, off Ridgeline Road. '+
-      'The fire is 10 acres in timber understory, midslope, head running '+dirName(SCN.dir+180)+' upslope with a moderate rate of spread, '+
-      dirName(SCN.dir)+' wind at '+SCN.wind+'. Potential for 100 acres. Homes threatened on Ridgeline Road off the '+ss+', power lines along the road. '+
-      'Engine 2362 is at scene. Two S-2Ts and a Type 2 copter assigned. '+
-      'Recommend direct attack, anchored at the heel on Ridgeline Road, retardant on the '+ss+' to protect the homes and pinch off the head. '+
-      'Current resources are sufficient. Air Attack 230 will be Cedar Air Attack.';}};
+      return ('NEU West, Air Attack 230 is on scene at the '+SC.name+'. Center point '+SC.area+', off '+SC.road+'. ')+
+      'The fire is 10 acres in '+SC.fuelDesc+', '+SC.pos+', head running '+dirName(SCN.dir+180)+SC.run+' with a '+SC.ros+' rate of spread, '+
+      dirName(SCN.dir)+' wind at '+SCN.wind+('. Potential for 100 acres. Homes threatened on '+SC.road+' off the ')+ss+', power lines along the road. '+
+      ('Engine '+SC.eng+' is at scene. Two S-2Ts and a Type 2 copter assigned. ')+
+      ('Recommend direct attack, anchored at the heel on '+SC.road+', retardant on the ')+ss+' to protect the homes and pinch off the head. '+
+      ('Current resources are sufficient. Air Attack 230 will be '+SC.atgs+'.');}};
 
   // ══════════════════════════════════════════════════════════════════
   //  N412SP — transiting Cessna 182 on 122.925
   // ══════════════════════════════════════════════════════════════════
   var LABEL='Transiting aircraft on 122.925';
   var N_EL=[['cs','addressed N412SP by callsign'],['clear','remain-clear / avoidance instruction'],['alt','altitude or distance to stay outside']];
-  var MODEL='"November 4 1 2 Sierra Papa, Air Attack 230, a TFR is being established over the Cedar Fire. Remain clear of the fire area — suggest you stay south of the fire and above '+fmtAlt(SCN.n412Above)+' (or: remain 5 miles clear)."';
+  var MODEL=('"November 4 1 2 Sierra Papa, Air Attack 230, a TFR is being established over the '+SC.name+'. Remain clear of the fire area — suggest you stay '+SC.n412Stay+' of the fire and above ')+fmtAlt(SCN.n412Above)+' (or: remain 5 miles clear)."';
   var RX_NAME=/sierra\s+pap\w*|\b412\s*(?:sp|s\s*p)?\b|\b4\s+1\s+2\b|\b4\s+12\b|\bfour\s+(?:one\s+two|twelve)\b|\bnovember\s+(?:4|four|for)\b|\bn\s*412\b|\bcessna\b|\blight\s+aircraft\b|\bthe\s+182\b/;
   var RX_CLEAR=/\bremain\s+(?:well\s+)?(?:clear|outside|south|north|east|west|above|out)\b|\bstay\s+(?:well\s+)?(?:clear|out|away|south|north|east|west|outside|above|\d+)|\bkeep\s+(?:well\s+)?(?:clear|out|away|south|north|east|west|outside|above)\b|\bavoid\w*\b|\btfr\b|\bt\s+f\s+r\b|\btemporary\s+flight\s+restriction|\bfire\s+traffic\s+area\b|\bfta\b|\bdeviate\b|\bdivert\b|\b(?:go|route|fly|pass|transit)\s+(?:\w+\s+){0,2}?(?:around|south|north|east|west)\b|\b(?:do\s+not|don't|not\s+to|unable\s+to)\s+(?:enter|transit|cross|overfly|fly\s+over|come)|\bclear\s+of\s+the\s+(?:fire|area|incident)\b|\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty)\s+miles?\s+(?:clear|outside|away|from)\b/;
   var RX_THRU=/\b(?:clear(?:ed)?\s+(?:to\s+)?(?:transit|through|cross|over|direct|as\s+requested|westbound|eastbound)|you(?:'re|\s+are)\s+(?:cleared|clear\s+to|good\s+to)|\bapproved\b|\bgo\s+ahead\s+(?:and\s+)?(?:transit|through|westbound|cross)|\bcontinue\s+(?:westbound|on\s+course|as\s+planned|through)|\bno\s+(?:factor|problem|conflict)|\bpermission\s+granted)/;
@@ -3188,7 +3469,7 @@ boot();
     var am=s.match(/\b(?:above|over|at\s+or\s+above|climb(?:ing)?\s+(?:to|and\s+maintain)|maintain|minimum(?:\s+of)?|at\s+least|not\s+below|no\s+lower\s+than)\s+(\d{4,5})\b|\b(\d{4,5})\s+(?:feet\s+)?(?:or\s+(?:above|higher)|and\s+above)/);
     var mm=s.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty)\s+(?:nautical\s+)?miles?\b/);
     return {g:g,got:N_EL.length-miss.length,miss:miss,notes:notes,thru:thru,
-      dir:dm?dm[1]:'south',alt:am?+(am[1]||am[2]):null,mi:mm?numOf(mm[1]):null};
+      dir:dm?dm[1]:SC.n412Stay,alt:am?+(am[1]||am[2]):null,mi:mm?numOf(mm[1]):null};
   }
   function finish(G,leaveMsg){
     N.waiting=false;N.done=true;N.tok++;
@@ -3202,7 +3483,7 @@ boot();
     var tk=++N.tok;
     after(DIFF.n412Wait,function(){
       if(tk!==N.tok||!N.waiting)return;
-      N.say('Air Attack 230, 4 1 2 Sierra Papa, we’ll remain clear to the south.');
+      N.say('Air Attack 230, 4 1 2 Sierra Papa, we’ll remain clear to the '+SC.n412Stay+'.');
       var G=N.best||{got:0,miss:N_EL.map(function(e){return e[1];}),notes:['N412SP got no answer']};
       if(!N.best)G.notes=['N412SP got no answer'];
       else G.notes=G.notes.concat(['N412SP never got a usable answer']);
@@ -3213,7 +3494,7 @@ boot();
     if(round!==1||freq!=='vhf'||N.started)return;
     N.started=true;
     after(3.6,function(){
-      N.say('Air Attack 230, November 4 1 2 Sierra Papa, Cessna 182, 8 miles southeast of the Cedar Fire at '+fmtAlt(SCN.n412)+', westbound. Request to transit.');
+      N.say(('Air Attack 230, November 4 1 2 Sierra Papa, Cessna 182, 8 miles '+SC.n412From+' of the '+SC.name+' at ')+fmtAlt(SCN.n412)+', westbound. Request to transit.');
       N.waiting=true;N.asks=0;N.best=null;
       after(.6,function(){if(!N.waiting)return;showPromptRaw('N412SP — transiting Cessna on 122.925',MODEL);setNextStep('Answer N412SP on 122.925 — have them remain clear');});
       armTimeout();
@@ -3228,7 +3509,7 @@ boot();
       var G0=gradeN(s);
       after(1.4,function(){
         if(G0.g.clear)N.say('4 1 2 Sierra Papa copies, remaining clear of the fire area to the '+G0.dir+'.');
-        else N.say(N.started?'4 1 2 Sierra Papa is 10 miles south of the fire, clear of the area.':'Air Attack 230, 4 1 2 Sierra Papa, Cessna 182, 9 miles southeast of the Cedar Fire at '+fmtAlt(SCN.n412)+', westbound.');
+        else N.say(N.started?('4 1 2 Sierra Papa is 10 miles '+SC.n412Stay+' of the fire, clear of the area.'):('Air Attack 230, 4 1 2 Sierra Papa, Cessna 182, 9 miles '+SC.n412From+' of the '+SC.name+' at ')+fmtAlt(SCN.n412)+', westbound.');
       });
       return true;
     }
@@ -3298,7 +3579,7 @@ DIFF.model=function(kind,label){
     else if((kind==='target'||kind==='rotor')&&ac)m=as('orbit').split('\nThen')[0];
     else if(kind==='dropclr'&&ac)m=as('on_final');
     else if(kind==='depart'&&ac)m=`"${ac.spokenCS}, good start, good line, good end. Load and return."`;
-    else if(kind==='ic')m='"Engine 2362, Air Attack 230, any aircraft on scene? Say your objectives and priorities."';
+    else if(kind==='ic')m=('"Engine '+SC.eng+', Air Attack 230, any aircraft on scene? Say your objectives and priorities."');
     else if(kind==='report')m=/size-up/i.test(label)?`"${SIZEUP.example}"`:`"NEU West, Air Attack 230, update: about ${Math.round(fireStats().acres)} acres, moderate rate of spread, ${Math.round(fireStats().contain)} percent contained."`;
     else if(kind==='airspace')m=N412.model;
   }catch(e){m=null;}
@@ -3379,9 +3660,9 @@ const CB={queue:[],cur:null,done:[],skipped:[],lastEnd:-1e9,nextChat:null,
     return true;},
   // Advanced: other units on NEU West that need nothing from you
   CHAT:[['NEU WEST','Engine 2371, NEU West, respond to a vehicle fire, Highway 49 at Lime Kiln Road.','dsp','dispatch'],
-    ['BATTALION 2411','NEU West, Battalion 2411, responding to the Cedar Fire.','gnd','ground'],
+    ['BATTALION 2411',('NEU West, Battalion 2411, responding to the '+SC.name+'.'),'gnd','ground'],
     ['DOZER 2341','NEU West, Dozer 2341, available at the Lone incident.','gnd','ground'],
-    ['NEU WEST','Battalion 2411, NEU West, copy. Medic 26 is staging at the Ridgeline Road turnout.','dsp','dispatch'],
+    ['NEU WEST',('Battalion 2411, NEU West, copy. Medic 26 is staging at the '+SC.road+' turnout.'),'dsp','dispatch'],
     ['ENGINE 2371','NEU West, Engine 2371, on scene, vehicle fire knocked down.','gnd','ground']],
   chat(){
     if(speechQ.length||speaking){CB.nextChat=S.opsElapsed+10;return;}
@@ -3411,7 +3692,7 @@ CB.DEFS.blocked={name:'Blocked transmission',
     const ac=this.ac,clr=['orbit','maneuvering','on_final','dropping'].includes(ac.status);
     cbRep(this,`Blocked call — ${ac.short}`,[['recall','called again when no readback came'],['clear','got the aircraft cleared in']],{recall:this.recall,clear:clr},
       [!this.recall&&'no readback means the pilot never got it — call again right away; a clearance counts only once it is received and understood (CSAS 3 Cs)',!clr&&`${ac.short} was never cleared in`],
-      `No readback heard — call again: "${csFor(ac)}, Cedar Air Attack, how copy?" then give the full clearance again.`);}};
+      `No readback heard — call again: "${csFor(ac)}, ${SC.atgs}, how copy?" then give the full clearance again.`);}};
 
 // 2 — Tanker goes around on its own. CSAS (csas.txt 2249-2258): anyone, the
 // tanker included, may call a go-around; the tanker re-establishes downwind and
@@ -3451,12 +3732,12 @@ CB.DEFS.drone={name:'UAS intrusion',
     S.aircraft.find(a=>a.role==='tanker'&&a.onCanvas&&a.status==='orbit'&&a._established)||null;},
   start(rep){this.rep=rep;this.safe=false;this.notified=false;this.bad=null;this.resolveAt=null;this.gone=false;
     this.where=['the right flank','the left flank','the heel'][Math.floor(DIFF.rng()*3)];
-    cbSay(rep,`Cedar Air Attack, ${rep.spokenCS} — drone in the fire area! Small drone over ${this.where}, maybe 400 feet, just south of Ridgeline Road.`);
+    cbSay(rep,`${SC.atgs}, ${rep.spokenCS} — drone in the fire area! Small drone over ${this.where}, maybe 400 feet, just ${SC.keep} of ${SC.road}.`);
     flashLeg('Drone reported in the fire area','#7a4a00');},
   onXmit(s,freq){
     if(this.over||this.gone||freq!=='neu'||!/\bdrones?\b|\buas\b|unmanned|intru/.test(s))return false;
     if(!this.notified){this.notified=true;this.resolveAt=S.elapsed+35+Math.round(DIFF.rng()*15);}
-    after(1.4,()=>rtx('NEU WEST','Air Attack 230, NEU West copies the drone over the Cedar Fire. We’re notifying law enforcement and the FAA.','dsp','dispatch','neu'));
+    after(1.4,()=>rtx('NEU WEST',('Air Attack 230, NEU West copies the drone over the '+SC.name+'. We’re notifying law enforcement and the FAA.'),'dsp','dispatch','neu'));
     return true;},
   onBroadcast(hold){if(this.over||this.gone)return;if(hold)this.safe=true;else this.bad='resumed operations while the drone was still up';},
   onAC(ac,s,c){
@@ -3474,12 +3755,12 @@ CB.DEFS.drone={name:'UAS intrusion',
     if(!le&&S.elapsed-this.t0<DIFF.droneMax)return;
     this.gone=true;const rp=this.rep;
     if(le)rtx('NEU WEST','Air Attack 230, NEU West, law enforcement has the drone operator. The drone is down.','dsp','dispatch','neu');
-    if(rp.onCanvas)after(le?3:.5,()=>cbSay(rp,`Cedar Air Attack, ${rp.spokenCS}, the drone is ${le?'down':'gone, last seen headed east'}.`));
+    if(rp.onCanvas)after(le?3:.5,()=>cbSay(rp,`${SC.atgs}, ${rp.spokenCS}, the drone is ${le?'down':'gone, last seen headed east'}.`));
     this.grade();},
   grade(){const ok=this.safe&&!this.bad;
     cbRep(this,'Drone in the fire area',[['safe','held incident aircraft clear of the drone'],['notify','reported the intrusion to NEU West']],{safe:ok,notify:this.notified},
       [this.bad,!this.safe&&'hold the copters and break the tankers off until the drone is gone — if a drone flies, we don’t',!this.notified&&'report a drone to NEU West so law enforcement and the FAA can find the operator'],
-      `"All aircraft, Cedar Air Attack, drone over ${this.where} — hold your positions." Then: "NEU West, Air Attack 230, drone intrusion over the Cedar Fire. Air operations are on hold. Request law enforcement and notify the FAA." When it's down: "All aircraft, the drone is clear, resume."`);}};
+      `"All aircraft, ${SC.atgs}, drone over ${this.where} — hold your positions." Then: "NEU West, Air Attack 230, drone intrusion over the ${SC.name}. Air operations are on hold. Request law enforcement and notify the FAA." When it's down: "All aircraft, the drone is clear, resume."`);}};
 
 // 4 — The IC calls while a tanker is on final. CSAS (csas.txt 2219-2230,
 // 2257-2258): the final needs a verbal acknowledgment and "clear to drop", or the
@@ -3487,16 +3768,16 @@ CB.DEFS.drone={name:'UAS intrusion',
 CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
   ready(){return S.aircraft.find(a=>a.role==='tanker'&&a.onCanvas&&a.status==='on_final'&&!a.cleared&&!a._dryRun&&!a._warned&&cbFinalLeft(a)>900)||null;},
   start(ac){this.ac=ac;this.ga0=S.safety.goaround;this.tank=null;this.ans=null;
-    rtx('ENGINE 2362','Air Attack 230, Engine 2362 — spot fire north of Ridgeline Road, east of the homes. We’re taking it with a hose lay. How copy?','gnd','ground','cdf');},
+    rtx(('ENGINE '+SC.eng),('Air Attack 230, Engine '+SC.eng+' — spot fire '+SC.across+' of '+SC.road+', east of the homes. We’re taking it with a hose lay. How copy?'),'gnd','ground','cdf');},
   onXmit(s,freq){if(!this.over&&freq==='cdf'&&this.ans==null)this.ans=S.elapsed;return false;},   // engineTraffic still answers
   tick(){const ac=this.ac;
     if(this.tank==null){if(S.safety.goaround>this.ga0)this.tank=false;else if(ac.status!=='on_final'||ac.cleared)this.tank=true;}
     if(this.tank!=null&&this.ans!=null){this.grade();return;}
-    if(S.elapsed-this.t0>=75){if(this.ans==null)rtx('ENGINE 2362','Air Attack 230, Engine 2362, disregard — we have a line around the spot.','gnd','ground','cdf');this.grade();}},
+    if(S.elapsed-this.t0>=75){if(this.ans==null)rtx(('ENGINE '+SC.eng),('Air Attack 230, Engine '+SC.eng+', disregard — we have a line around the spot.'),'gnd','ground','cdf');this.grade();}},
   grade(){const cs=this.ac.spokenCS;
-    cbRep(this,`IC call with ${this.ac.short} on final`,[['final','cleared (or waved off) the tanker on final'],['ic','answered Engine 2362']],{final:this.tank===true,ic:this.ans!=null},
-      [this.tank!==true&&'the tanker on final needed its clearance first — the IC can wait a few seconds ("Engine 2362, stand by")',this.ans==null&&'answer the IC once the tanker is taken care of'],
-      `"${cs}, I have your final; clear to drop." Then on CDF A/G 3: "Engine 2362, Air Attack 230, copy the spot fire north of Ridgeline Road."`);}};
+    cbRep(this,`IC call with ${this.ac.short} on final`,[['final','cleared (or waved off) the tanker on final'],['ic',('answered Engine '+SC.eng)]],{final:this.tank===true,ic:this.ans!=null},
+      [this.tank!==true&&('the tanker on final needed its clearance first — the IC can wait a few seconds ("Engine '+SC.eng+', stand by")'),this.ans==null&&'answer the IC once the tanker is taken care of'],
+      `"${cs}, I have your final; clear to drop." Then on CDF A/G 3: "Engine ${SC.eng}, Air Attack 230, copy the spot fire ${SC.across} of ${SC.road}."`);}};
 </script>
 <script>
 /* ATGS radio trainer — speech-to-text auto-correct layer.
@@ -3550,6 +3831,26 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
   var TPFX = '(?:tanker|tankers|tinker|thinker|anchor|banker|tanger|tanka|taker|tank\\s+(?:or|her|a)|tank)';
   var CPFX = '(?:copter|copters|copper|coptor|kopter|captor|cop\\s+her|helicopter|heli|chopper)';
 
+  // This fire's entries: the IC engine's number in the ways Chrome hears it, and
+  // the fire's place names from its "vocab" list in the scenario data.
+  function scVocab(){
+    var n = String(SC.eng), d = n.split(''), out = [];
+    var W = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+    var TEEN = ['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+    var TW = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+    var pair = function(a, b){ return a === '0' ? '(?:oh|zero)\\s+' + W[+b] : a === '1' ? TEEN[+b] : TW[+a] + (b === '0' ? '' : '\\s+' + W[+b]); };
+    if(/^\d{4}$/.test(n)){
+      var S = '\\s+', ab = n.slice(0, 2), cd = n.slice(2);
+      var alts = [pair(d[0], d[1]) + S + pair(d[2], d[3]), pair(d[0], d[1]) + S + W[+d[2]] + S + W[+d[3]], ab + S + pair(d[2], d[3]),
+        ab + S + cd, d.map(function(c){ return W[+c]; }).join(S), d.join(S), n.slice(0, 3) + S + d[3], d[0] + S + n.slice(1)];
+      if(d[1] !== '0') alts.push(W[+d[0]] + S + 'thousand' + S + W[+d[1]] + S + 'hundred' + S + '(?:and\\s+)?' + pair(d[2], d[3]));
+      alts.push(n);
+      out.push([R('\\bengine\\s+(?:' + alts.join('|') + ')\\b'), 'engine ' + n, 'Engine ' + n]);
+    }
+    (SC.vocab || []).forEach(function(v){ out.push([R(v[0]), v[1], v[2]]); });
+    return out;
+  }
+
   var T = [
     // ── 1. callsigns ───────────────────────────────────────────────
     [R('\\b' + TPFX + '\\s+(?=(?:\\d|eight|eighty|ate|nine|ninety|one|won|aa\\b|ada\\b))'), 'tanker ', 'tanker prefix'],
@@ -3566,9 +3867,8 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     [R('\\bbravo\\s+(?:keel\\s*o|keelo|key\\s+low|killo|kill\\s+o)\\b'), 'bravo kilo', 'Bravo Kilo'],
     [R('\\b' + CPFX + '\\s+(?:(?:four|for|4)\\s+(?:oh|zero|o|0)\\s+(?:four|for|4)|four\\s+hundred\\s+(?:and\\s+)?four|40\\s+4|4\\s+04|404\\s*th|404)\\b'), 'copter 404', 'Copter 404'],
     [R('\\b(?:copper|coptor|kopter|captor|cop\\s+her|chopper|helicopter|heli)\\s+(?=(?:5|five|2|two|4|four)\\b)'), 'copter ', 'copter prefix'],
-    [R('\\bengine\\s+(?:twenty\\s+three\\s+sixty\\s+two|twenty\\s+three\\s+six\\s+two|23\\s+sixty\\s+two|23\\s+62|two\\s+three\\s+six\\s+two|2\\s+3\\s+6\\s+2|236\\s+2|2\\s+362|two\\s+thousand\\s+three\\s+hundred\\s+(?:and\\s+)?sixty\\s+two|2362)\\b'), 'engine 2362', 'Engine 2362'],
+    ...scVocab(),                                                   // this fire's engine number and place names (scenario data)
     [R('\\b(?:new\\s+u|new\\s+you|any\\s+you|and\\s+you|knee\\s+you|n\\s*e\\s*u|neu|new|nu|n\\s+e\\s+you)\\s+west\\b'), 'neu west', 'NEU West'],
-    [R('\\b(?:cedar|seeder|ceder|seater|cedars)\\s+(?:air\\s*(?:attack|tack|attach|tac|tak|track)|airtac|airtack)\\b'), 'cedar air attack', 'Cedar Air Attack'],
     [R('\\bair\\s*(?:attack|tack|attach|attacks|track|a\\s+tack)\\s+(?:two\\s+thirty|two\\s+three\\s+(?:zero|oh)|2\\s+3\\s+0|2\\s+30|2:30|to\\s+(?:30|thirty)|too\\s+(?:30|thirty)|two\\s+30|230)\\b'), 'air attack 230', 'Air Attack 230'],
     [R('\\b(?:november\\s+)?(?:(?:four|for|4)\\s+(?:one|won|1)\\s+(?:two|to|too|2)|four\\s+twelve|4\\s+12|412)\\s*(?:sierra\\s+papa|s\\s*p)\\b|\\bnovember\\s+412\\b|\\bn\\s*412\\s*sp\\b'), 'n412sp', 'N412SP'],
 
@@ -3609,7 +3909,6 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     [R('\\b(?:load|loaded)\\s*(?:in|and|an|n|&)?\\s+hold\\b|\\bload\\s*&\\s*hold\\b'), 'load and hold', 'load and hold'],
     [R('\\b(?:rtb|r\\s+t\\s+b|our\\s+tb)\\b'), 'return to base', 'RTB'],
     [R('\\b(?:hole|whole|holed|old)\\s+(?=(?:at\\s+the\\s+(?:pond|pawn|dip)|out\\s+at|short\\s+of|outside|in\\s+the\\s+orbit|your\\s+position)\\b)'), 'hold ', 'hold'],
-    [R('\\bpilgrim(?:\'?s)?\\s+(?:pawn|pawns|pawned|palm|palms|pon|pound|pond)\\b'), 'pilgrim pond', 'Pilgrim Pond'],
     [R('\\bthe\\s+(?:pawn|pawned|pawns|palm)\\b'), 'the pond', 'the pond'],
     [R('\\bout\\s+(?:of\\s+)?the\\s+(?:deep|dipped|dip)\\b|\\boutta\\s+the\\s+dip\\b'), 'out of the dip', 'out of the dip'],
     [R('\\b(?:dipsite|dip\\s+sight|deep\\s+site|dip\\s+side)\\b'), 'dip site', 'dip site'],
@@ -3635,10 +3934,6 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     [R('\\b(?:tag|tagged|tack)\\s*(?:and|an|in|n|&|end)?\\s+(?:extend|extent|extended|extends|xtend)\\b|\\btagging\\s+extend\\b'), 'tag and extend', 'tag and extend'],
     [R('\\b(?:fall|fool|fold)\\s+load\\b'), 'full load', 'full load'],
     [R('\\bhave\\s+load\\b(?!s)'), 'half load', 'half load'],
-    [R('\\b(?:ridge\\s*line|rich\\s*line|bridge\\s*line|ridgeland|ridge\\s+lion)\\s+(?:road|rd)\\b'), 'ridgeline road', 'Ridgeline Road'],
-    [R('\\b(?:seeder|ceder)\\b'), 'cedar', 'Cedar'],
-    [R('\\bcedar\\s+bridge\\b'), 'cedar ridge', 'Cedar Ridge'],
-    [R('\\b(?:smarts\\s+ville|smart\\s+ville|smartville)\\b'), 'smartsville', 'Smartsville'],
     [R('\\bl\\s+a\\s+t\\b'), 'lat', 'LAT']
   ];
 
@@ -3739,6 +4034,7 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     ['depart','Departure briefings','start, line, end, instructions'],['ic','IC contact','verify no other aircraft; objectives and priorities'],['rotor','Copter briefings','target, dip site, altitude, hazards, calls'],['airspace','Incident airspace','callsign, remain clear / TFR, altitude or distance'],['report','Reports to NEU West','CSAS size-up: on scene, location, size, potential, fuel, ROS, behavior, values, strategy, resources']];
   // Standard wording (CAL FIRE CSAS scripts as shown under Scripts in the sim). meta.models overrides
   // per skill key; meta.models === false suppresses them (e.g. for a scenario with other callsigns).
+  // These defaults are worded for the Cedar Fire; the live sim passes each fire’s own wording in meta.models.
   var DEFAULT_MODELS = {
     blind: 'Any aircraft at scene or responding to the Cedar incident, in the vicinity of Cedar Ridge, Air Attack 230, 12 miles from the south at 4,000, advise on Air Tactics 4.',
     clear: 'Tanker 88, Cedar Air Attack, altimeter 30.02, you’re cleared in at 3,000. Cedar Air Attack is at 4,000. No other aircraft. Power lines along Ridgeline Road are your hazard.',
@@ -3751,7 +4047,7 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
   };
   var SAFETY_TIPS = {
     deconf: ['Deconfliction', 'Hold the copter (“hold at the pond”) before a tanker goes on final; release it when the tanker is clear.'],
-    unwarned: ['Ground safety', 'Warn Engine 2362 on CDF A/G 3 (“retardant inbound, clear the area”) before any drop near them.'],
+    unwarned: ['Ground safety', ('Warn Engine '+SC.eng+' on CDF A/G 3 (“retardant inbound, clear the area”) before any drop near them.')],
     goaround: ['Go-arounds', 'Clear tankers to drop as soon as they call final and the line is clear — they go around after about 15 seconds.'],
     aborts: ['Aborted runs', 'Brief the target fully before clearing to maneuver so runs don’t have to be aborted.'],
     windshift: ['Wind shift', 'Re-brief every aircraft after the wind shift: new orientation, objective and target.'],
@@ -3877,7 +4173,7 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
   function titleFor(pct, n){ return !n ? 'Exercise ended' : pct >= 90 ? 'Sharp radio work' : pct >= 75 ? 'Solid — keep the reps going' : pct >= 55 ? 'Getting there' : 'Needs reps'; }
   function safetyRowsFrom(sf){
     sf = sf || {};
-    var rows = [['Deconfliction violations', num(sf.deconf)], ['Drops near E-2362 without warning', num(sf.unwarned)], ['Go-arounds (no clearance on final)', num(sf.goaround)]];
+    var rows = [['Deconfliction violations', num(sf.deconf)], [('Drops near E-'+SC.eng+' without warning'), num(sf.unwarned)], ['Go-arounds (no clearance on final)', num(sf.goaround)]];
     if(sf.windShift) rows.push(['Wind shift re-brief', str(sf.windShift)]);
     if(sf.noDivert) rows.push(['No divert for the structure threat', str(sf.noDivert)]);
     return rows;
@@ -4003,7 +4299,7 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
       transcript:installed && txBuf.length ? txBuf.slice() : domTranscript()
     };
     var rec = normalize(raw);
-    rec.safetyRows = [['Deconfliction violations', safety.deconf], ['Drops near E-2362 without warning', safety.unwarned], ['Go-arounds (no clearance on final)', safety.goaround],
+    rec.safetyRows = [['Deconfliction violations', safety.deconf], [('Drops near E-'+SC.eng+' without warning'), safety.unwarned], ['Go-arounds (no clearance on final)', safety.goaround],
       ['Wind shift re-brief', safety.windShift], ['No divert for the structure threat', safety.noDivert]];
     return rec;
   }
@@ -4029,7 +4325,7 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
   function workOnNext(rec){
     var items = [], sf = rec.safety || {};
     function add(rank, head, body){ items.push({rank:rank, head:head, body:body}); }
-    if(sf.unwarned > 0) add(95, SAFETY_TIPS.unwarned[0] + ' — ' + plural(sf.unwarned, 'drop') + ' near E-2362 without a warning', SAFETY_TIPS.unwarned[1]);
+    if(sf.unwarned > 0) add(95, SAFETY_TIPS.unwarned[0] + ' — ' + plural(sf.unwarned, 'drop') + (' near E-'+SC.eng+' without a warning'), SAFETY_TIPS.unwarned[1]);
     if(sf.deconf > 0) add(90, SAFETY_TIPS.deconf[0] + ' — ' + plural(sf.deconf, 'violation'), SAFETY_TIPS.deconf[1]);
     if(sf.goaround > 0) add(70, SAFETY_TIPS.goaround[0] + ' — ' + sf.goaround, SAFETY_TIPS.goaround[1]);
     if(sf.windShift === 'missed') add(65, SAFETY_TIPS.windshift[0] + ' — re-brief missed', SAFETY_TIPS.windshift[1]);
@@ -4191,7 +4487,7 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     var list = readAll(), curId = opts.currentId || (current && current.id);
     var h = '<div class="pg">';
     if(!list.length){
-      h += '<div class="pg-empty"><b>No sessions yet</b>Fly the Cedar Fire and end the exercise (the End button, or say “end exercise”). Each report card is saved here on this device, so you and your instructor can see every skill trend from session to session.' +
+      h += ('<div class="pg-empty"><b>No sessions yet</b>Fly the '+SC.name+' and end the exercise (the End button, or say “end exercise”). Each report card is saved here on this device, so you and your instructor can see every skill trend from session to session.') +
         '<br><br>Moving computers? Use Import to load a history file exported from another browser.</div></div>';
       el.innerHTML = h; bindTrend(el, opts); return true;
     }
@@ -4261,7 +4557,7 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     var m = r.meta || {}, o = r.outcome || {}, ov = r.overall || {};
     var lv = level ? ' pd-d' + level : '';
     var h = '<div class="pd pd-page pd-p1' + lv + '">';
-    h += '<div class="pd-hd"><div><h1>ATGS Session Debrief</h1><div class="sub">' + esc(m.scenarioName || 'Cedar Fire') + ' · graded to the CAL FIRE CSAS standard scripts</div></div>' +
+    h += '<div class="pd-hd"><div><h1>ATGS Session Debrief</h1><div class="sub">' + esc(m.scenarioName || SC.name) + ' · graded to the CAL FIRE CSAS standard scripts</div></div>' +
       '<div class="ttl">' + (ov.pct === null || ov.pct === undefined ? 'No graded calls' : 'Overall ' + ov.pct + '%') + '<div class="sub">' + esc(r.title || '') + '</div></div></div>';
     var rows = [['Student', r.student ? esc(r.student) : '<span class="line">&nbsp;</span>'], ['Date', esc(fmtDate(r.ts))]];
     if(m.scenarioCode || m.scenarioName) rows.push(['Scenario', esc(scenarioText(r))]);
