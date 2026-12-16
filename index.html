@@ -4070,14 +4070,27 @@ const FENCE=(function(){
   const SW=/(?:switch|go|going|come\s+up|contact\s+me|meet\s+me|move|change|push|over\s+to)\b[^]{0,24}?(?:rotor\s*victor|\bvictor\b|127\.?325|air\s*tac\w*|\btactics\b)/;
   handleAC=function(ac,s,c){
     const p=parse(s);
-    if(!p)return _handleAC(ac,s,c);
-    const c2=classify(p.rest);
-    const other=c2.clear||c2.drop||c2.maneuver||c2.resume||c2.seq||c2.dry||c2.abort||c2.brief||c2.fence||c2.hold||c2.same||SW.test(p.rest);
-    if(other)_handleAC(ac,p.rest,c2);
-    const m=apply(ac,p);
+    let rest=s,c2=c,other=true,m=null;
+    if(p){rest=p.rest;c2=classify(rest);
+      other=c2.clear||c2.drop||c2.maneuver||c2.resume||c2.seq||c2.dry||c2.abort||c2.brief||c2.fence||c2.hold||c2.same||SW.test(rest);
+      m=apply(ac,p);}
+    const wings=p&&c2.clear&&!isWing(ac)?S.aircraft.filter(w=>w!==ac&&w.onCanvas&&isWing(w)&&flightLead(w)===ac):[];
+    if(other){
+      // cleared to maneuver onto a target that's across the fence: the tanker says unable instead
+      if(ac.role==='tanker'&&(c2.maneuver||c2.dry)&&!c2.abort&&has(ac)&&ac.status==='orbit'&&(ac.targetReady||ac.assignment)&&!(window.CB&&CB.cur)){
+        const L=lineFor(ac.assignment||'left',ac);
+        if(L&&L._fenceBlocked){
+          if(m)cbSay(ac,m);
+          cbSay(ac,`${ac.spokenCS}, unable, that target is across your fence at ${ac.gfence.lm}. Say a new target.`);
+          hidePrompt();clearAwaiting(ac);setNextStep(`${ac.short}'s target is across its fence — give a new target or move the fence`);return;
+        }
+      }
+      _handleAC(ac,rest,c2);
+    }
+    if(!p)return;
     if(m)cbSay(ac,other?m.replace(/ copies the fence, /,', ').replace(/ copies, fence cancelled/,', fence cancelled'):m);
     // a fence given with a flight clearance goes to the whole flight
-    if(c2.clear&&!isWing(ac))S.aircraft.filter(w=>w!==ac&&w.onCanvas&&isWing(w)&&flightLead(w)===ac).forEach(w=>{
+    wings.forEach(w=>{
       if(p.cancel){if(w.gfence){w.gfence=null;ovDirty=true;}return;}
       if(ac.gfence){w.gfence=Object.assign({},ac.gfence,{engaged:false,_seen:null});cbSay(w,`${w.spokenCS}, same fence.`);}});
   };
