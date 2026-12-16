@@ -1,0 +1,35 @@
+# Bakes real ground (USGS 3DEP elevation) and aerial imagery (USDA NAIP) for
+# each fire listed in tools/terrain/places.json, and commits the files in
+# terrain/ back to the branch. Run it from Actions → Terrain data → Run
+# workflow after adding or moving a fire.
+name: Terrain data
+on:
+  workflow_dispatch:
+  push:
+    branches: [terrain-gis]
+    paths: ['tools/terrain/places.json', 'tools/terrain/fetch_terrain.py', '.github/workflows/terrain-data.yml']
+permissions:
+  contents: write
+concurrency: { group: terrain-data, cancel-in-progress: false }
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install numpy pillow
+      - name: Fetch and bake
+        run: |
+          python tools/terrain/fetch_terrain.py || true
+          # surface the run log as annotations so it can be read without the logs page
+          if [ -f tools/terrain/last-run.log ]; then tail -n 40 tools/terrain/last-run.log | while IFS= read -r l; do echo "::notice::$l"; done; fi
+      - name: Commit results
+        run: |
+          git config user.name "terrain-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p terrain && git add -A terrain tools/terrain
+          git diff --cached --quiet || git commit -m "Bake terrain data"
+          git pull --rebase -X theirs origin ${GITHUB_REF_NAME} 2>&1 | tail -2 || true
+          git push origin HEAD:${GITHUB_REF_NAME} 2>&1 | tee push.log || true
+          while IFS= read -r l; do echo "::warning::push: $l"; done < push.log

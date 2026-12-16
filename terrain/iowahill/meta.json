@@ -1,0 +1,15 @@
+{
+ "id": "iowahill",
+ "lat": 39.09859,
+ "lon": -120.84964,
+ "size": 12000,
+ "n": 401,
+ "zone": 2600,
+ "base": 259,
+ "scale": 0.1,
+ "origin": 947.1,
+ "min": 279.0,
+ "max": 1252.5,
+ "imagery": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer",
+ "credit": "Elevation: USGS 3DEP. Imagery: USDA NAIP via The National Map. Public domain."
+}

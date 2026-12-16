@@ -1,0 +1,18 @@
+Skip cedar: already baked for this spot
+Skip spenceville: already baked for this spot
+Bake iowahill at 39.09859,-120.84964
+  elevation 279.0-1252.5 m; origin 947.1 m (3107 ft)
+  try 1 failed: HTTP Error 504: Gateway Time-out
+  try 2 failed: HTTP Error 504: Gateway Time-out
+  ground.jpg: 1147 KB
+  height.bin: 314 KB
+  meta.json: 0 KB
+  veg.png: 500 KB
+  zone.jpg: 333 KB
+Bake dutchflat at 39.16876,-120.82908
+  elevation 368.3-1402.3 m; origin 1082.7 m (3552 ft)
+  ground.jpg: 1152 KB
+  height.bin: 314 KB
+  meta.json: 0 KB
+  veg.png: 508 KB
+  zone.jpg: 330 KB

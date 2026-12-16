@@ -1,0 +1,42 @@
+{
+ "_note": "Real-world places for each fire. lat/lon is the fire's point of origin (world 0,0). Run the 'Terrain data' workflow to (re)build terrain/<id>/ from these.",
+ "survey": [],
+ "fires": [
+  {
+   "id": "cedar",
+   "lat": 39.21871,
+   "lon": -120.88291,
+   "size": 12000,
+   "n": 401,
+   "zone": 2600,
+   "_why": "Timbered midslope in the Bear River country about 4 km west of Dutch Flat; ground rises to the northeast like the scenario's upslope run. Kept east of a NAIP flight-line seam near Cedar Ridge."
+  },
+  {
+   "id": "spenceville",
+   "lat": 39.11291,
+   "lon": -121.2379,
+   "size": 12000,
+   "n": 401,
+   "zone": 2600,
+   "_why": "Blue oak and grass on rolling ground near Dry Creek by the Spenceville Wildlife Area; gentle rise to the south-southeast."
+  },
+  {
+   "id": "iowahill",
+   "lat": 39.09859,
+   "lon": -120.84964,
+   "size": 12000,
+   "n": 401,
+   "zone": 2600,
+   "_why": "Timbered slope about 1.4 km southeast of Iowa Hill, between Indian Creek and the North Fork American; ground rises to the northeast."
+  },
+  {
+   "id": "dutchflat",
+   "lat": 39.16876,
+   "lon": -120.82908,
+   "size": 12000,
+   "n": 401,
+   "zone": 2600,
+   "_why": "Timbered slope south of Interstate 80 about 4 km south of Dutch Flat, above the North Fork American canyon; ground rises to the northeast. Kept south of town so it doesn't sit on the Cedar ground 4 km west of Dutch Flat."
+  }
+ ]
+}

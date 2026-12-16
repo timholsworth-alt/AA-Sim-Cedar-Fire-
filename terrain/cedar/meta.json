@@ -1,0 +1,15 @@
+{
+ "id": "cedar",
+ "lat": 39.21871,
+ "lon": -120.88291,
+ "size": 12000,
+ "n": 401,
+ "zone": 2600,
+ "base": 488,
+ "scale": 0.1,
+ "origin": 949.3,
+ "min": 508.8,
+ "max": 1361.5,
+ "imagery": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer",
+ "credit": "Elevation: USGS 3DEP. Imagery: USDA NAIP via The National Map. Public domain."
+}
