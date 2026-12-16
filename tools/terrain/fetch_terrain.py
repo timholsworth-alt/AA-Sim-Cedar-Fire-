@@ -157,8 +157,7 @@ def veg_map(cir, rgb, n=512):
     green = np.clip((ndvi - 0.05) / 0.35, 0, 1)
     tree = green * np.clip((150 - bright) / 70, 0, 1)
     def down(x):
-        k = x.shape[0] // n
-        return x[:k*n, :k*n].reshape(n, k, n, k).mean(axis=(1, 3))
+        return np.asarray(Image.fromarray(x.astype(np.float32), mode="F").resize((n, n), Image.BOX))
     out = np.zeros((n, n, 3), np.uint8)
     out[..., 0] = np.clip(down(tree) * 255, 0, 255)
     out[..., 1] = np.clip(down(green) * 255, 0, 255)
@@ -174,9 +173,9 @@ def bake(f, root):
     q = np.clip(np.round((a - base) * 10), 0, 65535).astype("<u2")
     q.tofile(os.path.join(out, "height.bin"))
     log(f"  elevation {a.min():.1f}-{a.max():.1f} m; origin {a[n//2,n//2]:.1f} m ({a[n//2,n//2]*3.28084:.0f} ft)")
-    rgb, svc = naip(lat, lon, size/2, 4096, "0,1,2")
+    rgb, svc = naip(lat, lon, size/2, 4000, "0,1,2")
     rgb.resize((2048, 2048), Image.LANCZOS).save(os.path.join(out, "ground.jpg"), quality=82, optimize=True, progressive=True)
-    cir, _ = naip(lat, lon, size/2, 4096, "3,0,1")
+    cir, _ = naip(lat, lon, size/2, 4000, "3,0,1")
     veg_map(cir, rgb).save(os.path.join(out, "veg.png"), optimize=True)
     zim, _ = naip(lat, lon, zone/2, 2048, "0,1,2")
     zim.resize((1024, 1024), Image.LANCZOS).save(os.path.join(out, "zone.jpg"), quality=84, optimize=True, progressive=True)
