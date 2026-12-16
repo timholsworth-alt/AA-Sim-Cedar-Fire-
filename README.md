@@ -16,13 +16,25 @@ The trainer has two fires, picked on the briefing screen:
 
 To open straight into a fire, add `?fire=cedar` or `?fire=spenceville` to the address. The last fire you picked is remembered.
 
+### Real ground and imagery
+Each fire sits on a real place, with real elevations from USGS 3DEP and aerial photos from USDA NAIP (both public domain, through The National Map). The road, homes, power line and dip pond are training placements painted on top; they are not the real ones. The radio fire elevation matches the real ground (Cedar 3,100 ft, Spenceville 800 ft).
+
+- The ground for each fire is in `terrain/<fire id>/`: `height.bin` (elevation grid), `ground.jpg` (12 km photo), `zone.jpg` (sharper photo of the fire zone), `veg.png` (tree canopy from the photo) and `meta.json`. About 2.5 MB per fire, loaded once.
+- **The `terrain` folder must be published next to `index.html`.** Without it the trainer still runs on its older drawn ground.
+- To add a place, add it to `tools/terrain/places.json` (the fire's point of origin as `lat`/`lon`) and run the **Terrain data** workflow under Actions. It downloads the data and commits `terrain/<id>/`. Then point the fire's `"terrain"` entry at it with `"real": "terrain/<id>/"`.
+
 Each fire is data, not code. The `<script type="application/json" id="scenario-data">` block near the top of `index.html` holds every fire's names, roads, dip site, engine, homes, map points, terrain, fuel, weather ranges and the speech words for its place names. To add a fire, copy an entry in that block, give it a new `id` and change its values; the briefing screen picks it up.
 
 ## Publish or update
-1. Upload `index.html` to the repository root (Add file → Upload files → Commit changes). The file must be named exactly `index.html`.
+1. Upload `index.html` to the repository root (Add file → Upload files → Commit changes). The file must be named exactly `index.html`. Keep the `terrain` folder in the repository too.
 2. Settings → Pages → Deploy from a branch → `main` / root.
 3. After a minute or two, reload the site with Ctrl+Shift+R. The briefing screen shows the version number.
 
-The whole trainer is the single file `index.html`. It loads three.js and fonts from public CDNs and needs an internet connection for speech recognition.
+The trainer is the single file `index.html` plus the `terrain` folder of map data. It loads three.js and fonts from public CDNs and needs an internet connection for speech recognition.
 
 This is a training aid, not policy. The CSAS and your instructors are the authority.
+
+## Practice tests
+**Practice tests** on the briefing screen (or open the site with `#practice` on the end of the address) gives multiple choice tests built from air attack documents. Pick the topics and the length, answer with the mouse or keys 1–5, and each answer shows its source document and page or slide. The results screen lists every miss with its citation, and **Retry my missed** drills only the questions you got wrong. Scores and misses are kept in the browser.
+
+Questions live in `QUIZ_BANK` near the end of `index.html`, one object per question with its category, choices, answer, explanation and source. Write only what the cited source says. A question can also carry a photo (`img` with the file, credit and license). Current topics: CAL FIRE CSAS (March 2025, cited by printed page), aircraft coordination (S-373 Unit 6), fire UAS standards (PMS 515, Feb 2019), FAA aeronautical terms, CAL FIRE aircraft, and airtanker base (ATBM Unit 1).
