@@ -160,6 +160,10 @@ button{font:inherit;color:inherit;}
 #mtPanel{margin-top:12px;padding:10px 12px;border-left:3px solid var(--rx);background:rgba(31,34,31,.9);border-radius:3px;max-width:46ch;font-size:13.5px;line-height:1.5;}
 #mtPanel .meter{width:100%;height:10px;margin:8px 0;}
 #mtHeard{color:var(--placard);min-height:1.4em;}
+#voxPanel{margin-top:12px;padding:10px 12px;border-left:3px solid var(--rx);background:rgba(31,34,31,.9);border-radius:3px;max-width:52ch;font-size:13.5px;line-height:1.5;}
+#voxNow{color:var(--placard);min-height:1.4em;}
+#voxList{margin:6px 0;padding-left:18px;color:var(--muted);} #voxList li.on{color:var(--placard);} #voxList b{font-weight:500;color:var(--placard);}
+#voxStaticRow{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;} #voxTip{margin-top:6px;color:var(--amber);font-size:12.5px;}
 #mtResult{min-height:1.4em;font-weight:500;} #mtResult.good{color:var(--ok);} #mtResult.meh{color:var(--amber);} #mtResult.bad{color:var(--amber);}
 #help .card{width:min(820px,100%);}
 #help h3{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:600;margin:16px 0 2px;color:var(--amber);}
@@ -350,7 +354,14 @@ button{font:inherit;color:inherit;}
       <span id="scnMsg"></span></div>
     <div id="diffRow"><span class="dl">Level</span><button class="tbtn" type="button" data-lv="guided" aria-pressed="false">Guided</button><button class="tbtn" type="button" data-lv="standard" aria-pressed="false">Standard</button><button class="tbtn" type="button" data-lv="advanced" aria-pressed="false">Advanced</button><div id="diffDesc" aria-live="polite"></div></div>
     <div><button class="cta" id="launchBtn" type="button" disabled>Loading terrain…</button>
-      <button class="tbtn" id="micTestBtn" type="button" style="margin-left:10px;color:var(--placard)">Check microphone</button></div>
+      <button class="tbtn" id="micTestBtn" type="button" style="margin-left:10px;color:var(--placard)">Check microphone</button>
+      <button class="tbtn" id="voxTestBtn" type="button" style="margin-left:6px;color:var(--placard)">Hear the radio voices</button></div>
+    <div id="voxPanel" hidden>
+      <div id="voxNow">Playing a radio check from each station…</div>
+      <ul id="voxList"></ul>
+      <label id="voxStaticRow"><input type="checkbox" id="voxStatic"> Radio static under the voices</label>
+      <div id="voxTip"></div>
+    </div>
     <div id="loadMsg"></div>
     <div id="mtPanel" hidden>
       <div id="mtStatus">Waiting for microphone permission…</div>
@@ -359,7 +370,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.4 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.5 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -1489,12 +1500,90 @@ function chunkText(t){const out=[];let cur='';
   if(cur.trim())out.push(cur.trim());return out.length?out:[t];}
 function lamp(f,on){if(!f)return;const k=document.querySelector(`.key[data-f="${f}"]`);if(k)k.classList.toggle('rx',on);}
 function rtx(cs,msg,type,role,freq){speechQ.push({cs,msg,type,role,freq});if(!speaking)drainQ();}
-function voiceFor(it){const p={...(VM[it.role]||VM.tanker||{rate:1.05,pitch:.8})};
-  if(it.role==='tanker'){if(/89/.test(it.cs))p.pitch=.95;else if(/90/.test(it.cs)){p.pitch=.58;p.rate=1.0;}}
-  if(it.role==='tanker'){if(/82/.test(it.cs))p.pitch=.84;else if(/118/.test(it.cs)){p.pitch=.66;p.rate=1.0;}}
-  if(it.role==='heli'&&/KILO/.test(it.cs))p.pitch=.85;if(it.role==='heli'&&/404/.test(it.cs)){p.pitch=.7;p.rate=1.05;}
-  if(it.cs==='N412SP'){p.pitch=1.15;p.rate=1.0;}
+// ── Radio voices: every station gets its own voice, best voices first.
+//    Ranking: Edge "Natural" voices, then Apple Premium / Enhanced voices,
+//    then Google's network voices; the old robotic desktop voices only fill
+//    in when nothing better is installed. Natural voices sound best at their
+//    own pitch, so stations are told apart by voice; a voice is only reused
+//    (with a pitch and pace offset) when the device runs out of voices.
+//    A voice that errors or stalls (an online voice with no connection) is
+//    dropped and its stations are recast onto what still works.
+const VOX={pool:[],cast:{},bad:new Set(),sig:'',best:0};
+const VOX_SKIP=/\b(ana|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|junior|kathy|princess|ralph|fred|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)\b/i;
+const VOX_M=/\b(guy|andrew|brian|christopher|eric|roger|steffan|davis|tony|jason|brandon|jacob|kai|ryan|thomas|alex|daniel|aaron|nathan|evan|tom|mark|david|arthur|gordon|lee|oliver|rishi|noah|william|james|liam|george|ethan|connor|mitchell|duncan|ken|male)\b/i;
+const VOX_F=/\b(aria|jenny|michelle|ava|emma|sara|nancy|jane|amber|ashley|cora|elizabeth|monica|samantha|allison|susan|zoe|nicky|karen|victoria|zira|moira|tessa|fiona|serena|libby|sonia|natasha|hazel|catherine|joelle|clara|emily|molly|leah|hayley|isla|maisie|female|google us english)\b/i;
+// role: wanted gender, pace, and pitch for the plainer voices
+const VOX_ROLE={dispatch:{g:'f',rate:1.05,pitch:1},tanker:{g:'m',rate:1.08,pitch:.92},heli:{g:'m',rate:1.12,pitch:1},ground:{g:'m',rate:1.04,pitch:.88}};
+const VOX_OFF=[[1,1],[.86,.97],[1.13,1.04],[.76,1],[1.22,.98],[.92,1.06]];   // [pitch, pace] for the 1st, 2nd... station sharing one voice
+function voxGender(n){return VOX_F.test(n)?'f':VOX_M.test(n)?'m':'?';}
+function voxScore(v){const n=v.name||'',L=String(v.lang||'').replace('_','-').toLowerCase();let s;
+  if(/natural|neural/i.test(n))s=100;else if(/premium/i.test(n))s=90;else if(/enhanced|siri/i.test(n))s=70;
+  else if(/^google/i.test(n))s=45;else if(/microsoft/i.test(n))s=10;else s=30;
+  if(/^alex$/i.test(n))s+=15;if(/espeak/i.test(n))s-=40;if(/multilingual/i.test(n))s-=4;
+  s+=L==='en-us'?25:/^en-(ca|au|ie|nz)$/.test(L)?8:L==='en-gb'?5:0;return s;}
+function voxKey(v){return v.voiceURI||v.name;}
+// One speaker can come as several voices (Andrew and AndrewMultilingual, Evan and Evan (Enhanced)).
+function voxPersona(v){return String(v.name||'').replace(/multilingual/ig,'').replace(/\s*\((enhanced|premium)\)/ig,'').trim().toLowerCase();}
+function voxBuild(){
+  const all=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>v&&/^en/i.test(v.lang||''));
+  let ok=all.filter(v=>!VOX_SKIP.test(v.name||'')&&!VOX.bad.has(voxKey(v)));
+  if(!ok.length)ok=all.filter(v=>!VOX.bad.has(voxKey(v)));if(!ok.length)ok=all;
+  VOX.pool=ok.map(v=>({v,s:voxScore(v),g:voxGender(v.name||'')})).sort((a,b)=>b.s-a.s||a.v.name.localeCompare(b.v.name));
+  VOX.best=VOX.pool.length?VOX.pool[0].s:0;
+  const sig=VOX.pool.map(p=>voxKey(p.v)).join('|');
+  if(sig===VOX.sig)return;VOX.sig=sig;
+  // Before launch, recast from scratch. In flight, keep every station on its
+  // voice while that voice still works, and recast only the ones that lost it.
+  const have=new Set(VOX.pool.map(p=>voxKey(p.v))),keep={};
+  if(S.launched)Object.entries(VOX.cast).forEach(([k,c])=>{if(have.has(voxKey(c.v)))keep[k]=c;});
+  VOX.cast=keep;voxCastAll();}
+// Cast the regular stations in a fixed order so each keeps the same voice every run.
+function voxCastAll(){if(!VOX.pool.length)return;
+  // the stations you hear most get the best voices
+  castFor({cs:'NEU WEST',role:'dispatch'});
+  try{AC_DEFS.slice(0,3).forEach(d=>castFor({cs:d.callsign,role:d.role}));}catch(e){}
+  castFor({cs:'ENGINE 2362',role:'ground'});
+  try{AC_DEFS.forEach(d=>castFor({cs:d.callsign,role:d.role}));}catch(e){}}
+function castFor(it){const key=String(it.cs||it.role||'?').toUpperCase();
+  if(VOX.cast[key])return VOX.cast[key];
+  if(!VOX.pool.length)return null;
+  const prof=VOX_ROLE[it.role]||VOX_ROLE.tanker,used={};
+  Object.values(VOX.cast).forEach(c=>{const k=voxPersona(c.v);used[k]=(used[k]||0)+1;});
+  let best=null,bs=-1e9;
+  VOX.pool.forEach(p=>{let s=p.s-(used[voxPersona(p.v)]||0)*60;
+    if(p.g!==prof.g)s-=p.g==='?'?10:35;
+    if(s>bs){bs=s;best=p;}});
+  const n=used[voxPersona(best.v)]||0,off=VOX_OFF[n%VOX_OFF.length],nat=best.s>=95;
+  return VOX.cast[key]={v:best.v,rate:+(prof.rate*off[1]).toFixed(3),pitch:+((nat?1:prof.pitch)*off[0]).toFixed(3),nat};}
+// A connection error takes every online voice with it, so all of them are
+// dropped at once and the stations move to voices stored on the device.
+function voxDrop(v,er){if(!v)return;
+  const net=v.localService===false&&/network|synthesis-unavailable|synthesis-failed/.test(er||'');
+  const gone=net?VOX.pool.filter(p=>p.v.localService===false).map(p=>p.v):[v];
+  let n=0;gone.forEach(g=>{const k=voxKey(g);if(!VOX.bad.has(k)){VOX.bad.add(k);n++;}});
+  if(!n)return;dbg('voice dropped: '+(net?'all online voices':v.name));voxBuild();}
+function voiceFor(it){
+  if(!VOX.pool.length)voxBuild();
+  const c=castFor(it);if(c)return {...c};
+  const p={...(VM[it.role]||VM.tanker||{rate:1.05,pitch:.8})};   // no voice list yet: the browser default
   return p;}
+if(window.speechSynthesis){try{speechSynthesis.addEventListener('voiceschanged',()=>{loadV();voxBuild();});}catch(e){}voxBuild();}
+
+// Radio static: a faint band-limited hiss while a station is transmitting.
+// The browser's voices can't be routed through Web Audio, so the radio feel
+// comes from the hiss and the squelch clicks around the voice.
+let HISS=null;
+function radioStaticOn(){try{return localStorage.getItem('cedarStatic')!=='0';}catch(e){return true;}}
+function radioHiss(on){try{
+  if(on){if(HISS||S.mute||!(S.vol>0)||!radioStaticOn())return;const c=getACX();
+    const len=Math.floor(c.sampleRate*2),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const src=c.createBufferSource();src.buffer=b;src.loop=true;
+    const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;
+    const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.018*S.vol,c.currentTime,.03);
+    src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(c.destination);src.start();HISS={src,g};}
+  else if(HISS){const h=HISS,c=getACX();HISS=null;h.g.gain.setTargetAtTime(0,c.currentTime,.02);setTimeout(()=>{try{h.src.stop();}catch(e){}},250);}
+}catch(e){HISS=null;}}
 const liveUtts=[];let ttsStalls=0;
 function drainQ(){
   clearTimeout(drainWatch);
@@ -1503,12 +1592,13 @@ function drainQ(){
   if(MIC.active||MIC.fin||S.userPaused){speaking=false;drainWatch=setTimeout(drainQ,250);return;}
   speaking=true;const it=speechQ.shift();curItem=it;it.t0=performance.now();
   micHoldForTTS();
-  addLog(it.cs,it.msg,it.type);lamp(it.freq,true);click(true);
+  addLog(it.cs,it.msg,it.type);lamp(it.freq,true);click(true);radioHiss(true);
   const parts=chunkText(spokenify(it.msg)),p=voiceFor(it);let done=false,idx=0,started=false;
   it.est=parts.join(' ').split(' ').length*360/(p.rate||1);
-  const fin=timedOut=>{if(done)return;done=true;click(false);lamp(it.freq,false);speaking=false;curItem=null;clearTimeout(drainWatch);
+  const fin=timedOut=>{if(done)return;done=true;radioHiss(false);click(false);lamp(it.freq,false);speaking=false;curItem=null;clearTimeout(drainWatch);
     if(timedOut&&window.speechSynthesis&&!S.mute){try{speechSynthesis.cancel();}catch(e){}
-      if(!started&&++ttsStalls>=2){ttsStalls=0;loadV();dbg('voice output reset');}}
+      if(!started&&p.v&&p.v.localService===false)voxDrop(p.v);   // an online voice that never started
+      if(!started&&++ttsStalls>=2){ttsStalls=0;loadV();voxBuild();dbg('voice output reset');}}
     if(!speechQ.length)setTimeout(micWarm,60);
     setTimeout(drainQ,timedOut?150:260);};
   const speakPart=()=>{
@@ -1519,7 +1609,14 @@ function drainQ(){
     try{const u=new SpeechSynthesisUtterance(text);u.rate=p.rate;u.pitch=p.pitch;u.lang='en-US';if(p.v)u.voice=p.v;u.volume=S.vol;
       u.onstart=()=>{started=true;ttsStalls=0;};
       const off=()=>{const k=liveUtts.indexOf(u);if(k>=0)liveUtts.splice(k,1);};
-      u.onend=()=>{off();if(it.cut)fin(false);else speakPart();};u.onerror=()=>{off();fin(false);};
+      u.onend=()=>{off();if(it.cut)fin(false);else speakPart();};
+      u.onerror=e=>{off();const er=e&&e.error;
+        // The voice failed before a word came out: drop it and say this piece
+        // again, once, in the station's new voice, so the call isn't lost.
+        if(!started&&p.v&&er&&!/interrupted|canceled|cancelled/.test(er)&&!done&&!it.cut){
+          const was=p.v;voxDrop(was,er);const q=voiceFor(it);
+          if(!it.retried&&q.v&&q.v!==was){it.retried=true;Object.assign(p,q);idx--;speakPart();return;}}
+        fin(false);};
       liveUtts.push(u);if(liveUtts.length>8)liveUtts.shift();speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){fin(false);}};
   if(window.speechSynthesis&&!S.mute&&S.vol>0){
     if(speechSynthesis.speaking||speechSynthesis.pending){try{speechSynthesis.cancel();}catch(e){}setTimeout(speakPart,90);}else speakPart();
@@ -1805,6 +1902,44 @@ function startMicTest(){
   S.micTest=true;$('mtPanel').hidden=false;$('micTestBtn').blur();
   try{getACX().resume();}catch(e){}
   micTestStatus();if(!micUsable())requestMic();
+}
+// "Hear the radio voices": a radio check from each regular station, so you can
+// hear (and see) which voice your browser gives each one before you launch.
+const VOX_DEMO=[['NEU WEST','dispatch','Air Attack 230, NEU West, radio check, loud and clear.'],
+  ['TANKER 88','tanker','Cedar Air Attack, Tanker 88, 12 miles south at 4,500, reloaded.'],
+  ['TANKER 89','tanker','Tanker 89 is on final.'],
+  ['COPTER 5 BRAVO TANGO','heli','Copter 5 Bravo Tango is off the drop.'],
+  ['ENGINE 2362','ground','Air Attack 230, Engine 2362, we have a good anchor on Ridgeline Road.']];
+let voxDemoRun=0;
+function voxDescribe(c){if(!c||!c.v)return 'your browser’s default voice';
+  return c.v.name.replace(/^Microsoft\s+/,'').replace(/\s*-\s*English.*$/,'').replace(/\s+Online\s+\(Natural\)/,' (Natural)');}
+function startVoiceTest(){
+  $('voxTestBtn').blur();if(S.launched)return;
+  const run=++voxDemoRun,P=$('voxPanel');P.hidden=false;$('voxStatic').checked=radioStaticOn();
+  try{getACX().resume();}catch(e){}
+  if(!window.speechSynthesis){$('voxNow').textContent='This browser has no voice output. Use Chrome or Edge.';return;}
+  voxBuild();
+  const L=$('voxList');L.innerHTML='';
+  VOX_DEMO.forEach(([cs,role])=>{const li=document.createElement('li'),c=castFor({cs,role});
+    li.innerHTML='<b></b> — <span></span>';li.querySelector('b').textContent=cs.replace(/\b(\w)(\w*)/g,(m,a,b)=>a+b.toLowerCase()).replace('Neu','NEU');
+    li.querySelector('span').textContent=voxDescribe(c);L.appendChild(li);});
+  $('voxTip').textContent=VOX.best>=95?'':(/Edg\//.test(navigator.userAgent)
+    ?'No natural voices showed up. In Edge they need an internet connection; reload the page once you’re online.'
+    :'For the most natural voices, open the trainer in Microsoft Edge. Its Natural voices are free and need no setup. On a Mac you can also add an Enhanced or Premium English voice in System Settings, Accessibility, Spoken Content.');
+  let i=0;
+  const next=()=>{if(run!==voxDemoRun||S.launched)return;
+    const items=L.children;[...items].forEach((li,k)=>li.classList.toggle('on',k===i));
+    if(i>=VOX_DEMO.length){$('voxNow').textContent='That’s the cast. Tanker 118, Tanker 90, Tanker 82 and the other copters get voices of their own too.';return;}
+    const [cs,role,line]=VOX_DEMO[i++],p=voiceFor({cs,role});
+    $('voxNow').textContent='Now: '+line;
+    let ended=false;const end=()=>{if(ended)return;ended=true;if(run!==voxDemoRun)return;   // an older preview, cut off by a newer one
+      radioHiss(false);click(false);setTimeout(next,450);};
+    try{const u=new SpeechSynthesisUtterance(spokenify(line));u.rate=p.rate;u.pitch=p.pitch;u.lang='en-US';if(p.v)u.voice=p.v;u.volume=S.vol;
+      u.onend=end;u.onerror=end;liveUtts.push(u);if(liveUtts.length>8)liveUtts.shift();
+      click(true);radioHiss(true);speechSynthesis.resume();speechSynthesis.speak(u);   // first one runs inside the click, as browsers require
+      setTimeout(end,line.split(' ').length*520/(p.rate||1)+4000);}catch(e){end();}};
+  try{speechSynthesis.cancel();}catch(e){}
+  next();
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -2900,6 +3035,7 @@ async function boot(){
 }
 function launch(){
   if(S.launched)return;S.launched=true;DIFF.apply();
+  if(voxDemoRun){voxDemoRun++;radioHiss(false);try{speechSynthesis.cancel();}catch(e){}}
   $('intro').classList.remove('show');$('blindBar').classList.add('show');$('viewBtns').style.visibility='visible';
   try{getACX().resume();}catch(e){}
   startEngineHum();requestMic();watchMicPermission();
@@ -2916,6 +3052,7 @@ function syncPause(){S.paused=S.userPaused||modalOpen();$('pauseTag').classList.
 function setPause(on){
   if(!S.launched)return;S.userPaused=on;$('pauseBtn').setAttribute('aria-pressed',String(on));$('pauseBtn').textContent=on?'Resume':'Pause';syncPause();
   try{if(window.speechSynthesis){if(on)speechSynthesis.pause();else speechSynthesis.resume();}}catch(e){}
+  radioHiss(!on&&speaking);
   if(on){if(MIC.active&&MIC.freq)ku(MIC.freq);else if(recog&&MIC.running&&!MIC.fin){MIC.byUs=true;try{recog.abort();}catch(e){}}}
   else micWarm();
 }
@@ -2979,6 +3116,8 @@ function scnUI(){
 scnUI();
 $('launchBtn').addEventListener('click',launch);
 $('micTestBtn').addEventListener('click',startMicTest);
+$('voxTestBtn').addEventListener('click',startVoiceTest);
+$('voxStatic').addEventListener('change',e=>{try{localStorage.setItem('cedarStatic',e.target.checked?'1':'0');}catch(err){}if(!e.target.checked)radioHiss(false);});
 $('critBtn').addEventListener('click',beginOps);
 $('skipBtn').addEventListener('click',()=>{S.critiqueShown=true;addLog('','Blind calls skipped.','sys');beginOps();});
 $('sumBtn').addEventListener('click',()=>{$('summary').classList.remove('show');syncPause();});
@@ -4992,5 +5131,466 @@ window.FENCE=FENCE;
 })();
 
 </script>
+<!-- ════════════════════════════════════════════════════════════════════
+     PRACTICE TESTS — multiple choice, built from source documents.
+     Self-contained: its own styles, modal and script. Every question cites
+     the document and page or slide it came from; a miss shows that citation.
+     To add questions, append objects to QUIZ_BANK below (format at the top
+     of the script). Categories with no questions yet show as "coming".
+     ════════════════════════════════════════════════════════════════════ -->
+<style>
+#quiz .card{width:min(720px,100%);}
+#quizOpenBtn{margin-left:10px;color:var(--placard);}
+.qz-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px;margin:6px 0 12px;}
+.qz-cats label{display:flex;gap:8px;align-items:flex-start;line-height:1.35;cursor:pointer;padding:4px 0;}
+.qz-cats label.off{color:var(--dim);cursor:default;}
+.qz-cats small{display:block;color:var(--muted);font-size:12px;}
+.qz-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
+.qz-row .dl{font-family:'Barlow Condensed',sans-serif;color:var(--muted);margin-right:4px;}
+.qz-meta{display:flex;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;color:var(--muted);font-size:14px;margin-bottom:6px;}
+.qz-bar{height:3px;background:var(--panel-lo);margin-bottom:14px;}
+.qz-bar i{display:block;height:100%;background:var(--amber);width:0;}
+.qz-q{font-size:17px;line-height:1.45;margin:0 0 12px;}
+.qz-img{margin:0 0 12px;}
+.qz-img img{display:block;max-width:100%;max-height:300px;border-radius:3px;}
+.qz-img figcaption{font-size:11.5px;color:var(--dim);margin-top:4px;}
+.qz-ch{display:flex;flex-direction:column;gap:7px;}
+.qz-ch button{text-align:left;border:1px solid var(--rule);background:var(--panel-lo);border-radius:3px;padding:9px 12px;cursor:pointer;line-height:1.4;font-size:14.5px;display:flex;gap:10px;}
+.qz-ch button:hover:not(:disabled){border-color:#5b6257;}
+.qz-ch button b{font-family:'Barlow Condensed',sans-serif;color:var(--muted);flex:none;width:14px;}
+.qz-ch button:disabled{cursor:default;}
+.qz-ch button.right{border-color:var(--ok);background:rgba(154,205,126,.12);}
+.qz-ch button.wrong{border-color:var(--red);background:rgba(210,38,60,.14);}
+.qz-fb{margin-top:12px;padding:10px 12px;background:var(--panel-lo);border-left:2px solid var(--ok);line-height:1.5;font-size:13.5px;}
+.qz-fb.miss{border-left-color:var(--amber);}
+.qz-fb .src{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);}
+.qz-fb .src a{color:var(--rx);}
+.qz-score{font-family:'Barlow Condensed',sans-serif;font-size:46px;font-weight:700;line-height:1;margin:4px 0;}
+.qz-miss{border-bottom:1px solid var(--rule);padding:9px 0;line-height:1.45;font-size:13.5px;}
+.qz-miss .a{color:var(--ok);} .qz-miss .y{color:var(--amber);}
+.qz-miss .src{color:var(--muted);font-size:12.5px;}
+.qz-miss .src a{color:var(--rx);}
+.qz-note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.45;}
+</style>
+
+<div class="modal" id="quiz" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="card">
+    <h2 id="quizTitle">Practice tests</h2>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ── QUESTION BANK ──────────────────────────────────────────────────────
+   One object per question:
+     id      unique short id, e.g. 'p515-ftaicom'
+     cat     category key from QUIZ_CATS
+     q       the question
+     choices 2 to 5 answer strings (shown in random order)
+     answer  index into choices of the correct answer
+     explain one or two sentences shown after answering
+     src     { doc:'document name', loc:'page / slide / section', url:'optional link' }
+     img     optional { src:'images/x.jpg', alt:'...', credit:'photographer', license:'CC BY 2.0' }
+   Only write questions the cited source actually says. */
+var QUIZ_CATS = [
+  {key:'csas',  name:'CAL FIRE CSAS',               desc:'Standards for Aerial Supervision (March 2025)'},
+  {key:'s373',  name:'Aircraft coordination',       desc:'S-373 Unit 6: separation, altimeters, scripts'},
+  {key:'pms515',name:'Fire UAS standards',          desc:'NWCG PMS 515 (Feb 2019): FTA, separation, UAS ops'},
+  {key:'terms', name:'Aeronautical terms',          desc:'FAA Pilot/Controller Glossary and PHAK glossary'},
+  {key:'fleet', name:'CAL FIRE aircraft',           desc:'Fleet facts from the CAL FIRE Aviation Program'},
+  {key:'atbm',  name:'Airtanker base',              desc:'ATBM Unit 1: roles, SABO, base plans'}
+];
+
+var SRC = {
+  p515:  {doc:'NWCG Standards for Fire UAS Operations, PMS 515 (Feb 2019)'},
+  s373:  {doc:'S-373 Unit 6, Aircraft Coordination and Separation (10/28/24)'},
+  atbm:  {doc:'ATBM Unit 1, Roles and Responsibilities of ATBM (Apr 2019)'},
+  pcgA:  {doc:'FAA Pilot/Controller Glossary', url:'https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/glossary-a.html'},
+  phak:  {doc:'FAA Pilot’s Handbook of Aeronautical Knowledge, Glossary', url:'https://www.faa.gov/sites/faa.gov/files/21_phak_glossary.pdf'},
+  cfAv:  {doc:'CAL FIRE Aviation Program', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program'},
+  cfS2:  {doc:'CAL FIRE Aviation Program, S-2T Airtanker', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-s2t'},
+  cf130: {doc:'CAL FIRE Aviation Program, C-130', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-c-130'},
+  cfOV:  {doc:'CAL FIRE Aviation Program, OV-10', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-ov10'},
+  cf70:  {doc:'CAL FIRE Aviation Program, S-70i', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-s-70'},
+  cfUH:  {doc:'CAL FIRE Aviation Program, UH-1H', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-uh-1h'}
+};
+function S(k, loc){ var s = SRC[k], o = {doc:s.doc, loc:loc || ''}; if(s.url) o.url = s.url; return o; }
+
+var QUIZ_BANK = [
+  /* ── PMS 515 (Feb 2019) ─────────────────────────────────────────── */
+  {id:'p515-icom', cat:'pms515', q:'Under the FTA protocol, the Initial Communication (ICOM) ring is how far from the center point of the incident?',
+   choices:['12 nautical miles','7 nautical miles','5 nautical miles','20 nautical miles'], answer:0,
+   explain:'At or before 12 nm, inbound aircraft contact the ATGS or appropriate aerial resource for permission to proceed.', src:S('p515','Ch. 5 Airspace Coordination, p. 9')},
+  {id:'p515-nocom', cat:'pms515', q:'The No Communication (NOCOM) ring is a ring 7 nm from the incident. What does it mean for an inbound aircraft?',
+   choices:['It should not be crossed without first establishing communications with aerial supervision','It is where tankers enter the orbit','It marks the edge of the TFR','It is where aircraft switch to Air Guard'], answer:0,
+   explain:'The 7 nm NOCOM ring should not be crossed by inbound aircraft without first establishing communications with the appropriate aerial supervision resource.', src:S('p515','Ch. 5 Airspace Coordination, p. 9')},
+  {id:'p515-3cs', cat:'pms515', q:'What are the Three Cs of initial contact?',
+   choices:['Communication, Clearance, Comply','Call sign, Clearance, Course','Contact, Confirm, Clear','Communication, Coordination, Control'], answer:0,
+   explain:'Establish communications with aerial supervision, receive clearance before proceeding, and comply with that clearance.', src:S('p515','Ch. 5 Airspace Coordination, p. 9')},
+  {id:'p515-hold', cat:'pms515', q:'An inbound aircraft has not yet received a clearance it understands. Per the Three Cs, what does it do?',
+   choices:['Holds outside the NOCOM ring (or on the ground) until the clearance is received and understood','Proceeds to the orbit at 2,500 AGL','Enters the FTA and calls again from overhead','Lands at the nearest airport'], answer:0,
+   explain:'The inbound pilot acknowledges receipt of clearance or holds outside the NOCOM ring or on the ground until the clearance is received and understood.', src:S('p515','Ch. 5 Airspace Coordination, p. 9')},
+  {id:'p515-ftaall', cat:'pms515', q:'Which wildland fire incidents have an FTA?',
+   choices:['All of them, regardless of aircraft on scene','Only incidents with a TFR','Only incidents with aerial supervision on scene','Only extended attack incidents'], answer:0,
+   explain:'All wildland fire incidents, regardless of aircraft on scene, have an FTA. If aerial supervision is not on scene, the first aircraft on scene establishes the FTA protocol.', src:S('p515','Ch. 5 Airspace Coordination, p. 9')},
+  {id:'p515-ftanot', cat:'pms515', q:'The FTA is a communication protocol for firefighting agencies. Which aircraft does it NOT pertain to?',
+   choices:['A medevac helicopter with legal access within the TFR','A Type 3 helicopter on the order','A lead plane','A Type 4 UAS on the incident'], answer:0,
+   explain:'The FTA does not pertain to other aircraft with legal access within a TFR: medevac, law enforcement, media, VFR airport traffic, or IFR traffic cleared by the FAA.', src:S('p515','Ch. 5 Airspace Coordination, p. 9')},
+  {id:'p515-atgsalt', cat:'pms515', q:'In the PMS 515 vertical separation table, what is the typical altitude and pattern for a fixed-wing ATGS?',
+   choices:['2,000 to 2,500 AGL, right-hand','1,000 to 1,500 AGL, left-hand','3,500 AGL and above, variable','500 to 2,000 AGL, right or left'], answer:0,
+   explain:'ATGS fixed-wing: 2,000 to 2,500 AGL, right pattern. (500 to 2,000 right or left is the helicopter ATGS.)', src:S('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
+  {id:'p515-orbit', cat:'pms515', q:'In the PMS 515 vertical separation table, what is the typical airtanker orbit altitude and pattern?',
+   choices:['1,000 to 1,500 AGL, left','150 to 1,000 AGL, left','2,000 to 2,500 AGL, right','0 to 500 AGL, left or right'], answer:0,
+   explain:'Airtanker orbit: 1,000 to 1,500 AGL, left (outside to observe). Airtanker maneuvering is 150 to 1,000 AGL, left.', src:S('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
+  {id:'p515-helo', cat:'pms515', q:'What altitude band does the PMS 515 table give helicopters?',
+   choices:['0 to 500 AGL, hard ceiling','0 to 1,000 AGL','500 to 1,500 AGL','Below 1,200 AGL'], answer:0,
+   explain:'Helicopter: 0 to 500 AGL (hard ceiling), left or right pattern.', src:S('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
+  {id:'p515-jumpers', cat:'pms515', q:'Smokejumpers using ram-air chutes typically work at what altitude?',
+   choices:['3,000 AGL','1,500 AGL','2,500 AGL','1,000 AGL'], answer:0,
+   explain:'Smokejumper ram-air chute: 3,000 AGL, left. Round chute: 1,500 AGL, left.', src:S('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
+  {id:'p515-uasalt', cat:'pms515', q:'Which UAS altitude bands match the PMS 515 vertical separation table?',
+   choices:['Type 1 and 2: 3,500 and above; Type 3: 2,500 and below; Type 4: 1,200 and below','Type 1 and 2: 1,200 and below; Type 3 and 4: 3,500 and above','All UAS: 400 AGL and below','Type 1: 2,500 and below; Type 4: 3,500 and above'], answer:0,
+   explain:'Unmanned T1 and T2: 3,500 AGL and above. T3: 2,500 and below. T4: 1,200 and below. All variable patterns.', src:S('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
+  {id:'p515-callsign', cat:'pms515', q:'A UAS checks in as “Unmanned R41.” What does R41 tell you?',
+   choices:['Rotor-wing, Type 4, agency/interagency aircraft #1','Region 4, aircraft 41','Rotor-wing, Type 1, aircraft #4','Remote pilot 41'], answer:0,
+   explain:'UAS call signs give configuration (F fixed or R rotor), type, then the agency/interagency number. Unmanned R41 is a rotor-wing Type 4, #1.', src:S('p515','Ch. 2 UAS Typing and Call Signs, pp. 2–3')},
+  {id:'p515-t12', cat:'pms515', q:'Where do Type 1 and 2 UAS typically operate relative to other incident aircraft?',
+   choices:['Above all other incident aircraft','Below the helicopters','At the airtanker orbit altitude','Only outside the FTA'], answer:0,
+   explain:'Type 1 and 2 UAS are generally contractor-operated for strategic SA and mapping, typically operate above all other incident aircraft, and carry Mode C transponders.', src:S('p515','Ch. 2 Operational Characteristics, p. 2')},
+  {id:'p515-giveway', cat:'pms515', q:'Who gives way when a UAS and a manned aircraft conflict?',
+   choices:['The UAS gives way to all manned aircraft','The aircraft on the right','The aircraft at the lower altitude','Whoever the IC designates'], answer:0,
+   explain:'Among the UAS pilot’s requirements: give way to all manned aircraft.', src:S('p515','Ch. 3 Operational Requirements, p. 5')},
+  {id:'p515-lostlink', cat:'pms515', q:'A UAS has lost link and the crew has notified aerial supervision, aircraft in the area and ground personnel. What is the next step listed?',
+   choices:['Clear the affected airspace and suspend air operations in the area','Search for the missing UAS','Resume air operations','File a SAFECOM'], answer:0,
+   explain:'Order: notify; clear the affected airspace and suspend air operations; notify flight following/dispatch; wait the duration of the fuel or battery load; resume air operations; then search.', src:S('p515','Ch. 6 UAS Emergency Procedures, p. 11')},
+  {id:'p515-incursion', cat:'pms515', q:'How does PMS 515 define a UAS incursion?',
+   choices:['A non-participating UAS over or near an incident that intrudes into a TFR or interferes with fire management','Any UAS that loses link','An incident UAS that leaves its assigned block','A UAS flying above 400 AGL'], answer:0,
+   explain:'An incursion is a non-participating UAS that intrudes into a TFR or interferes with fire management efforts, documented through SAFECOM, SAFENET or a state system.', src:S('p515','Ch. 9 UAS Incursions, p. 16')},
+  {id:'p515-noac', cat:'pms515', q:'With no aircraft on scene, what must a UAS pilot do before launch?',
+   choices:['Call dispatch and the IC to confirm no aircraft, then make a blind call on air-to-ground','Launch and listen on Air Guard','Call the nearest airport tower','Wait for an ATGS to be ordered'], answer:0,
+   explain:'Scenario 3: verify no aircraft are on scene by calling dispatch and the IC, then make a blind call on air-to-ground prior to launch.', src:S('p515','Ch. 7 Aircraft Coordination Scenarios, p. 13')},
+  {id:'p515-modec', cat:'pms515', q:'Mode C transponders are required for fire UAS operations except when which of these applies?',
+   choices:['Otherwise authorized by the aerial supervisor on scene','The UAS is under 55 pounds','The fire is under 10 acres','The flight is below 400 AGL'], answer:0,
+   explain:'Exceptions: authorized by the on-scene aerial supervisor, no aerial supervision on scene, or no aircraft on scene (each with the coordination steps PMS 515 lists).', src:S('p515','Ch. 3 Operational Requirements, p. 4')},
+  {id:'p515-pic', cat:'pms515', q:'Who ultimately has the authority to decline a flight mission considered excessively hazardous?',
+   choices:['The pilot-in-command','The IC','The AOBD','The ATGS'], answer:0,
+   explain:'Ultimately the pilot-in-command has the authority to decline a flight mission they consider excessively hazardous.', src:S('p515','Ch. 8 Safety, p. 14')},
+
+  /* ── S-373 Unit 6, Aircraft Coordination and Separation ─────────── */
+  {id:'s373-seq', cat:'s373', q:'What is the radio call sequence taught for an initial call?',
+   choices:['Intended receiver, your call sign, frequency name','Your call sign, intended receiver, location','Frequency name, your call sign, intended receiver','Intended receiver, location, altitude'], answer:0,
+   explain:'Example: “Harper River Air Attack, Unmanned Romeo 31, on air-to-ground primary.”', src:S('s373','Slide 3, Radio Etiquette')},
+  {id:'s373-types', cat:'s373', q:'What are the three aircraft separation principles?',
+   choices:['Temporal, horizontal, vertical','Visual, radio, radar','Lateral, longitudinal, vertical','Time, distance, shielding'], answer:0,
+   explain:'Temporal, horizontal and vertical separation. The goal: no mid-air collision.', src:S('s373','Slide 5, Aircraft Separation Principles')},
+  {id:'s373-temporal', cat:'s373', q:'Working a UAS mission while the copters are out on a fuel cycle is an example of which kind of separation?',
+   choices:['Temporal','Horizontal','Vertical','Procedural'], answer:0,
+   explain:'Temporal separation is based on time: helicopter fuel cycles, airtanker load and returns, smokejumper ops, day vs. night vs. swing shifts.', src:S('s373','Slide 6, Temporal Separation')},
+  {id:'s373-fence', cat:'s373', q:'Horizontal separation using virtual fences depends first on what?',
+   choices:['Good visibility, so everyone can see the reference','Everyone on the same altimeter','A TFR being in place','Transponders on all aircraft'], answer:0,
+   explain:'Horizontal separation is based on briefed patterns and reference points (roads, rivers, power lines, ridges, lakes) and requires good visibility.', src:S('s373','Slide 7, Horizontal Separation')},
+  {id:'s373-agl', cat:'s373', q:'What is the rule of thumb for mission altitudes?',
+   choices:['Think in AGL, speak in MSL','Think in MSL, speak in AGL','Always use AGL on the radio','Use pressure altitude on 29.92'], answer:0,
+   explain:'Think in AGL, speak in MSL. Round up and be conservative, and don’t request more airspace than the mission needs.', src:S('s373','Slide 9, Mission Altitudes – AGL vs. MSL')},
+  {id:'s373-incr', cat:'s373', q:'Altitude clearances are given in what increments?',
+   choices:['500 and 1,000 feet only','100 feet','250 feet','Any altitude requested'], answer:0,
+   explain:'Clearances are given in 500-foot and 1,000-foot increments only.', src:S('s373','Slide 9, Mission Altitudes – AGL vs. MSL')},
+  {id:'s373-samealt', cat:'s373', q:'What does vertical separation require of every aircraft on the incident?',
+   choices:['The same altimeter setting','A transponder','The same airspeed','Radar contact'], answer:0,
+   explain:'Vertical separation requires all aircraft to be on the same altimeter setting.', src:S('s373','Slide 10, Vertical Separation for UAS')},
+  {id:'s373-inhg', cat:'s373', q:'Altimeter settings are measured in inches of mercury. What range does the scale generally cover?',
+   choices:['28.00 to 31.00','29.00 to 30.00','25.00 to 35.00','900 to 1,050'], answer:0,
+   explain:'Pressure is measured in inHg, generally on a scale of 28.00 to 31.00.', src:S('s373','Slide 10, Vertical Separation for UAS')},
+  {id:'s373-caal', cat:'s373', q:'Every UAS coordination script carries four pieces of information. What are they?',
+   choices:['Call sign, altimeter, altitude, location','Call sign, frequency, heading, speed','Altitude, airspeed, fuel, location','Call sign, mission, duration, location'], answer:0,
+   explain:'CAAL: call sign, altimeter, altitude, location. The instructor notes add: never default to 29.92 when picking your own altimeter.', src:S('s373','Slide 16, No Aircraft On Scene')},
+  {id:'s373-t34', cat:'s373', q:'For Type 3 and 4 UAS, how does the ATGS assign the ceiling?',
+   choices:['As a hard ceiling in feet MSL','As a block in feet AGL','As a flight level','As a distance from the ATGS'], answer:0,
+   explain:'Type 3 and 4: surface to 1,199 AGL (COA); the ATGS assigns a hard ceiling in feet MSL. Type 1 and 2: 1,000 feet above the ATGS to the top of the TFR.', src:S('s373','Slide 13, Vertical Separation for UAS')},
+  {id:'s373-guard', cat:'s373', q:'Which frequency is used for emergency communication with other aircraft?',
+   choices:['Air Guard, 168.625','Air-to-ground','122.925','Command repeater'], answer:0,
+   explain:'Emergency communication with other aircraft: Air Guard, 168.625 Rx/Tx (Tx tone 110.9). It is never cloned over.', src:S('s373','Slide 4, Radio Communications')},
+  {id:'s373-land', cat:'s373', q:'A UAS is flying when a manned aircraft calls in the blind. If the UAS can’t immediately establish positive communication, what does it do?',
+   choices:['Land','Climb above the manned aircraft','Keep flying and call on Air Guard','Hold in place and wait'], answer:0,
+   explain:'Reply on air-to-ground first, air-to-air second, with call sign, altimeter, altitude and location. If you can’t immediately establish positive communication, land.', src:S('s373','Slide 24, UAS is in Flight and Other Manned Aircraft Arrive')},
+  {id:'s373-coord', cat:'s373', q:'No aerial supervision is on scene but a helicopter is working the fire. When the UAS talks to that helicopter, what is it doing?',
+   choices:['Coordinating, not getting a clearance','Getting a formal clearance','Taking over as aerial supervision','Requesting a TFR'], answer:0,
+   explain:'Coordinate and de-conflict using call sign, altimeter, altitude and location; advise helibase if applicable. It is not clearing, just coordinating.', src:S('s373','Slide 21, Other Aircraft On Scene')},
+
+  /* ── ATBM Unit 1 ────────────────────────────────────────────────── */
+  {id:'atbm-sabo', cat:'atbm', q:'What does SABO stand for?',
+   choices:['NWCG Standards for Airtanker Base Operations','Standard Air Base Orders','State Airtanker Base Operations','Safety and Base Operations'], answer:0,
+   explain:'The SABO standardizes operations and procedures at interagency airtanker bases.', src:S('atbm','Slide 12')},
+  {id:'atbm-abop', cat:'atbm', q:'How often must each airtanker base update its Airtanker Base Operations Plan (ABOP)?',
+   choices:['Annually','Every five years','Only when the SABO changes','Every fire season it is staffed'], answer:0,
+   explain:'Each airtanker base shall develop and annually update an ABOP with local procedures; it should not repeat the SABO.', src:S('atbm','Slide 15')},
+  {id:'atbm-coord', cat:'atbm', q:'The ATBM coordinates all flights with which positions?',
+   choices:['Local Command Center, ATGS, Airtanker Coordinator, and/or AOBD','The FAA tower only','The IC and Division Supervisors','The contracting officer'], answer:0,
+   explain:'Coordinate all flights with the local Command Center, Air Tactical Group Supervisor, Airtanker Coordinator, and/or Air Operations Branch Director.', src:S('atbm','Slide 5')},
+  {id:'atbm-cost', cat:'atbm', q:'Who does the ATBM provide aircraft use cost and retardant cost to?',
+   choices:['The Incident Management Team and Command Center','The FAA','The airport manager','The retardant vendor'], answer:0,
+   explain:'Provide aircraft use cost and retardant cost to the IMT and Command Center.', src:S('atbm','Slide 7')},
+  {id:'atbm-liaison', cat:'atbm', q:'Which of these does the ATBM serve as liaison with?',
+   choices:['Airport management, the FAA and Fixed Base Operators','The media','Law enforcement','The incident’s Division Supervisors'], answer:0,
+   explain:'The ATBM liaises with airport management, the FAA, state and local aviation councils, the military and FBOs.', src:S('atbm','Slide 9')},
+
+  /* ── Aeronautical terms (FAA) ───────────────────────────────────── */
+  {id:'t-affirm', cat:'terms', q:'In the Pilot/Controller Glossary, what does “AFFIRMATIVE” mean?',
+   choices:['Yes','I have received your message','I will comply','Say again'], answer:0,
+   explain:'AFFIRMATIVE: Yes.', src:S('pcgA','A: Affirmative')},
+  {id:'t-ack', cat:'terms', q:'In the Pilot/Controller Glossary, what does “ACKNOWLEDGE” ask for?',
+   choices:['Let me know that you have received and understood this message','Repeat my message back word for word','Confirm you will comply','Switch to the assigned frequency'], answer:0,
+   explain:'ACKNOWLEDGE: Let me know that you have received and understood this message.', src:S('pcgA','A: Acknowledge')},
+  {id:'t-aglmsl', cat:'terms', q:'An altitude “MSL” is measured from what?',
+   choices:['Mean sea level','The ground below the aircraft','The standard 29.92 pressure plane','The highest terrain within 5 miles'], answer:0,
+   explain:'ALTITUDE: height measured in feet above ground level (AGL) or from mean sea level (MSL).', src:S('pcgA','A: Altitude')},
+  {id:'t-da', cat:'terms', q:'What is density altitude?',
+   choices:['Pressure altitude corrected for nonstandard temperature','Altitude read directly from the altimeter','Height above the terrain','Altitude above the 29.92 plane'], answer:0,
+   explain:'Density altitude is pressure altitude corrected for nonstandard temperature, and is used in computing aircraft and engine performance.', src:S('phak','p. G-9, Density altitude')},
+  {id:'t-pa', cat:'terms', q:'What is pressure altitude?',
+   choices:['Altitude above the standard 29.92 inHg plane','Altitude corrected for temperature','Height above the terrain','Altitude shown with the local altimeter set'], answer:0,
+   explain:'Pressure altitude: altitude above the standard 29.92 inHg plane.', src:S('phak','p. G-23, Pressure altitude')},
+  {id:'t-abs', cat:'terms', q:'What is absolute altitude?',
+   choices:['The actual distance between the aircraft and the terrain it is flying over','Altitude above mean sea level','Altitude above the 29.92 plane','The highest altitude the aircraft can reach'], answer:0,
+   explain:'Absolute altitude: the actual distance between an aircraft and the terrain over which it is flying.', src:S('phak','p. G-1, Absolute altitude')},
+  {id:'t-ind', cat:'terms', q:'What is indicated altitude?',
+   choices:['The altitude read directly from the altimeter when set to the current altimeter setting','Altitude corrected for temperature','The distance to the terrain below','Altitude above the 29.92 plane'], answer:0,
+   explain:'Indicated altitude: the altitude read directly from the altimeter (uncorrected) when it is set to the current altimeter setting.', src:S('phak','p. G-15, Indicated altitude')},
+  {id:'t-altset', cat:'terms', q:'What is an altimeter setting?',
+   choices:['Station pressure corrected for the station’s height above sea level','The pressure at 18,000 feet','Always 29.92 inHg','The temperature correction for density altitude'], answer:0,
+   explain:'Altimeter setting: station pressure (the barometric pressure where the reading is taken) corrected for the height of the station above sea level.', src:S('phak','p. G-3, Altimeter setting')},
+  {id:'t-classg', cat:'terms', q:'Class G airspace is best described as what?',
+   choices:['Uncontrolled airspace not designated A, B, C, D or E','Airspace around a towered airport','Airspace from 18,000 feet up','Restricted military airspace'], answer:0,
+   explain:'Class G: airspace that is uncontrolled (except with a temporary control tower) and not designated Class A, B, C, D or E.', src:S('phak','p. G-7, Class G airspace')},
+  {id:'t-modec', cat:'terms', q:'What is Mode C?',
+   choices:['Altitude-reporting transponder mode','The emergency transponder code','A radio mode for air-to-ground','Collision avoidance system'], answer:0,
+   explain:'Mode C: altitude reporting transponder mode.', src:S('phak','p. G-20, Mode C')},
+  {id:'t-tfr', cat:'terms', q:'Which of these is one of the listed purposes of a Temporary Flight Restriction?',
+   choices:['Provide a safe environment for the operation of disaster relief aircraft','Reserve airspace for media aircraft','Close an airport for maintenance','Set the altimeter for an incident'], answer:0,
+   explain:'TFR purposes include protecting people and property from a flight hazard, providing a safe environment for disaster relief aircraft, and preventing unsafe congestion of sightseeing aircraft above an incident.', src:S('phak','p. G-30, Temporary flight restriction')},
+  {id:'t-notam', cat:'terms', q:'What is a NOTAM?',
+   choices:['A notice filed with an aviation authority to alert pilots of hazards en route or at a location','A weather briefing','A flight plan amendment','A pilot’s report of turbulence'], answer:0,
+   explain:'NOTAM: a notice filed with an aviation authority to alert pilots of any hazards en route or at a specific location.', src:S('phak','p. G-21, NOTAM')},
+
+  /* ── CAL FIRE aircraft (fire.ca.gov) ────────────────────────────── */
+  {id:'f-s2cap', cat:'fleet', q:'How much retardant does a CAL FIRE S-2T airtanker carry?',
+   choices:['1,200 gallons','800 gallons','2,000 gallons','3,000 gallons'], answer:0,
+   explain:'The S-2T carries 1,200 gallons of long-term retardant, flown by one pilot, with a maximum operating speed of 270 mph.', src:S('cfS2','S-2T specifications')},
+  {id:'f-130cap', cat:'fleet', q:'How much retardant does a CAL FIRE C-130H carry?',
+   choices:['4,000 gallons','3,000 gallons','1,200 gallons','9,400 gallons'], answer:0,
+   explain:'CAL FIRE’s C-130H carries 4,000 gallons of long-term retardant with a three-person crew: pilot, co-pilot and flight engineer.', src:S('cf130','C-130 specifications')},
+  {id:'f-130orig', cat:'fleet', q:'Where did CAL FIRE’s C-130H airtankers come from?',
+   choices:['The U.S. Coast Guard (HC-130H)','The U.S. Forest Service','The Air National Guard','Commercial cargo carriers'], answer:0,
+   explain:'The aircraft were originally operated by the United States Coast Guard as HC-130Hs. California secured approval in July 2018 to acquire seven.', src:S('cf130','C-130 specifications')},
+  {id:'f-ovrole', cat:'fleet', q:'What is the OV-10’s role in CAL FIRE?',
+   choices:['Primary command and control platform on wildland incidents','Initial attack airtanker','Smokejumper platform','Training and intelligence platform'], answer:0,
+   explain:'CAL FIRE uses the OV-10s as the primary command and control platform on wildland incidents, crewed by a pilot and an observer (Chief Officer or Fire Captain).', src:S('cfOV','OV-10 specifications')},
+  {id:'f-ovorig', cat:'fleet', q:'Who originally flew CAL FIRE’s OV-10As before 1993?',
+   choices:['U.S. Navy/Marines','U.S. Air Force','U.S. Army','NASA'], answer:0,
+   explain:'Original owner: U.S. Navy/Marines, 1968–1993. CAL FIRE acquired 15 OV-10As through the Federal Excess Personal Property program in 1993.', src:S('cfOV','OV-10 specifications')},
+  {id:'f-hawk', cat:'fleet', q:'How much water does the CAL FIRE S-70i HAWK’s tank hold?',
+   choices:['1,000 gallons','360 gallons','700 gallons','1,200 gallons'], answer:0,
+   explain:'The S-70i carries 1,000 gallons of water with pilot-controlled drop volumes, has an external hoist, and is capable of night aerial firefighting.', src:S('cf70','S-70i specifications')},
+  {id:'f-huey', cat:'fleet', q:'What does the CAL FIRE UH-1H Super Huey’s fixed tank hold?',
+   choices:['360 gallons','324 gallons','1,000 gallons','150 gallons'], answer:0,
+   explain:'Fixed tank: 360 gallons with pilot-controlled drop volumes. The bucket holds 324 gallons.', src:S('cfUH','UH-1H specifications')},
+  {id:'f-bases', cat:'fleet', q:'How many air attack bases does CAL FIRE’s Aviation Program list?',
+   choices:['13','11','8','22'], answer:0,
+   explain:'The program lists one airtanker base, 13 air attack bases and 11 helitack bases, with a goal of reaching the most remote SRA fires in about 20 minutes.', src:S('cfAv','Aviation Program overview')},
+  {id:'f-20min', cat:'fleet', q:'CAL FIRE says its aircraft can reach the most remote State Responsibility Area fires in about how long?',
+   choices:['20 minutes','10 minutes','30 minutes','45 minutes'], answer:0,
+   explain:'Approximately 20 minutes, supporting the goal of keeping 95% of fires at 10 acres or less.', src:S('cfAv','Aviation Program overview')}
+];
+window.QUIZ_BANK = QUIZ_BANK; window.QUIZ_CATS = QUIZ_CATS;
+
+(function(){
+  var KEY = 'aaQuizStats_v1', MISSKEY = 'aaQuizMissed_v1';
+  var modal, body, state = null, keyHandler = null;
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+  function lget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
+  function lset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function bank(){ return (window.QUIZ_BANK || []).filter(function(q){ return q && q.q && q.choices && q.choices.length > 1 && q.answer >= 0 && q.answer < q.choices.length; }); }
+  function catName(k){ for(var i = 0; i < QUIZ_CATS.length; i++) if(QUIZ_CATS[i].key === k) return QUIZ_CATS[i].name; return k; }
+  function srcNode(s){
+    var w = el('span', 'src');
+    if(!s) return w;
+    w.appendChild(document.createTextNode('Source: '));
+    if(s.url){ var a = el('a', null, s.doc); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; w.appendChild(a); }
+    else w.appendChild(document.createTextNode(s.doc));
+    if(s.loc) w.appendChild(document.createTextNode(', ' + s.loc));
+    return w;
+  }
+  function setKeys(fn){ keyHandler = fn; }
+
+  function open(){ modal.classList.add('show'); renderSetup(); }
+  function close(){ modal.classList.remove('show'); setKeys(null); state = null; }
+
+  function renderSetup(){
+    setKeys(null);
+    body.textContent = '';
+    var all = bank(), missed = lget(MISSKEY, []), stats = lget(KEY, {});
+    body.appendChild(el('p', 'lead', 'Multiple choice from your air attack documents. Every question shows where it came from, so a miss points you back to the page.'));
+    var cats = el('div', 'qz-cats');
+    var chosen = lget('aaQuizCats_v1', null);
+    QUIZ_CATS.forEach(function(c){
+      var n = all.filter(function(q){ return q.cat === c.key; }).length;
+      var lab = el('label', n ? '' : 'off');
+      var cb = el('input'); cb.type = 'checkbox'; cb.value = c.key; cb.disabled = !n;
+      cb.checked = !!n && (!chosen || chosen.indexOf(c.key) >= 0);
+      var t = el('span'); t.appendChild(el('b', null, c.name));
+      var best = stats[c.key] && stats[c.key].best != null ? ' · best ' + stats[c.key].best + '%' : '';
+      t.appendChild(el('small', null, n ? c.desc + ' · ' + n + ' questions' + best : c.desc + ' · coming once the document is added'));
+      lab.appendChild(cb); lab.appendChild(t); cats.appendChild(lab);
+    });
+    body.appendChild(cats);
+    var row = el('div', 'qz-row'); row.appendChild(el('span', 'dl', 'Questions'));
+    var len = lget('aaQuizLen_v1', 10);
+    [10, 20, 0].forEach(function(n){
+      var b = el('button', 'tbtn', n ? String(n) : 'All'); b.type = 'button'; b.setAttribute('aria-pressed', String(n === len));
+      b.onclick = function(){ len = n; lset('aaQuizLen_v1', n); row.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); };
+      row.appendChild(b);
+    });
+    body.appendChild(row);
+    var go = el('button', 'cta', 'Start test'); go.type = 'button';
+    go.onclick = function(){
+      var keys = [].map.call(cats.querySelectorAll('input:checked'), function(i){ return i.value; });
+      if(!keys.length) return;
+      lset('aaQuizCats_v1', keys);
+      var pool = shuffle(all.filter(function(q){ return keys.indexOf(q.cat) >= 0; }));
+      start(len ? pool.slice(0, len) : pool);
+    };
+    body.appendChild(go);
+    var live = missed.filter(function(id){ return all.some(function(q){ return q.id === id; }); });
+    if(live.length){
+      var mb = el('button', 'tbtn', 'Retry my ' + live.length + ' missed'); mb.type = 'button'; mb.style.marginLeft = '10px';
+      mb.onclick = function(){ start(shuffle(all.filter(function(q){ return live.indexOf(q.id) >= 0; }))); };
+      body.appendChild(mb);
+    }
+    var cl = el('button', 'tbtn', 'Close'); cl.type = 'button'; cl.style.marginLeft = '10px'; cl.onclick = close;
+    body.appendChild(cl);
+    body.appendChild(el('div', 'qz-note', 'A study aid, not policy. Your CAL FIRE references and instructors are the authority. Keys: 1–5 to answer, Enter for next.'));
+  }
+
+  function start(qs){
+    if(!qs.length) return;
+    state = {qs:qs.map(function(q){ var order = shuffle(q.choices.map(function(_, i){ return i; })); return {q:q, order:order}; }), i:0, right:0, log:[]};
+    renderQ();
+  }
+
+  function renderQ(){
+    var it = state.qs[state.i], q = it.q, answered = false;
+    body.textContent = '';
+    var meta = el('div', 'qz-meta');
+    meta.appendChild(el('span', null, 'Question ' + (state.i + 1) + ' of ' + state.qs.length + ' · ' + catName(q.cat)));
+    meta.appendChild(el('span', null, state.right + ' right'));
+    body.appendChild(meta);
+    var bar = el('div', 'qz-bar'), fill = el('i'); fill.style.width = (100 * state.i / state.qs.length) + '%'; bar.appendChild(fill); body.appendChild(bar);
+    if(q.img && q.img.src){
+      var fig = el('figure', 'qz-img'), im = el('img'); im.src = q.img.src; im.alt = q.img.alt || ''; im.loading = 'lazy'; fig.appendChild(im);
+      var cap = [q.img.credit, q.img.license].filter(Boolean).join(' · '); if(cap) fig.appendChild(el('figcaption', null, 'Photo: ' + cap));
+      body.appendChild(fig);
+    }
+    body.appendChild(el('p', 'qz-q', q.q));
+    var list = el('div', 'qz-ch'), btns = [];
+    it.order.forEach(function(ci, k){
+      var b = el('button'); b.type = 'button';
+      b.appendChild(el('b', null, String(k + 1))); b.appendChild(el('span', null, q.choices[ci]));
+      b.onclick = function(){ pick(ci); };
+      btns.push(b); list.appendChild(b);
+    });
+    body.appendChild(list);
+    var fbBox = el('div'); body.appendChild(fbBox);
+    var next = el('button', 'cta', state.i + 1 < state.qs.length ? 'Next question' : 'See results'); next.type = 'button'; next.hidden = true;
+    next.onclick = advance; body.appendChild(next);
+    var quit = el('button', 'tbtn', 'End test'); quit.type = 'button'; quit.style.marginLeft = '10px';
+    quit.onclick = function(){ if(state.log.length) results(); else renderSetup(); };
+    body.appendChild(quit);
+
+    function pick(ci){
+      if(answered) return; answered = true;
+      var ok = ci === q.answer; if(ok) state.right++;
+      state.log.push({q:q, chose:ci, ok:ok});
+      btns.forEach(function(b, k){ b.disabled = true; var c = it.order[k]; if(c === q.answer) b.classList.add('right'); else if(c === ci) b.classList.add('wrong'); });
+      var fb = el('div', 'qz-fb' + (ok ? '' : ' miss'));
+      fb.appendChild(el('b', null, ok ? 'Correct. ' : 'Not quite. The answer is: ' + q.choices[q.answer] + '. '));
+      if(q.explain) fb.appendChild(document.createTextNode(q.explain));
+      fb.appendChild(srcNode(q.src));
+      fbBox.appendChild(fb);
+      meta.lastChild.textContent = state.right + ' right';
+      next.hidden = false; next.focus();
+    }
+    setKeys(function(e){
+      if(!answered && /^[1-5]$/.test(e.key)){ var k = +e.key - 1; if(btns[k]){ e.preventDefault(); btns[k].click(); } }
+      else if(answered && e.key === 'Enter'){ e.preventDefault(); advance(); }
+    });
+  }
+
+  function advance(){ state.i++; if(state.i < state.qs.length) renderQ(); else results(); }
+
+  function results(){
+    setKeys(null);
+    var log = state.log, n = log.length, pct = n ? Math.round(100 * state.right / n) : 0;
+    // remember misses (and clear ones now answered right); keep per-category bests
+    var missed = lget(MISSKEY, []);
+    log.forEach(function(r){ var i = missed.indexOf(r.q.id); if(r.ok && i >= 0) missed.splice(i, 1); if(!r.ok && i < 0) missed.push(r.q.id); });
+    lset(MISSKEY, missed);
+    var stats = lget(KEY, {}), byCat = {};
+    log.forEach(function(r){ var c = byCat[r.q.cat] || (byCat[r.q.cat] = {n:0, r:0}); c.n++; if(r.ok) c.r++; });
+    Object.keys(byCat).forEach(function(k){ var p = Math.round(100 * byCat[k].r / byCat[k].n), s = stats[k] || {}; if(byCat[k].n >= 5 && (s.best == null || p > s.best)) s.best = p; s.taken = (s.taken || 0) + byCat[k].n; stats[k] = s; });
+    lset(KEY, stats);
+
+    body.textContent = '';
+    body.appendChild(el('div', 'qz-score', pct + '%'));
+    body.appendChild(el('p', 'lead', state.right + ' of ' + n + ' right'));
+    Object.keys(byCat).forEach(function(k){
+      var r = el('div', 'row'); r.appendChild(el('span', null, catName(k))); r.appendChild(el('b', null, byCat[k].r + ' / ' + byCat[k].n)); body.appendChild(r);
+    });
+    var misses = log.filter(function(r){ return !r.ok; });
+    if(misses.length){
+      body.appendChild(el('div', 'mlabel', 'Review your misses'));
+      misses.forEach(function(r){
+        var d = el('div', 'qz-miss');
+        d.appendChild(el('div', null, r.q.q));
+        d.appendChild(el('div', 'y', 'You said: ' + r.q.choices[r.chose]));
+        d.appendChild(el('div', 'a', 'Answer: ' + r.q.choices[r.q.answer]));
+        d.appendChild(srcNode(r.q.src));
+        body.appendChild(d);
+      });
+    }
+    var again = el('button', 'cta', 'New test'); again.type = 'button'; again.onclick = renderSetup; body.appendChild(again);
+    if(misses.length){
+      var rm = el('button', 'tbtn', 'Retry these misses'); rm.type = 'button'; rm.style.marginLeft = '10px';
+      rm.onclick = function(){ start(shuffle(misses.map(function(r){ return r.q; }))); }; body.appendChild(rm);
+    }
+    var cl = el('button', 'tbtn', 'Close'); cl.type = 'button'; cl.style.marginLeft = '10px'; cl.onclick = close; body.appendChild(cl);
+  }
+
+  function install(){
+    modal = $('quiz'); body = $('quizBody'); if(!modal || !body) return;
+    // Entry point on the briefing screen, next to Check microphone.
+    var anchor = $('micTestBtn');
+    if(anchor && !$('quizOpenBtn')){
+      var b = el('button', 'tbtn', 'Practice tests'); b.type = 'button'; b.id = 'quizOpenBtn';
+      b.onclick = open; anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    }
+    modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
+    // capture phase so the sim's own keys (Space, 1–7 radios) don't fire while the test is open
+    document.addEventListener('keydown', function(e){
+      if(!modal.classList.contains('show')) return;
+      if(e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+      if(keyHandler) keyHandler(e);
+      e.stopImmediatePropagation();
+    }, true);
+    document.addEventListener('keyup', function(e){ if(modal.classList.contains('show')) e.stopImmediatePropagation(); }, true);
+    if(/^#(practice|quiz)$/i.test(location.hash)) open();
+    window.QUIZ = {open:open, close:close};
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
+})();
+</script>
+
 </body>
 </html>
