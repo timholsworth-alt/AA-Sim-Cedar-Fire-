@@ -1,0 +1,15 @@
+{
+ "id": "dutchflat",
+ "lat": 39.16876,
+ "lon": -120.82908,
+ "size": 12000,
+ "n": 401,
+ "zone": 2600,
+ "base": 348,
+ "scale": 0.1,
+ "origin": 1082.7,
+ "min": 368.3,
+ "max": 1402.3,
+ "imagery": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer",
+ "credit": "Elevation: USGS 3DEP. Imagery: USDA NAIP via The National Map. Public domain."
+}
