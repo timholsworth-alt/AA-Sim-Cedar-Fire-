@@ -370,7 +370,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.5 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.6 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -1995,9 +1995,15 @@ const RX_HUND=new RegExp(`\\b(${NW})(?:\\s+(${NW}))?\\s+hundred\\b`,'g');
 function normCall(text){
   let s=' '+String(text).toLowerCase().replace(/[\u2018\u2019]/g,"'")+' ';
   s=s.replace(/(\d),(\d{3})\b/g,'$1$2').replace(/(\d)-(\d)/g,'$1 $2');
+  // "altimeter 29 point 92" / "30 decimal 05"
+  s=s.replace(/\b(2[89]|30)\s+(?:point|decimal|dot)\s+(\d{2})\b/g,'$1.$2');
   // common speech-recognition slips for this vocabulary
-  s=s.replace(/\b(?:thinker|tinker|banker|anchor|tanger|tanka|tank\s+(?:or|her)|tankers?)\s+(?=(?:8|9|eight|ate|nine|eighty|ninety|one)\b|\d{2,3}\b)/g,'tanker ')
+  s=s.replace(/\b(?:thinker|tinker|banker|anchor|tanger|tanka|tankard|tanked|taker|danker|thanker|tanker's|tank\s+(?:or|her|a|er)|take\s+her|tankers?)\s+(?=(?:8|9|eight|ate|nine|eighty|ninety|one)\b|\d{2,3}\b)/g,'tanker ')
      .replace(/\btanker\s+ate\s+ate\b/g,'tanker 88').replace(/\btanker\s+ate\s+(?:9|nine)\b/g,'tanker 89')
+     .replace(/\btanker\s+([89])0\s+(\d)\b/g,'tanker $1$2')                       // "tanker 80 8" → tanker 88
+     .replace(/\b(?:cleard|clared|cleered|cleerd|kleared|cleared\s+did|clear\s+(?:did|dead|it))\s+(?=in\b|into\b|to\b|too\b|two\b|for\b|at\b|on\b|hot\b)/g,'cleared ')
+     .replace(/\bclearing\s+(?=at\b|into?\b|\d|the\s+(?:fta|fire)\b)/g,'cleared in ')
+     .replace(/\bclear(?:ed)?\s+(?:and|end|inn|n)\s+(?=at\b|\d)/g,'cleared in ')
      .replace(/\b(5|five|2|two)\s*bt\b/g,'$1 bravo tango').replace(/\b(2|two)\s*bk\b/g,'$1 bravo kilo').replace(/\bbravo\s+(?:tangle|tangled|tengo|tanko)\b/g,'bravo tango')
      .replace(/\b(?:copper|coptor|cop\s+her|kopter)\s+(?=5|five|2|two)/g,'copter ')
      .replace(/\bair\s*(?:tack|attach|attacks|a\s+tack)\b/g,'air attack')
@@ -2064,12 +2070,16 @@ function parseClrAlt(s,ac){
   let t=stripAltim(s);
   let m=t.match(/\b(?:clear(?:ed)?|you're|you\s+are)\s+(?:in(?:to)?\s+)?(?:the\s+)?(?:fta\s+|fire\s+traffic\s+area\s+|fire\s+)?(?:at\s+|to\s+|for\s+)?(\d{4})\b/);
   if(m)return +m[1];
-  m=t.match(/\b(?:in\s+at|maintain|descend\s+(?:and\s+maintain\s+)?(?:to\s+)?|enter\s+at|orbit\s+at|come\s+in\s+at|at\s+or\s+below|ceiling(?:\s+of)?)\s*(\d{4})\b/);
+  m=t.match(/\b(?:in\s+at|maintain|descend\s+(?:and\s+maintain\s+)?(?:to\s+)?|enter\s+at|orbit\s+at|come\s+(?:on\s+)?in\s+at|at\s+or\s+below|ceiling(?:\s+of)?|your\s+altitude(?:\s+is|\s+will\s+be)?|altitude\s+(?:is\s+|of\s+)?)\s*(\d{4})\b/);
   if(m)return +m[1];
-  t=t.replace(/air\s*attack\s*(?:230\s*)?(?:is\s*|will\s*be\s*)?(?:up\s*)?(?:at\s*)?\d{4}/g,' ');
+  // "cleared to enter the fire traffic area at 3500", "enter the FTA at 3500", "proceed inbound at 3500"
+  const rx=/\b(?:clear(?:ed)?|enter(?:ing)?|proceed(?:\s+inbound)?|come\s+on\s+in)\b([^]{0,45}?)\b(?:at|to|for)\s+(?:or\s+below\s+)?(\d{4})\b/g;
+  while((m=rx.exec(t)))if(!/air\s*attack|tanker|copter|heli|altimet|traffic\s+(?:is|at)|\bi'm\b|\bi\s+am\b|\d/.test(m[1]))return +m[2];
+  t=t.replace(/air\s*attack\s*(?:230\s*)?(?:is\s*|will\s*be\s*|'s\s*)?(?:up\s*|orbiting\s*|holding\s*)?(?:at\s*)?\d{4}/g,' ')
+     .replace(/\b(?:i'm|i\s+am|we're|we\s+are|i'll\s+be)\s+(?:up\s+|orbiting\s+|holding\s+)?(?:at\s+)?\d{4}/g,' ');
   t=stripSelf(t,ac).replace(/\b(?:tankers?|copters?|helicopters?|helos?|heli|traffic)\b[^]{0,40}?\b\d{4}\b/g,' ');
   m=t.match(/\b([1-9]\d{3})\b/);
-  if(m&&/\bclear/.test(s))return +m[1];
+  if(m&&/\bclear|\benter|\binbound\b|come\s+on\s+in/.test(s))return +m[1];
   m=t.match(/\bclear(?:ed)?\s+(?:in\s+)?(?:at\s+)?([1-9])(?:\s+thousand)?\b(?!\s*(?:miles?|mile|nm|hundred))/);
   return m?+m[1]*1000:null;
 }
@@ -2217,10 +2227,11 @@ function addressees(s){
 function classify(s){
   const c={};
   c.abort=/\babort|go\s*around|break\s*(?:it\s*)?off|discontinue|knock\s*it\s*off|don't\s*drop|do\s*not\s*drop|\bno\s*drop|hold\s*(?:your|the)\s*(?:drop|load)|negative\s*(?:on\s*the\s*)?drop|stop\s*(?:the\s*)?drop/.test(s);
-  c.drop=!c.abort&&/\bclear(?:ed)?\s*(?:to|too|two|2|for|the|a|and)?\s*(?:the\s*)?dr(?:op|ap|aw|ob)|drop\s+(?:is\s+)?(?:approved|cleared)|lines?\s+(?:are|is)\s+clear|line'?s\s+clear|cleared\s+hot/.test(s)&&!/maneuv/.test(s);
+  c.notClr=/\bnot\s+(?:yet\s+)?clear|\bnegative\b|\bunable\b|\bdisregard\b/.test(s);
+  c.drop=!c.abort&&!c.notClr&&/\bclear(?:ed)?\s*(?:to|too|two|2|for|the|a|and)?\s*(?:the\s*|your\s*|a\s*)?(?:make\s+(?:the\s+|your\s+)?)?dr(?:op|ap|aw|ob|ip|opped)|drop\s+(?:is\s+)?(?:approved|cleared)|lines?\s+(?:are|is)\s+clear|line'?s\s+clear|cleared\s+hot|go\s+ahead\s+(?:and\s+|with\s+(?:the\s+|your\s+)?)?(?:drop|release|make\s+(?:the|your)\s+drop)|drop\s+(?:when\s+ready|at\s+will|it|your\s+load|the\s+load|away)\b|clear(?:ed)?\s+(?:to|for)\s+(?:the\s+|a\s+|your\s+)?(?:release|load|run)\b|clear(?:ed)?\s+on\s+(?:the\s+)?(?:line|target|final)\b|release\s+(?:when\s+ready|your\s+load|the\s+load|at\s+will)/.test(s)&&!/maneuv/.test(s);
   c.manWord=/maneuver|maneuvre|maneuv|manuver|man.ver|man.over/.test(s);
   c.maneuver=!c.drop&&(c.manWord||(!/maintain/.test(s)&&/clear.*to.*man|proceed.*man|fly.*pattern|run.*pattern/.test(s)));
-  c.clear=!c.drop&&!c.maneuver&&(/\bclear(?:ed)?\s+in(?:to)?\b|\baltimet|\bclear(?:ed)?\s+(?:at|to)\s+\d|you're\s+cleared|you\s+are\s+cleared|cleared\s+inbound|clear\s+to\s+enter|in\s+at\s+\d|come\s+in\s+at|enter\s+at|descend\s+and\s+maintain/.test(s));
+  c.clear=!c.drop&&!c.maneuver&&(/\bclear(?:ed)?\s+in(?:to)?\b|\baltimet|\bclear(?:ed)?\s+(?:at|to)\s+\d|you're\s+cleared|you\s+are\s+cleared|cleared\s+inbound|clear(?:ed)?\s+to\s+enter|clear(?:ed)?\s+(?:to|for)\s+(?:the\s+)?(?:fta|fire\s+traffic\s+area|fire\b)|in\s+at\s+\d|come\s+(?:on\s+)?in\b|\benter(?:ing)?\s+(?:at|the\s+(?:fta|fire\s+traffic\s+area|traffic\s+area))\b|proceed\s+(?:inbound|in\b|to\s+the\s+fire)|descend\s+and\s+maintain/.test(s));
   c.hold=/\bhold\b|stand\s*by|\bwait\b/.test(s);
   c.dry=/dry\s*run|show\s*me\s*(?:the|your)?\s*(?:line|run|drop)?|practice\s*run|low\s*pass/.test(s);
   c.resume=/\bcontinue\b|\bresume\b|back\s+to\s+work|press\s+on|cleared\s+back|clear(?:ed)?\s+(?:to|for|back\s+to)\s+(?:the\s+)?(?:target|fire|work|drop)|cleared\s+unrestricted|release\s+(?:your|the)\s+hold|go\s+ahead\s+and\s+(?:continue|work|resume)|tankers?\s+(?:are|is)\s+clear|line\s+is\s+clear|you're\s+clear\s+to\s+(?:go|continue|work)/.test(s);
@@ -2251,16 +2262,19 @@ function processXmit(text,freq){
   dbg(`heard "${s}" ${Object.keys(c).filter(k=>c[k]).join(' ')}`);
   let targets=addressees(s);
   if(!targets.length){
+    // a callsign we know was said, but that aircraft isn't here — don't give its call to someone else
+    const elsewhere=S.aircraft.find(a=>!a.onCanvas&&acIndex(a,s)>=0);
+    if(elsewhere){addLog('',`${elsewhere.spokenCS} isn't on frequency right now${elsewhere.status==='returning'||elsewhere.status==='inbound'?' — it is away reloading':''}.`,'sys');return;}
     const onFinal=S.aircraft.filter(a=>a.onCanvas&&a.role==='tanker'&&(a.status==='on_final'||a.status==='maneuvering'));
-    const waiting=S.aircraft.filter(a=>a.onCanvas&&(a.status==='inbound'||a.status==='waiting_clearance'));
+    const waiting=[...new Set(S.aircraft.filter(a=>a.onCanvas&&(a.status==='inbound'||a.status==='waiting_clearance')).map(a=>isWing(a)?flightLead(a):a))];
     if((c.drop||c.abort)&&onFinal.length===1)targets=onFinal;
-    else if(c.clear&&waiting.length===1)targets=waiting;
+    else if((c.clear||(/\bclear/.test(s)&&!c.notClr&&/\b\d{4}\b/.test(s)))&&waiting.length===1)targets=waiting;
     else if((c.drop||c.maneuver||c.clear||c.brief)&&S.awaitingAC&&S.awaitingAC.onCanvas)targets=[S.awaitingAC];
     if(targets.length)addLog('',`Callsign unclear — taken as ${targets[0].spokenCS}. Lead every call with the callsign.`,'sys');
     else{const act=S.aircraft.filter(a=>a.onCanvas).map(a=>a.spokenCS).join(', ');
       addLog('',`No callsign recognised. Lead with the callsign${act?` — on frequency: ${act}`:''}.`,'sys');return;}
   }
-  targets=[...new Set(targets.map(a=>isWing(a)&&(a.status==='inbound'||a.status==='waiting_clearance')?flightLead(a):a))];
+  targets=[...new Set(targets.map(a=>isWing(a)&&(a.status==='inbound'||a.status==='waiting_clearance')&&inFlight(flightLead(a))?flightLead(a):a))];
   targets=targets.filter(ac=>{const need=fqOf(ac);if(freq===need)return true;
     addLog('',`No answer. ${ac.short} is on ${flbl(need)}, not ${flbl(freq)}.`,'sys');adjustScore('freq',-1,`called ${ac.short} on the wrong frequency`);return false;});
   if(!targets.length)return;
@@ -2314,6 +2328,9 @@ function handleAC(ac,s,c){
     if(ac.status==='maneuvering'||ac.status==='on_final'){ac._dryRun=true;ac.cleared=false;say(`${cs}, copy, dry run.`);return;}
   }
   // 2 — drop clearance: "I have your final, clear to drop"
+  // On final, "you're cleared", "final, cleared", "cleared on the line" all mean cleared to drop
+  if(r==='tanker'&&ac.status==='on_final'&&!c.drop&&!c.abort&&!c.notClr&&!c.hold&&!c.dry&&!c.maneuver&&
+     /\bclear(?:ed)?\b|\bgo\s+ahead\b|\brelease\b/.test(s))c.drop=true;
   if(c.drop&&r==='tanker'){
     if(ac.status==='maneuvering'||ac.status==='on_final'){
       if(ac.cleared)return;
@@ -2486,8 +2503,8 @@ function clearIn(ac,s){
     const notes=[],gm=miss.slice();if(g.haz&&!g.pwr)notes.push('the hazard here is the power line along Ridgeline Road');
     CLR_EL.forEach(([k])=>{if(bad[k])notes.push(bad[k]);});
     if(issue){gm.push('a safe clearance altitude');notes.unshift('unsafe altitude — '+issue.replace(/\.$/,''));}
-    if(ac.flight&&!/\bflight\b/.test(s))notes.push(`address the flight — "${ac.spokenCS} flight"`);
-    recordRep('clear',`FTA clearance — ${ac.short}${ac.flight?' flight':''}`,5-gm.length,5,gm,notes.join('; '));
+    if(inFlight(ac)&&!/\bflight\b/.test(s))notes.push(`tip: a flight of 2 is cleared as one — "${ac.spokenCS} flight"`);
+    recordRep('clear',`FTA clearance — ${ac.short}${inFlight(ac)?' flight':''}`,5-gm.length,5,gm,notes.join('; '));
   }
   if(P.alt){
     if(issue){delete P.alt;ac.status='waiting_clearance';
@@ -2505,8 +2522,8 @@ function clearIn(ac,s){
   if(ac.checkInT!==undefined&&S.elapsed-ac.checkInT<25)adjustScore('timing',1,'prompt clearance');
   const others=P.others==='none'?'no other traffic':'copy the traffic';
   const haz=P.pwr?'copy the power line':'copy hazards';
-  const mates=flightMates(ac);
-  say(`${cs}${ac.flight?' flight':''} — cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, Air Attack at ${fmtAlt(P.atgs)}, ${others}, ${haz}. ${cs}.`);
+  const mates=inFlight(ac)?flightMates(ac):[];
+  say(`${mates.length?selfCS(ac)+',':cs+' —'} cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, Air Attack at ${fmtAlt(P.atgs)}, ${others}, ${haz}. ${cs}.`);
   mates.forEach((w,i)=>{w.clr={pending:false,P:{...P},graded:true};w.clearedAlt=P.alt;w.status='orbit';w._established=false;w._held7=true;w.flight=null;routeOrbit(w);
     rtx(w.callsign,`${w.spokenCS}, number ${i+2}, cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, ${haz}.`,'rx',w.role,'tac');});
   ac.flight=null;
@@ -2734,7 +2751,16 @@ function fqOf(ac){return ac.freq||'tac';}
 function isWing(ac){return !!(ac.flight&&ac.flight.lead!==ac.id);}
 function flightLead(ac){return ac.flight?S.aircraft.find(a=>a.id===ac.flight.lead)||ac:ac;}
 function flightMates(ac){return ac.flight?ac.flight.members.map(id=>S.aircraft.find(a=>a.id===id)).filter(a=>a&&a!==ac&&a.onCanvas&&a.flight):[];}
-function csFor(ac){return ac.flight&&!isWing(ac)?ac.spokenCS+' flight':ac.spokenCS;}
+// A flight only while the lead and at least one wingman are still together, inbound or holding
+function inFlight(ac){
+  if(!ac.flight||isWing(ac))return false;
+  if(flightMates(ac).some(w=>w.status==='inbound'||w.status==='waiting_clearance'))return true;
+  ac.flight=null;return false;
+}
+function flightSize(ac){return inFlight(ac)?1+flightMates(ac).length:1;}
+// What Air Attack calls the aircraft ("Tanker 88 flight") and what it calls itself ("Tanker 88, flight of 2")
+function csFor(ac){return inFlight(ac)?ac.spokenCS+' flight':ac.spokenCS;}
+function selfCS(ac){return inFlight(ac)?`${ac.spokenCS}, flight of ${flightSize(ac)}`:ac.spokenCS;}
 function spawnAC(ac){
   ac.spawned=true;
   const b=compassToTheta(rnd()*360);placeAt(ac,b,WORLD.spawnR,FIRE_H+1000);
@@ -2767,13 +2793,13 @@ function opsTick(){
     if(isWing(ac)){if(ac.status==='inbound'&&d<WORLD.holdR+240){ac._held7=true;ac.status='waiting_clearance';}}
     else if(ac.status==='inbound'&&d<WORLD.holdR+240&&!ac._held7){
       ac._held7=true;ac.status='waiting_clearance';ac._nextCall=S.opsElapsed+DIFF.recall;
-      rtx(ac.callsign,`Cedar Air Attack, ${csFor(ac)}, holding at 7 miles, standing by for clearance.`,tag,ac.role,fq);
+      rtx(ac.callsign,`Cedar Air Attack, ${selfCS(ac)}, holding at 7 miles, standing by for clearance.`,tag,ac.role,fq);
       after(1.6,()=>{if(ac.status==='waiting_clearance')setAwaiting(ac);});
     }
     if(!isWing(ac)&&(ac.status==='inbound'||ac.status==='waiting_clearance')&&ac._nextCall!==undefined&&S.opsElapsed>=ac._nextCall){
       if(inPattern()){ac._nextCall=S.opsElapsed+10;}
       else{ac._nextCall=S.opsElapsed+DIFF.recall;
-        rtx(ac.callsign,`Cedar Air Attack, ${csFor(ac)} — ${ac.status==='inbound'?'12 miles':'holding outside at 7 miles'}, standing by for clearance.`,tag,ac.role,fq);
+        rtx(ac.callsign,`Cedar Air Attack, ${selfCS(ac)} — ${ac.status==='inbound'?'12 miles':'holding outside at 7 miles'}, standing by for clearance.`,tag,ac.role,fq);
         after(1.5,()=>{if(ac.status==='inbound'||ac.status==='waiting_clearance')setAwaiting(ac);});}
     }
     if(ac.seqBehind){const t=S.aircraft.find(a=>a.id===ac.seqBehind);
