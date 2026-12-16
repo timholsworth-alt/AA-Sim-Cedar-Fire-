@@ -139,7 +139,6 @@ def survey(p, out):
     im.save(os.path.join(out, f"{p['id']}_naip.jpg"), quality=85)
     cir, _ = naip(lat, lon, size/2, 1200, "3,0,1")
     cir.save(os.path.join(out, f"{p['id']}_cir.jpg"), quality=85)
-    naip_year(lat, lon)
 
 def veg_map(cir, rgb, n=512):
     c = np.asarray(cir, dtype=np.float32); r = np.asarray(rgb, dtype=np.float32)
@@ -172,11 +171,10 @@ def bake(f, root):
     veg_map(cir, rgb).save(os.path.join(out, "veg.png"), optimize=True)
     zim, _ = naip(lat, lon, zone/2, 2048, "0,1,2")
     zim.resize((1024, 1024), Image.LANCZOS).save(os.path.join(out, "zone.jpg"), quality=84, optimize=True, progressive=True)
-    years = naip_year(lat, lon)
     meta = {"id": fid, "lat": lat, "lon": lon, "size": size, "n": n, "zone": zone,
             "base": base, "scale": 0.1, "origin": round(float(a[n//2, n//2]), 1),
             "min": round(float(a.min()), 1), "max": round(float(a.max()), 1),
-            "imagery": svc, "naip": years[:3],
+            "imagery": svc,
             "credit": "Elevation: USGS 3DEP. Imagery: USDA NAIP via The National Map. Public domain."}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=1)
     for fn in sorted(os.listdir(out)):
