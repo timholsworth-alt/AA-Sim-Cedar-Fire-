@@ -16,3 +16,8 @@ Open the GitHub Pages address for this repository in **Chrome or Edge**, click *
 The whole trainer is the single file `index.html`. It loads three.js and fonts from public CDNs and needs an internet connection for speech recognition.
 
 This is a training aid, not policy. The CSAS and your instructors are the authority.
+
+## Practice tests
+**Practice tests** on the briefing screen (or open the site with `#practice` on the end of the address) gives multiple choice tests built from air attack documents. Pick the topics and the length, answer with the mouse or keys 1–5, and each answer shows its source document and page or slide. The results screen lists every miss with its citation, and **Retry my missed** drills only the questions you got wrong. Scores and misses are kept in the browser.
+
+Questions live in `QUIZ_BANK` near the end of `index.html`, one object per question with its category, choices, answer, explanation and source. Write only what the cited source says. A question can also carry a photo (`img` with the file, credit and license). Current topics: aircraft coordination (S-373 Unit 6), fire UAS standards (PMS 515, Feb 2019), FAA aeronautical terms, CAL FIRE aircraft, and airtanker base (ATBM Unit 1). The CSAS topic fills in once its questions are added.
