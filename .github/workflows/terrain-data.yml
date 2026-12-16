@@ -20,12 +20,15 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install numpy pillow
       - name: Fetch and bake
-        run: python tools/terrain/fetch_terrain.py
-        continue-on-error: true
+        run: |
+          python tools/terrain/fetch_terrain.py || true
+          # surface the run log as annotations so it can be read without the logs page
+          if [ -f tools/terrain/last-run.log ]; then tail -n 40 tools/terrain/last-run.log | while IFS= read -r l; do echo "::notice::$l"; done; fi
       - name: Commit results
         run: |
           git config user.name "terrain-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A terrain tools/terrain
           git diff --cached --quiet || git commit -m "Bake terrain data"
-          git push
+          git push origin HEAD:${GITHUB_REF_NAME} 2>&1 | tee push.log || true
+          while IFS= read -r l; do echo "::warning::push: $l"; done < push.log
