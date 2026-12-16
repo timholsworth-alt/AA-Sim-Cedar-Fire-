@@ -1,4 +1,8 @@
 Survey cedar 39.19889,-121.02111 24000 m
   elevation 234-1222 m, centre 882 m
-Survey spenceville 39.14444,-121.31667 24000 m
-  elevation 24-681 m, centre 116 m
+  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer saved as naip0
+  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer saved as naip1
+Survey cedarE 39.19889,-120.92 24000 m
+  elevation 341-1468 m, centre 868 m
+  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer saved as naip0
+  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer saved as naip1
