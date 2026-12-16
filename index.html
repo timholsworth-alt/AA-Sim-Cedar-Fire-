@@ -1170,6 +1170,7 @@ function acUpdate(ac,dt){
       seg.t-=dt;if(seg.t<=0){ac.route.shift();if(seg.cb)seg.cb();}
     }
   }
+  if(ac.gfence&&window.FENCE){const q=FENCE.steer(ac,tx,tz,seg);if(q){tx=q.x;tz=q.z;}}   // stay inside an assigned fence
   if(hover){
     ac.pos.x=lerp(ac.pos.x,tx,1-Math.exp(-dt*1.4));ac.pos.z=lerp(ac.pos.z,tz,1-Math.exp(-dt*1.4));
     ac.spd=lerp(ac.spd,0,1-Math.exp(-dt*2));ac.bank=lerp(ac.bank,0,1-Math.exp(-dt*3));ac.psi+=dt*.15;
@@ -1180,6 +1181,7 @@ function acUpdate(ac,dt){
     ac.spd=lerp(ac.spd,spd,1-Math.exp(-dt*.8));
     ac.pos.x+=Math.cos(ac.psi)*ac.spd*dt;ac.pos.z+=Math.sin(ac.psi)*ac.spd*dt;
   }
+  if(ac.gfence&&window.FENCE)FENCE.guard(ac);
   const ground=hAt(ac.pos.x,ac.pos.z),floor=ground+(ac.role==='heli'?10:42),tgt=Math.max(ty,floor),vs=ac.role==='heli'?35:70;
   ac.pos.y+=clamp(tgt-ac.pos.y,-vs*dt,vs*dt);if(ac.pos.y<floor)ac.pos.y=floor;
   ac.obj.position.set(ac.pos.x,ac.pos.y,ac.pos.z);
@@ -3866,6 +3868,341 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
   window.AUTOCORRECT = AC;
 })();
 
+</script>
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   FENCES — once Air Attack gives an aircraft a fence, it stays on its side.
+   "Tanker 88, your fence is Ridgeline Road, stay south of it."
+   "Copter 5 Bravo Tango, stay north of the pond."   "…stay on the right flank."
+   "All aircraft, stay south of the road."            "…cancel the fence."
+   No new grading rules: the fence only changes where the aircraft fly. Air Attack
+   still clears every aircraft in, sequences them and holds the copters.
+   The aircraft works the fence out for itself:
+   • Steering keeps it about a turn radius inside the fence; a guard catches the rest.
+   • An aircraft on the far side when the fence is given crosses once, then holds it.
+   • Tankers shorten a line that runs across the fence, or say unable if it's all across.
+   • Copters drop only on their side; if the dip is across, they say so and hold.
+   • Leaving the fire area (outside the 7-mile ring, or released) it no longer applies.
+   ════════════════════════════════════════════════════════════════════ */
+const FENCE=(function(){
+  const OPP={north:'south',south:'north',east:'west',west:'east',left:'right',right:'left'};
+  const roadName=()=>typeof SC!=='undefined'&&SC.road?SC.road:'Ridgeline Road';
+  const dipName=()=>typeof SC!=='undefined'&&SC.dip?SC.dip:'Pilgrim Pond';
+  const rxRoad=()=>typeof SC!=='undefined'&&SC.rx&&SC.rx.road?new RegExp(String.raw`(?:${SC.rx.road})(?:\s+road)?|\broad\b`):/ridgeline(?:\s+road)?|\broad\b/;
+  const rxDip=()=>typeof SC!=='undefined'&&SC.rx&&SC.rx.dip?new RegExp(String.raw`pond|\bdip\b|(?:${SC.rx.dip})`):/pond|pilgrim|\bdip\b/;
+  const CANCEL=/\b(?:cancel\w*|disregard|lift\w*|remov\w*|scratch|delete)\s+(?:the\s+|your\s+|that\s+|all\s+)?(?:\w+\s+)?fences?\b|\bfences?\s+(?:is\s+|are\s+)?(?:cancel\w*|lifted|removed|off|gone|no\s+longer)|\bno\s+(?:more\s+)?fences?\b/;
+  const stats={guards:0};
+
+  // ── geometry: d>0 is the allowed side
+  function roadDZ(x){return (roadZ(x+5)-roadZ(x-5))/10;}
+  function dist(f,x,z){
+    if(f.kind==='road'){const sl=roadDZ(x);return f.sgn*(z-roadZ(x)-f.off)/Math.sqrt(1+sl*sl);}
+    return f.nx*x+f.nz*z-f.c;
+  }
+  function normal(f,x){
+    if(f.kind==='road'){const sl=roadDZ(x),l=Math.sqrt(1+sl*sl);return {nx:f.sgn*-sl/l,nz:f.sgn/l};}
+    return {nx:f.nx,nz:f.nz};
+  }
+  function push(f,x,z,B){const d=dist(f,x,z);if(d>=B)return null;const n=normal(f,x);return {x:x+n.nx*(B-d),z:z+n.nz*(B-d)};}
+
+  // ── landmarks
+  function point(key){
+    if(key==='pond')return {x:POND.x,z:POND.z};
+    if(key==='structures'){const H=HOUSES;return {x:H.reduce((a,h)=>a+h.x,0)/H.length,z:H.reduce((a,h)=>a+h.z,0)/H.length};}
+    if(key==='head')return firePt(spreadTheta(),0);
+    if(key==='heel')return firePt(spreadTheta()+Math.PI,0);
+    return {x:0,z:0};   // the fire
+  }
+  const LMNAME={road:()=>roadName(),power:()=>'the power lines',pond:()=>dipName(),structures:()=>'the structures',head:()=>'the head',heel:()=>'the heel',fire:()=>'the fire'};
+  function findLM(t){
+    const hits=[['power',/power\s*lines?|\bwires\b/],['road',rxRoad()],['pond',rxDip()],['structures',/\bstructures?\b|\bhomes?\b|\bhouses?\b/],
+      ['head',/\bhead\b/],['heel',/\bheel\b/],['fire',/^\s*(?:the\s+)?fire\b/]]
+      .map(([k,r])=>{const m=t.match(r);return m?{key:k,i:m.index,end:m.index+m[0].length}:null;}).filter(Boolean)
+      .sort((a,b)=>a.i-b.i||(a.key==='power'?-1:1));
+    return hits[0]||null;
+  }
+  function make(key,side){
+    const name=key==='flank'?`the ${side} flank`:LMNAME[key](),base={key,side,lm:name,t:S.elapsed,engaged:false};
+    if(key==='road'||key==='power'){
+      if(side!=='north'&&side!=='south')return null;
+      return Object.assign(base,{kind:'road',sgn:side==='south'?1:-1,off:key==='power'?-34:0});
+    }
+    if(key==='flank'){
+      const a=spreadTheta()+(side==='right'?Math.PI/2:-Math.PI/2);
+      return Object.assign(base,{kind:'lin',nx:Math.cos(a),nz:Math.sin(a),c:0,lm:`the ${side} flank`});
+    }
+    const P=point(key);
+    const n=side==='north'?[0,-1]:side==='south'?[0,1]:side==='east'?[1,0]:[-1,0];
+    return Object.assign(base,{kind:'lin',nx:n[0],nz:n[1],c:n[0]*P.x+n[1]*P.z});
+  }
+  // the side of a line landmark that holds the fire, when Air Attack names no side
+  function fireSide(key){
+    if(key!=='road'&&key!=='power')return null;
+    return 0-roadZ(0)-(key==='power'?-34:0)>0?'south':'north';
+  }
+
+  // ── reading the call
+  function parse(s){
+    if(CANCEL.test(s)){const m=s.match(CANCEL);return {cancel:true,rest:s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)};}
+    const cut=(a,b)=>s.slice(0,a).replace(/\b(?:and|then|also|your|,)\s*$/,'')+' '+s.slice(b);
+    // flank fences
+    let m=s.match(/\b(?:stay|remain|keep)\s+(?:only\s+)?(?:on\s+)?(?:the\s+)?(right|left)\s+(?:flank|side\s+of\s+the\s+fire)\b/),side=null;
+    if(m)side=m[1];
+    else if((m=s.match(/\b(?:stay|keep|remain)\s+(?:off|away\s+from|clear\s+of|out\s+of)\s+(?:of\s+)?(?:the\s+)?(right|left)\s+flank\b|(?:don'?t|do\s+not|never)\s+cross\s+(?:over\s+)?(?:to|onto|into)?\s*(?:the\s+)?(right|left)\s+flank\b/)))side=OPP[m[1]||m[2]];
+    if(side)return {key:'flank',side,rest:cut(m.index,m.index+m[0].length)};
+    // "stay south of the road", "hold north of the pond", "don't go north of the road",
+    // "your fence is Ridgeline Road, stay south of it", "fence is the power lines"
+    const fenceW=s.match(/\b(?:your\s+|a\s+|the\s+)?(?:virtual\s+)?fence\b/);
+    let sideM=s.match(/\b(?:stay|remain|hold|operate|work)\s+(?:to\s+the\s+)?(north|south|east|west)(?:\s+(?:side\s+)?of\b|\b(?=[^a-z]*$)|(?=\s*,))/);
+    if(!sideM&&fenceW)sideM=s.match(/\b(north|south|east|west)\s+(?:side\s+)?of\b/);
+    const negM=s.match(/(?:don'?t|do\s+not|never)\s+(?:cross|go|fly|get)\s+(?:any\s+)?(?:further\s+)?(?:to\s+the\s+)?(north|south|east|west)\b(?:\s+of\b)?|\bno\s+further\s+(north|south|east|west)\b(?:\s+(?:than|of)\b)?/);
+    const crossM=s.match(/(?:don'?t|do\s+not|never)\s+cross\b/);
+    if(negM)side=OPP[negM[1]||negM[2]];else if(sideM)side=sideM[1];
+    if(!side&&!fenceW&&!crossM)return null;
+    const anchor=negM||sideM;
+    let lm=null;
+    if(anchor){
+      const after=s.slice(anchor.index+anchor[0].length);
+      if(!/^\s*it\b/.test(after)){const h=findLM(after.slice(0,40));if(h)lm={key:h.key,end:anchor.index+anchor[0].length+h.end};}
+      else lm={key:null,end:anchor.index+anchor[0].length+after.match(/^\s*it\b/)[0].length};
+    }
+    if((!lm||!lm.key)&&(fenceW||crossM)){
+      const from=(fenceW||crossM).index,h=findLM(s.slice(from+(fenceW||crossM)[0].length).replace(/^\s*(?:is|at|on|along)\s+/,m=>' '.repeat(m.length)));
+      if(h&&h.key!=='fire'){const e=from+(fenceW||crossM)[0].length+h.end;lm={key:h.key,end:Math.max(e,lm?lm.end:0)};}
+    }
+    if(!lm||!lm.key)return null;               // the 7-mile ring, checks and anything else: the old handler
+    const starts=[fenceW,sideM,negM,crossM].filter(Boolean).map(x=>x.index);
+    const a=Math.min(...starts),b=Math.max(lm.end,...[fenceW,sideM,negM,crossM].filter(Boolean).map(x=>x.index+x[0].length));
+    return {key:lm.key,side,inferred:false,rest:cut(a,b)};
+  }
+
+  // ── when the fence binds
+  function has(ac){return !!(ac&&ac.gfence)&&ac.status!=='released';}
+  function applies(ac){
+    if(!has(ac))return false;
+    if(ac.status==='returning'&&Math.hypot(ac.pos.x,ac.pos.z)>WORLD.holdR)return false;
+    return true;
+  }
+  function engaged(ac){
+    const f=ac.gfence;
+    if(f._seen==null||S.simT-f._seen>3)f.engaged=false;     // just came back on the canvas
+    f._seen=S.simT;
+    if(!f.engaged&&dist(f,ac.pos.x,ac.pos.z)>=0)f.engaged=true;
+    return f.engaged;
+  }
+  function buffer(ac,seg){
+    if(seg&&seg.k==='line')return 35;
+    if(seg&&seg.k==='hover')return 20;
+    if(ac.role==='heli')return 60;
+    return (ac.spd||ac.cruise)/Math.max(ac.turnRate||.5,.2)+60;
+  }
+  function steer(ac,tx,tz,seg){
+    if(!applies(ac)||!engaged(ac))return null;
+    return push(ac.gfence,tx,tz,buffer(ac,seg));
+  }
+  function guard(ac){
+    if(!applies(ac)||!ac.gfence.engaged)return;
+    const f=ac.gfence,d=dist(f,ac.pos.x,ac.pos.z);
+    if(d>=0)return;
+    stats.guards++;
+    const p=push(f,ac.pos.x,ac.pos.z,0);ac.pos.x=p.x;ac.pos.z=p.z;
+    const n=normal(f,ac.pos.x),hx=Math.cos(ac.psi),hz=Math.sin(ac.psi);
+    if(hx*n.nx+hz*n.nz<0){let tx=-n.nz,tz=n.nx;if(tx*hx+tz*hz<0){tx=-tx;tz=-tz;}
+      ac.psi=Math.atan2(tz+n.nz*.15,tx+n.nx*.15);}
+  }
+
+  // ── plans that respect the fence
+  function clipLine(ac,L){
+    if(!L||!has(ac))return L;
+    const f=ac.gfence,M=60,N=48,ok=[];
+    for(let i=0;i<=N;i++){const t=i/N;ok.push(dist(f,L.x1+(L.x2-L.x1)*t,L.z1+(L.z2-L.z1)*t)>=M);}
+    if(ok.every(Boolean))return L;
+    let best=null;for(let i=0;i<=N;){if(!ok[i]){i++;continue;}let j=i;while(j<N&&ok[j+1])j++;if(!best||j-i>best[1]-best[0])best=[i,j];i=j+1;}
+    if(!best||best[1]-best[0]<N*.3){L._fenceBlocked=true;return L;}
+    const p=t=>({x:L.x1+(L.x2-L.x1)*t,z:L.z1+(L.z2-L.z1)*t}),A=p(best[0]/N),B=p(best[1]/N);
+    return Object.assign({},L,{x1:A.x,z1:A.z,x2:B.x,z2:B.z,len:Math.hypot(B.x-A.x,B.z-A.z),_fenceClipped:true});
+  }
+  function heliTheta(ac,t0){
+    const f=ac.gfence,need=buffer(ac)+15,okAt=t=>{const P=firePt(t,30);if(dist(f,P.x,P.z)<need)return false;
+      const dl=170*Math.sqrt(ac.capacity/300)/Math.max(rAt(t),80),A=firePt(t-dl/2,18),B=firePt(t+dl/2,18);   // the water lands on our side too
+      return dist(f,A.x,A.z)>=15&&dist(f,B.x,B.z)>=15;};
+    if(okAt(t0))return t0;
+    for(let k=1;k<=72;k++){const dt=k*Math.PI/72;if(okAt(t0+dt))return t0+dt;if(okAt(t0-dt))return t0-dt;}
+    return null;
+  }
+
+  // ── what the aircraft says
+  function warnings(ac){
+    const f=ac.gfence,w=[];
+    if(ac.role==='heli'){
+      if(dist(f,POND.x,POND.z)<0)w.push(`that puts ${dipName()} across the fence`);
+      else if(heliTheta(ac,_heliDropTheta(ac))==null)w.push(`there's nothing on our side of it to work`);
+    } else if(ac.assignment||ac.targetReady){
+      const L=clipLine(ac,_lineFor(ac.assignment||'left',ac));
+      if(L&&L._fenceBlocked)w.push(`our target is across that fence`);
+    }
+    if(ac.onCanvas&&dist(f,ac.pos.x,ac.pos.z)<0&&!w.length)w.push(`we'll cross to the ${f.key==='flank'?f.side+' flank':f.side+' side'} and stay there`);
+    return w.length?` Be advised, ${w.join(', and ')}.`:'';
+  }
+  function setFence(ac,p,quiet){
+    const f=make(p.key,p.side);if(!f)return false;
+    ac.gfence=f;ovDirty=true;
+    S.fences=(S.fences||0)+1;
+    if(S.fences===1)adjustScore('ops',2,'fence/check set for an aircraft');
+    dbg(`fence: ${ac.short} ${f.side} of ${f.lm}`);
+    return true;
+  }
+  function staying(f){return f.key==='flank'?`staying on the ${f.side} flank side of the fire`:`staying ${f.side} of ${f.lm}`;}
+
+  // apply a parsed fence call to one aircraft; returns the readback (or null)
+  function apply(ac,p){
+    const cs=ac.spokenCS;
+    if(p.cancel){
+      if(!ac.gfence)return `${cs}, copy, no fence.`;
+      ac.gfence=null;ovDirty=true;return `${cs} copies, fence cancelled.`;
+    }
+    let side=p.side;
+    if(!side){side=fireSide(p.key);
+      if(!side)return `${cs}, say which side of ${LMNAME[p.key]()} you want us on.`;}
+    if((p.key==='road'||p.key==='power')&&side!=='north'&&side!=='south')
+      return `${cs}, ${LMNAME[p.key]()} runs east and west. Say north or south of it.`;
+    setFence(ac,Object.assign({},p,{side}));
+    return replan(ac)||`${cs} copies the fence, ${staying(ac.gfence)}.${warnings(ac)}`;
+  }
+  // a fence given mid-task: change the plan now rather than at the next cycle
+  function replan(ac){
+    const f=ac.gfence,cs=ac.spokenCS;
+    if(ac.role==='heli'){
+      if(ac.held||ac.status==='returning'||!ac.onCanvas||!['toPond','waitDip','dipping','toFire'].includes(ac.dipPhase))return null;
+      const pond=dist(f,POND.x,POND.z)<0,t=pond?null:heliTheta(ac,_heliDropTheta(ac));
+      if(pond||t==null){ac.held=true;ac.seqBehind=null;holdHere(ac);
+        return `${cs} copies the fence, ${staying(f)}. Unable to work, ${pond?dipName()+' is across it':'nothing on our side of it'}. Holding on our side.`;}
+      if(ac.dipPhase==='toFire'&&ac.dropPt&&dist(f,ac.dropPt.x,ac.dropPt.z)<buffer(ac)){
+        const D=firePt(t,30);ac.dropPt=D;const sg=ac.route[0];if(sg&&sg.k==='pt'){sg.x=D.x;sg.z=D.z;sg.y=hAt(D.x,D.z)+70;}}
+      return null;
+    }
+    const L=ac.pendingLine;if(!L)return null;
+    const C=clipLine(ac,Object.assign({},L));
+    if(C===L||(!C._fenceBlocked&&!C._fenceClipped))return null;
+    if(ac.status==='maneuvering'){after(.1,()=>{if(ac.status==='maneuvering'&&has(ac))startPattern(ac);});return null;}
+    if(ac.status==='on_final'&&C._fenceBlocked){hidePrompt();cbOrbit(ac);
+      return `${cs} copies the fence, ${staying(f)}. That line's across it, breaking off to the orbit. Say a new target.`;}
+    return null;
+  }
+
+  // ── wrap the trainer's own functions (no edits inside them, so other branches merge cleanly)
+  const _handleAC=handleAC,_lineFor=lineFor,_startPattern=startPattern,_heliDropTheta=heliDropTheta,
+        _heliCycle=heliCycle,_heliHold=heliHold,_paintOverlay=paintOverlay,_openHelp=openHelp,_cbOnXmit=CB.onXmit;
+  const SW=/(?:switch|go|going|come\s+up|contact\s+me|meet\s+me|move|change|push|over\s+to)\b[^]{0,24}?(?:rotor\s*victor|\bvictor\b|127\.?325|air\s*tac\w*|\btactics\b)/;
+  handleAC=function(ac,s,c){
+    const p=parse(s);
+    let rest=s,c2=c,other=true,m=null;
+    if(p){rest=p.rest;c2=classify(rest);
+      other=c2.clear||c2.drop||c2.maneuver||c2.resume||c2.seq||c2.dry||c2.abort||c2.brief||c2.fence||c2.hold||c2.same||SW.test(rest);
+      m=apply(ac,p);}
+    const wings=p&&c2.clear&&!isWing(ac)?S.aircraft.filter(w=>w!==ac&&w.onCanvas&&isWing(w)&&flightLead(w)===ac):[];
+    if(other){
+      // cleared to maneuver onto a target that's across the fence: the tanker says unable instead
+      if(ac.role==='tanker'&&(c2.maneuver||c2.dry)&&!c2.abort&&has(ac)&&ac.status==='orbit'&&(ac.targetReady||ac.assignment)&&!(window.CB&&CB.cur)){
+        const L=lineFor(ac.assignment||'left',ac);
+        if(L&&L._fenceBlocked){
+          if(m)cbSay(ac,m);
+          cbSay(ac,`${ac.spokenCS}, unable, that target is across your fence at ${ac.gfence.lm}. Say a new target.`);
+          hidePrompt();clearAwaiting(ac);setNextStep(`${ac.short}'s target is across its fence — give a new target or move the fence`);return;
+        }
+      }
+      _handleAC(ac,rest,c2);
+    }
+    if(!p)return;
+    if(m)cbSay(ac,other?m.replace(/ copies the fence, /,', ').replace(/ copies, fence cancelled/,', fence cancelled'):m);
+    // a fence given with a flight clearance goes to the whole flight
+    wings.forEach(w=>{
+      if(p.cancel){if(w.gfence){w.gfence=null;ovDirty=true;}return;}
+      if(ac.gfence){w.gfence=Object.assign({},ac.gfence,{engaged:false,_seen:null});cbSay(w,`${w.spokenCS}, same fence.`);}});
+  };
+  lineFor=function(asn,ac){return clipLine(ac,_lineFor(asn,ac));};
+  startPattern=function(ac){
+    if(has(ac)){
+      const L=lineFor(ac.assignment||'left',ac);
+      if(L&&L._fenceBlocked){
+        cbSay(ac,`${ac.spokenCS}, unable, that target is across your fence at ${ac.gfence.lm}. Back to the orbit, say a new target.`);
+        hidePrompt();cbOrbit(ac);setNextStep(`${ac.short}'s target is across its fence — give a new target or move the fence`);return;
+      }
+      _startPattern(ac);
+      if(ac.pendingLine&&ac.pendingLine._fenceClipped&&!ac.pendingLine._said){ac.pendingLine._said=true;
+        cbSay(ac,`${ac.spokenCS}, we'll shorten the line to stay ${ac.gfence.key==='flank'?'on the '+ac.gfence.side+' flank':ac.gfence.side+' of '+ac.gfence.lm}.`);}
+      return;
+    }
+    _startPattern(ac);
+  };
+  heliDropTheta=function(ac){
+    const t0=_heliDropTheta(ac);if(!has(ac))return t0;
+    const t=heliTheta(ac,t0);return t==null?t0:t;
+  };
+  function holdHere(ac){
+    const P=push(ac.gfence,ac.pos.x,ac.pos.z,buffer(ac))||{x:ac.pos.x,z:ac.pos.z};
+    ac.dipPhase='holding';ac.route=[{k:'hover',x:P.x,z:P.z,y:Math.max(ac.pos.y,hAt(P.x,P.z)+90),t:1e9}];
+  }
+  heliCycle=function(ac){
+    if(has(ac)&&ac.status!=='returning'&&ac.onCanvas&&!ac.held){
+      const f=ac.gfence,pond=dist(f,POND.x,POND.z)<0,none=!pond&&heliTheta(ac,_heliDropTheta(ac))==null;
+      if(pond||none){
+        ac.held=true;ac.seqBehind=null;holdHere(ac);
+        cbSay(ac,pond?`${ac.spokenCS}, unable, ${dipName()} is across your fence at ${f.lm}. Holding on our side.`
+                     :`${ac.spokenCS}, unable, nothing to work on our side of your fence at ${f.lm}. Holding.`);
+        return;
+      }
+    }
+    return _heliCycle(ac);
+  };
+  heliHold=function(ac){
+    if(has(ac)&&dist(ac.gfence,POND.x,POND.z)<0){holdHere(ac);return;}
+    return _heliHold(ac);
+  };
+  // "All aircraft, stay south of the road" / "All copters, cancel the fence" on one frequency
+  CB.onXmit=function(s,freq){
+    const r=_cbOnXmit.call(CB,s,freq);
+    if(freq!=='tac'&&freq!=='rv')return r;
+    if(addressees(s).length)return r;
+    const who=s.match(/\ball\s+(aircraft|tankers|copters|helicopters|helos|traffic|stations|units)\b|\beveryone\b|\beverybody\b|\battention\s+all\b/);
+    if(!who)return r;
+    const p=parse(s);if(!p)return r;
+    const role=/tanker/.test(who[0])?'tanker':/copter|helicopter|helo/.test(who[0])?'heli':null;
+    const on=S.aircraft.filter(a=>a.onCanvas&&fqOf(a)===freq&&a.status!=='released'&&a.status!=='returning'&&(!role||a.role===role));
+    if(!on.length){if(!r)addLog('',`No aircraft working on ${flbl(freq)}.`,'sys');return true;}
+    on.forEach((a,i)=>{const m=apply(a,p);if(m)after(1.2*(i+1)+(r?1.5:0),()=>cbSay(a,m));});
+    return true;
+  };
+  // draw each fence on the ground: a dashed line, with ticks on the side the aircraft stay off
+  paintOverlay=function(){
+    _paintOverlay();
+    const seen=new Set(),fs=[];
+    S.aircraft.forEach(a=>{if(!has(a)||!a.onCanvas)return;const f=a.gfence,k=[f.kind,f.sgn,f.off,f.nx,f.nz,f.c].join();if(!seen.has(k)){seen.add(k);fs.push(f);}});
+    if(!fs.length)return;
+    const g=ovCtx,H=OV.half;
+    g.save();g.lineCap='round';
+    fs.forEach(f=>{
+      const pts=[];
+      if(f.kind==='road'){for(let x=-H;x<=H;x+=40)pts.push({x,z:roadZ(x)+f.off});}
+      else{const fx=f.nx*f.c,fz=f.nz*f.c,tx=-f.nz,tz=f.nx;for(let t=-2*H;t<=2*H;t+=40)pts.push({x:fx+tx*t,z:fz+tz*t});}
+      g.setLineDash([16,11]);g.strokeStyle='rgba(255,214,10,.95)';g.lineWidth=4;g.beginPath();
+      pts.forEach((p,i)=>{const [u,v]=w2o(p.x,p.z);i?g.lineTo(u,v):g.moveTo(u,v);});g.stroke();
+      g.setLineDash([]);g.lineWidth=2.5;g.strokeStyle='rgba(255,214,10,.8)';g.beginPath();
+      pts.forEach((p,i)=>{if(i%3)return;const n=normal(f,p.x),[u,v]=w2o(p.x,p.z),[u2,v2]=w2o(p.x-n.nx*34,p.z-n.nz*34);g.moveTo(u,v);g.lineTo(u2,v2);});
+      g.stroke();
+    });
+    g.restore();ovTex.needsUpdate=true;
+  };
+  openHelp=function(){
+    _openHelp.apply(this,arguments);
+    try{const hb=$('helpBody'),h=[...hb.querySelectorAll('h3')].find(e=>/fences/i.test(e.textContent));
+      if(h&&!hb.querySelector('.fenceHelp')){const p=document.createElement('p');p.className='fenceHelp';
+        p.innerHTML=`An aircraft won't cross a fence once you give it one, so you can keep tankers and copters apart by area. Give it on its own or with a clearance or target (“stay south of ${roadName()}”, “stay north of the pond”, “stay on the right flank”), or to everyone on a frequency (“All aircraft, stay south of the road”). Tankers shorten a line that crosses the fence, or say unable if the whole target is across it. Copters drop only on their side, and tell you if the dip is across it. The fence shows as a yellow dashed line on the ground. Lift it with “cancel the fence”.`;
+        (h.nextElementSibling||h).after(p);}}catch(e){}
+  };
+  return {parse,dist,steer,guard,has,applies,stats,make,setFence,apply};
+})();
+window.FENCE=FENCE;
 </script>
 <script>
 /* ATGS radio trainer — progress tracking and printable instructor debrief.
