@@ -160,6 +160,10 @@ button{font:inherit;color:inherit;}
 #mtPanel{margin-top:12px;padding:10px 12px;border-left:3px solid var(--rx);background:rgba(31,34,31,.9);border-radius:3px;max-width:46ch;font-size:13.5px;line-height:1.5;}
 #mtPanel .meter{width:100%;height:10px;margin:8px 0;}
 #mtHeard{color:var(--placard);min-height:1.4em;}
+#voxPanel{margin-top:12px;padding:10px 12px;border-left:3px solid var(--rx);background:rgba(31,34,31,.9);border-radius:3px;max-width:52ch;font-size:13.5px;line-height:1.5;}
+#voxNow{color:var(--placard);min-height:1.4em;}
+#voxList{margin:6px 0;padding-left:18px;color:var(--muted);} #voxList li.on{color:var(--placard);} #voxList b{font-weight:500;color:var(--placard);}
+#voxStaticRow{display:flex;align-items:center;gap:6px;color:var(--muted);cursor:pointer;} #voxTip{margin-top:6px;color:var(--amber);font-size:12.5px;}
 #mtResult{min-height:1.4em;font-weight:500;} #mtResult.good{color:var(--ok);} #mtResult.meh{color:var(--amber);} #mtResult.bad{color:var(--amber);}
 #help .card{width:min(820px,100%);}
 #help h3{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:600;margin:16px 0 2px;color:var(--amber);}
@@ -350,7 +354,14 @@ button{font:inherit;color:inherit;}
       <span id="scnMsg"></span></div>
     <div id="diffRow"><span class="dl">Level</span><button class="tbtn" type="button" data-lv="guided" aria-pressed="false">Guided</button><button class="tbtn" type="button" data-lv="standard" aria-pressed="false">Standard</button><button class="tbtn" type="button" data-lv="advanced" aria-pressed="false">Advanced</button><div id="diffDesc" aria-live="polite"></div></div>
     <div><button class="cta" id="launchBtn" type="button" disabled>Loading terrain…</button>
-      <button class="tbtn" id="micTestBtn" type="button" style="margin-left:10px;color:var(--placard)">Check microphone</button></div>
+      <button class="tbtn" id="micTestBtn" type="button" style="margin-left:10px;color:var(--placard)">Check microphone</button>
+      <button class="tbtn" id="voxTestBtn" type="button" style="margin-left:6px;color:var(--placard)">Hear the radio voices</button></div>
+    <div id="voxPanel" hidden>
+      <div id="voxNow">Playing a radio check from each station…</div>
+      <ul id="voxList"></ul>
+      <label id="voxStaticRow"><input type="checkbox" id="voxStatic"> Radio static under the voices</label>
+      <div id="voxTip"></div>
+    </div>
     <div id="loadMsg"></div>
     <div id="mtPanel" hidden>
       <div id="mtStatus">Waiting for microphone permission…</div>
@@ -359,7 +370,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.4 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.5 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -1487,12 +1498,90 @@ function chunkText(t){const out=[];let cur='';
   if(cur.trim())out.push(cur.trim());return out.length?out:[t];}
 function lamp(f,on){if(!f)return;const k=document.querySelector(`.key[data-f="${f}"]`);if(k)k.classList.toggle('rx',on);}
 function rtx(cs,msg,type,role,freq){speechQ.push({cs,msg,type,role,freq});if(!speaking)drainQ();}
-function voiceFor(it){const p={...(VM[it.role]||VM.tanker||{rate:1.05,pitch:.8})};
-  if(it.role==='tanker'){if(/89/.test(it.cs))p.pitch=.95;else if(/90/.test(it.cs)){p.pitch=.58;p.rate=1.0;}}
-  if(it.role==='tanker'){if(/82/.test(it.cs))p.pitch=.84;else if(/118/.test(it.cs)){p.pitch=.66;p.rate=1.0;}}
-  if(it.role==='heli'&&/KILO/.test(it.cs))p.pitch=.85;if(it.role==='heli'&&/404/.test(it.cs)){p.pitch=.7;p.rate=1.05;}
-  if(it.cs==='N412SP'){p.pitch=1.15;p.rate=1.0;}
+// ── Radio voices: every station gets its own voice, best voices first.
+//    Ranking: Edge "Natural" voices, then Apple Premium / Enhanced voices,
+//    then Google's network voices; the old robotic desktop voices only fill
+//    in when nothing better is installed. Natural voices sound best at their
+//    own pitch, so stations are told apart by voice; a voice is only reused
+//    (with a pitch and pace offset) when the device runs out of voices.
+//    A voice that errors or stalls (an online voice with no connection) is
+//    dropped and its stations are recast onto what still works.
+const VOX={pool:[],cast:{},bad:new Set(),sig:'',best:0};
+const VOX_SKIP=/\b(ana|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|junior|kathy|princess|ralph|fred|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley)\b/i;
+const VOX_M=/\b(guy|andrew|brian|christopher|eric|roger|steffan|davis|tony|jason|brandon|jacob|kai|ryan|thomas|alex|daniel|aaron|nathan|evan|tom|mark|david|arthur|gordon|lee|oliver|rishi|noah|william|james|liam|george|ethan|connor|mitchell|duncan|ken|male)\b/i;
+const VOX_F=/\b(aria|jenny|michelle|ava|emma|sara|nancy|jane|amber|ashley|cora|elizabeth|monica|samantha|allison|susan|zoe|nicky|karen|victoria|zira|moira|tessa|fiona|serena|libby|sonia|natasha|hazel|catherine|joelle|clara|emily|molly|leah|hayley|isla|maisie|female|google us english)\b/i;
+// role: wanted gender, pace, and pitch for the plainer voices
+const VOX_ROLE={dispatch:{g:'f',rate:1.05,pitch:1},tanker:{g:'m',rate:1.08,pitch:.92},heli:{g:'m',rate:1.12,pitch:1},ground:{g:'m',rate:1.04,pitch:.88}};
+const VOX_OFF=[[1,1],[.86,.97],[1.13,1.04],[.76,1],[1.22,.98],[.92,1.06]];   // [pitch, pace] for the 1st, 2nd... station sharing one voice
+function voxGender(n){return VOX_F.test(n)?'f':VOX_M.test(n)?'m':'?';}
+function voxScore(v){const n=v.name||'',L=String(v.lang||'').replace('_','-').toLowerCase();let s;
+  if(/natural|neural/i.test(n))s=100;else if(/premium/i.test(n))s=90;else if(/enhanced|siri/i.test(n))s=70;
+  else if(/^google/i.test(n))s=45;else if(/microsoft/i.test(n))s=10;else s=30;
+  if(/^alex$/i.test(n))s+=15;if(/espeak/i.test(n))s-=40;if(/multilingual/i.test(n))s-=4;
+  s+=L==='en-us'?25:/^en-(ca|au|ie|nz)$/.test(L)?8:L==='en-gb'?5:0;return s;}
+function voxKey(v){return v.voiceURI||v.name;}
+// One speaker can come as several voices (Andrew and AndrewMultilingual, Evan and Evan (Enhanced)).
+function voxPersona(v){return String(v.name||'').replace(/multilingual/ig,'').replace(/\s*\((enhanced|premium)\)/ig,'').trim().toLowerCase();}
+function voxBuild(){
+  const all=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>v&&/^en/i.test(v.lang||''));
+  let ok=all.filter(v=>!VOX_SKIP.test(v.name||'')&&!VOX.bad.has(voxKey(v)));
+  if(!ok.length)ok=all.filter(v=>!VOX.bad.has(voxKey(v)));if(!ok.length)ok=all;
+  VOX.pool=ok.map(v=>({v,s:voxScore(v),g:voxGender(v.name||'')})).sort((a,b)=>b.s-a.s||a.v.name.localeCompare(b.v.name));
+  VOX.best=VOX.pool.length?VOX.pool[0].s:0;
+  const sig=VOX.pool.map(p=>voxKey(p.v)).join('|');
+  if(sig===VOX.sig)return;VOX.sig=sig;
+  // Before launch, recast from scratch. In flight, keep every station on its
+  // voice while that voice still works, and recast only the ones that lost it.
+  const have=new Set(VOX.pool.map(p=>voxKey(p.v))),keep={};
+  if(S.launched)Object.entries(VOX.cast).forEach(([k,c])=>{if(have.has(voxKey(c.v)))keep[k]=c;});
+  VOX.cast=keep;voxCastAll();}
+// Cast the regular stations in a fixed order so each keeps the same voice every run.
+function voxCastAll(){if(!VOX.pool.length)return;
+  // the stations you hear most get the best voices
+  castFor({cs:'NEU WEST',role:'dispatch'});
+  try{AC_DEFS.slice(0,3).forEach(d=>castFor({cs:d.callsign,role:d.role}));}catch(e){}
+  castFor({cs:'ENGINE 2362',role:'ground'});
+  try{AC_DEFS.forEach(d=>castFor({cs:d.callsign,role:d.role}));}catch(e){}}
+function castFor(it){const key=String(it.cs||it.role||'?').toUpperCase();
+  if(VOX.cast[key])return VOX.cast[key];
+  if(!VOX.pool.length)return null;
+  const prof=VOX_ROLE[it.role]||VOX_ROLE.tanker,used={};
+  Object.values(VOX.cast).forEach(c=>{const k=voxPersona(c.v);used[k]=(used[k]||0)+1;});
+  let best=null,bs=-1e9;
+  VOX.pool.forEach(p=>{let s=p.s-(used[voxPersona(p.v)]||0)*60;
+    if(p.g!==prof.g)s-=p.g==='?'?10:35;
+    if(s>bs){bs=s;best=p;}});
+  const n=used[voxPersona(best.v)]||0,off=VOX_OFF[n%VOX_OFF.length],nat=best.s>=95;
+  return VOX.cast[key]={v:best.v,rate:+(prof.rate*off[1]).toFixed(3),pitch:+((nat?1:prof.pitch)*off[0]).toFixed(3),nat};}
+// A connection error takes every online voice with it, so all of them are
+// dropped at once and the stations move to voices stored on the device.
+function voxDrop(v,er){if(!v)return;
+  const net=v.localService===false&&/network|synthesis-unavailable|synthesis-failed/.test(er||'');
+  const gone=net?VOX.pool.filter(p=>p.v.localService===false).map(p=>p.v):[v];
+  let n=0;gone.forEach(g=>{const k=voxKey(g);if(!VOX.bad.has(k)){VOX.bad.add(k);n++;}});
+  if(!n)return;dbg('voice dropped: '+(net?'all online voices':v.name));voxBuild();}
+function voiceFor(it){
+  if(!VOX.pool.length)voxBuild();
+  const c=castFor(it);if(c)return {...c};
+  const p={...(VM[it.role]||VM.tanker||{rate:1.05,pitch:.8})};   // no voice list yet: the browser default
   return p;}
+if(window.speechSynthesis){try{speechSynthesis.addEventListener('voiceschanged',()=>{loadV();voxBuild();});}catch(e){}voxBuild();}
+
+// Radio static: a faint band-limited hiss while a station is transmitting.
+// The browser's voices can't be routed through Web Audio, so the radio feel
+// comes from the hiss and the squelch clicks around the voice.
+let HISS=null;
+function radioStaticOn(){try{return localStorage.getItem('cedarStatic')!=='0';}catch(e){return true;}}
+function radioHiss(on){try{
+  if(on){if(HISS||S.mute||!(S.vol>0)||!radioStaticOn())return;const c=getACX();
+    const len=Math.floor(c.sampleRate*2),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const src=c.createBufferSource();src.buffer=b;src.loop=true;
+    const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;
+    const g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(.018*S.vol,c.currentTime,.03);
+    src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(c.destination);src.start();HISS={src,g};}
+  else if(HISS){const h=HISS,c=getACX();HISS=null;h.g.gain.setTargetAtTime(0,c.currentTime,.02);setTimeout(()=>{try{h.src.stop();}catch(e){}},250);}
+}catch(e){HISS=null;}}
 const liveUtts=[];let ttsStalls=0;
 function drainQ(){
   clearTimeout(drainWatch);
@@ -1501,12 +1590,13 @@ function drainQ(){
   if(MIC.active||MIC.fin||S.userPaused){speaking=false;drainWatch=setTimeout(drainQ,250);return;}
   speaking=true;const it=speechQ.shift();curItem=it;it.t0=performance.now();
   micHoldForTTS();
-  addLog(it.cs,it.msg,it.type);lamp(it.freq,true);click(true);
+  addLog(it.cs,it.msg,it.type);lamp(it.freq,true);click(true);radioHiss(true);
   const parts=chunkText(spokenify(it.msg)),p=voiceFor(it);let done=false,idx=0,started=false;
   it.est=parts.join(' ').split(' ').length*360/(p.rate||1);
-  const fin=timedOut=>{if(done)return;done=true;click(false);lamp(it.freq,false);speaking=false;curItem=null;clearTimeout(drainWatch);
+  const fin=timedOut=>{if(done)return;done=true;radioHiss(false);click(false);lamp(it.freq,false);speaking=false;curItem=null;clearTimeout(drainWatch);
     if(timedOut&&window.speechSynthesis&&!S.mute){try{speechSynthesis.cancel();}catch(e){}
-      if(!started&&++ttsStalls>=2){ttsStalls=0;loadV();dbg('voice output reset');}}
+      if(!started&&p.v&&p.v.localService===false)voxDrop(p.v);   // an online voice that never started
+      if(!started&&++ttsStalls>=2){ttsStalls=0;loadV();voxBuild();dbg('voice output reset');}}
     if(!speechQ.length)setTimeout(micWarm,60);
     setTimeout(drainQ,timedOut?150:260);};
   const speakPart=()=>{
@@ -1517,7 +1607,14 @@ function drainQ(){
     try{const u=new SpeechSynthesisUtterance(text);u.rate=p.rate;u.pitch=p.pitch;u.lang='en-US';if(p.v)u.voice=p.v;u.volume=S.vol;
       u.onstart=()=>{started=true;ttsStalls=0;};
       const off=()=>{const k=liveUtts.indexOf(u);if(k>=0)liveUtts.splice(k,1);};
-      u.onend=()=>{off();if(it.cut)fin(false);else speakPart();};u.onerror=()=>{off();fin(false);};
+      u.onend=()=>{off();if(it.cut)fin(false);else speakPart();};
+      u.onerror=e=>{off();const er=e&&e.error;
+        // The voice failed before a word came out: drop it and say this piece
+        // again, once, in the station's new voice, so the call isn't lost.
+        if(!started&&p.v&&er&&!/interrupted|canceled|cancelled/.test(er)&&!done&&!it.cut){
+          const was=p.v;voxDrop(was,er);const q=voiceFor(it);
+          if(!it.retried&&q.v&&q.v!==was){it.retried=true;Object.assign(p,q);idx--;speakPart();return;}}
+        fin(false);};
       liveUtts.push(u);if(liveUtts.length>8)liveUtts.shift();speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){fin(false);}};
   if(window.speechSynthesis&&!S.mute&&S.vol>0){
     if(speechSynthesis.speaking||speechSynthesis.pending){try{speechSynthesis.cancel();}catch(e){}setTimeout(speakPart,90);}else speakPart();
@@ -1803,6 +1900,44 @@ function startMicTest(){
   S.micTest=true;$('mtPanel').hidden=false;$('micTestBtn').blur();
   try{getACX().resume();}catch(e){}
   micTestStatus();if(!micUsable())requestMic();
+}
+// "Hear the radio voices": a radio check from each regular station, so you can
+// hear (and see) which voice your browser gives each one before you launch.
+const VOX_DEMO=[['NEU WEST','dispatch','Air Attack 230, NEU West, radio check, loud and clear.'],
+  ['TANKER 88','tanker','Cedar Air Attack, Tanker 88, 12 miles south at 4,500, reloaded.'],
+  ['TANKER 89','tanker','Tanker 89 is on final.'],
+  ['COPTER 5 BRAVO TANGO','heli','Copter 5 Bravo Tango is off the drop.'],
+  ['ENGINE 2362','ground','Air Attack 230, Engine 2362, we have a good anchor on Ridgeline Road.']];
+let voxDemoRun=0;
+function voxDescribe(c){if(!c||!c.v)return 'your browser’s default voice';
+  return c.v.name.replace(/^Microsoft\s+/,'').replace(/\s*-\s*English.*$/,'').replace(/\s+Online\s+\(Natural\)/,' (Natural)');}
+function startVoiceTest(){
+  $('voxTestBtn').blur();if(S.launched)return;
+  const run=++voxDemoRun,P=$('voxPanel');P.hidden=false;$('voxStatic').checked=radioStaticOn();
+  try{getACX().resume();}catch(e){}
+  if(!window.speechSynthesis){$('voxNow').textContent='This browser has no voice output. Use Chrome or Edge.';return;}
+  voxBuild();
+  const L=$('voxList');L.innerHTML='';
+  VOX_DEMO.forEach(([cs,role])=>{const li=document.createElement('li'),c=castFor({cs,role});
+    li.innerHTML='<b></b> — <span></span>';li.querySelector('b').textContent=cs.replace(/\b(\w)(\w*)/g,(m,a,b)=>a+b.toLowerCase()).replace('Neu','NEU');
+    li.querySelector('span').textContent=voxDescribe(c);L.appendChild(li);});
+  $('voxTip').textContent=VOX.best>=95?'':(/Edg\//.test(navigator.userAgent)
+    ?'No natural voices showed up. In Edge they need an internet connection; reload the page once you’re online.'
+    :'For the most natural voices, open the trainer in Microsoft Edge. Its Natural voices are free and need no setup. On a Mac you can also add an Enhanced or Premium English voice in System Settings, Accessibility, Spoken Content.');
+  let i=0;
+  const next=()=>{if(run!==voxDemoRun||S.launched)return;
+    const items=L.children;[...items].forEach((li,k)=>li.classList.toggle('on',k===i));
+    if(i>=VOX_DEMO.length){$('voxNow').textContent='That’s the cast. Tanker 118, Tanker 90, Tanker 82 and the other copters get voices of their own too.';return;}
+    const [cs,role,line]=VOX_DEMO[i++],p=voiceFor({cs,role});
+    $('voxNow').textContent='Now: '+line;
+    let ended=false;const end=()=>{if(ended)return;ended=true;if(run!==voxDemoRun)return;   // an older preview, cut off by a newer one
+      radioHiss(false);click(false);setTimeout(next,450);};
+    try{const u=new SpeechSynthesisUtterance(spokenify(line));u.rate=p.rate;u.pitch=p.pitch;u.lang='en-US';if(p.v)u.voice=p.v;u.volume=S.vol;
+      u.onend=end;u.onerror=end;liveUtts.push(u);if(liveUtts.length>8)liveUtts.shift();
+      click(true);radioHiss(true);speechSynthesis.resume();speechSynthesis.speak(u);   // first one runs inside the click, as browsers require
+      setTimeout(end,line.split(' ').length*520/(p.rate||1)+4000);}catch(e){end();}};
+  try{speechSynthesis.cancel();}catch(e){}
+  next();
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -2898,6 +3033,7 @@ async function boot(){
 }
 function launch(){
   if(S.launched)return;S.launched=true;DIFF.apply();
+  if(voxDemoRun){voxDemoRun++;radioHiss(false);try{speechSynthesis.cancel();}catch(e){}}
   $('intro').classList.remove('show');$('blindBar').classList.add('show');$('viewBtns').style.visibility='visible';
   try{getACX().resume();}catch(e){}
   startEngineHum();requestMic();watchMicPermission();
@@ -2914,6 +3050,7 @@ function syncPause(){S.paused=S.userPaused||modalOpen();$('pauseTag').classList.
 function setPause(on){
   if(!S.launched)return;S.userPaused=on;$('pauseBtn').setAttribute('aria-pressed',String(on));$('pauseBtn').textContent=on?'Resume':'Pause';syncPause();
   try{if(window.speechSynthesis){if(on)speechSynthesis.pause();else speechSynthesis.resume();}}catch(e){}
+  radioHiss(!on&&speaking);
   if(on){if(MIC.active&&MIC.freq)ku(MIC.freq);else if(recog&&MIC.running&&!MIC.fin){MIC.byUs=true;try{recog.abort();}catch(e){}}}
   else micWarm();
 }
@@ -2977,6 +3114,8 @@ function scnUI(){
 scnUI();
 $('launchBtn').addEventListener('click',launch);
 $('micTestBtn').addEventListener('click',startMicTest);
+$('voxTestBtn').addEventListener('click',startVoiceTest);
+$('voxStatic').addEventListener('change',e=>{try{localStorage.setItem('cedarStatic',e.target.checked?'1':'0');}catch(err){}if(!e.target.checked)radioHiss(false);});
 $('critBtn').addEventListener('click',beginOps);
 $('skipBtn').addEventListener('click',()=>{S.critiqueShown=true;addLog('','Blind calls skipped.','sys');beginOps();});
 $('sumBtn').addEventListener('click',()=>{$('summary').classList.remove('show');syncPause();});
