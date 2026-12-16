@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cedar Fire — Air Attack 230</title>
+<title>ATGS Trainer</title>
+<meta name="application-name" content="ATGS Trainer">
+<meta name="apple-mobile-web-app-title" content="ATGS Trainer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
@@ -346,6 +348,7 @@ button{font:inherit;color:inherit;}
 
 <div class="modal show" id="intro">
   <div class="inner">
+    <div class="brand" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:2px">ATGS Trainer</div>
     <h1>Cedar Fire</h1>
     <div class="who">Air Attack 230, back seat of the OV-10</div>
     <p id="introBlurb">A timber understory fire is running upslope off Ridgeline Road with homes on the north side. Tankers 88 and 89 and Copter 5 Bravo Tango are on the order.</p>
@@ -376,7 +379,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.8 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.9 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -432,6 +435,7 @@ button{font:inherit;color:inherit;}
       "dip": "Pilgrim Pond",
       "dipWhere": "southwest of the fire",
       "eng": "2362",
+      "bat": "2313",
       "engFrom": "west",
       "engToward": "east",
       "keep": "south",
@@ -537,6 +541,7 @@ button{font:inherit;color:inherit;}
       "dip": "Fairview Pond",
       "dipWhere": "northwest of the fire",
       "eng": "2381",
+      "bat": "2314",
       "engFrom": "east",
       "engToward": "west",
       "keep": "north",
@@ -650,7 +655,8 @@ button{font:inherit;color:inherit;}
       "roadWord": "Gold Ridge",
       "dip": "Miner Pond",
       "dipWhere": "southwest of the fire",
-      "eng": "2072",
+      "eng": "2361",
+      "bat": "2311",
       "engFrom": "west",
       "engToward": "east",
       "keep": "south",
@@ -893,7 +899,8 @@ button{font:inherit;color:inherit;}
       "roadWord": "Placer Hills",
       "dip": "Gold Run Pond",
       "dipWhere": "southwest of the fire",
-      "eng": "2086",
+      "eng": "2372",
+      "bat": "2313",
       "engFrom": "west",
       "engToward": "east",
       "keep": "south",
@@ -1183,7 +1190,7 @@ const SC=(function(){
 const TERR=SC.terrain,FUEL=SC.fuel;
 // The page's own words for this fire, and the fire picker on the intro card
 (function(){
-  document.title=SC.name+' — Air Attack 230';
+  document.title='ATGS Trainer · '+SC.name;
   const sh=document.querySelector('#side .inc h1');if(sh&&sh.firstChild)sh.firstChild.nodeValue=SC.name;
   const ih=document.querySelector('#intro h1');if(ih)ih.textContent=SC.name;
   const bl=$('introBlurb');if(bl)bl.textContent=SC.blurb+' Tankers 88 and 89 and Copter 5 Bravo Tango are on the order.';
@@ -4457,9 +4464,9 @@ const CB={queue:[],cur:null,done:[],skipped:[],lastEnd:-1e9,nextChat:null,
     return true;},
   // Advanced: other units on NEU West that need nothing from you
   CHAT:[['NEU WEST','Engine 2371, NEU West, respond to a vehicle fire, Highway 49 at Lime Kiln Road.','dsp','dispatch'],
-    ['BATTALION 2411',('NEU West, Battalion 2411, responding to the '+SC.name+'.'),'gnd','ground'],
+    [('BATTALION '+SC.bat),('NEU West, Battalion '+SC.bat+', responding to the '+SC.name+'.'),'gnd','ground'],
     ['DOZER 2341','NEU West, Dozer 2341, available at the Lone incident.','gnd','ground'],
-    ['NEU WEST',('Battalion 2411, NEU West, copy. Medic 26 is staging at the '+SC.road+' turnout.'),'dsp','dispatch'],
+    ['NEU WEST',('Battalion '+SC.bat+', NEU West, copy. Medic 26 is staging at the '+SC.road+' turnout.'),'dsp','dispatch'],
     ['ENGINE 2371','NEU West, Engine 2371, on scene, vehicle fire knocked down.','gnd','ground']],
   chat(){
     if(speechQ.length||speaking){CB.nextChat=S.opsElapsed+10;return;}
