@@ -379,7 +379,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.10 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.11 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -2876,12 +2876,26 @@ function clearAwaiting(ac){
 //  NWCG PMS 505e Aerial Supervision Standard Scripts and the CAL FIRE/R5
 //  Fire Traffic Area bulletin (Oct 2023).
 // ════════════════════════════════════════════════════════════════════
-const NW='(?:\\d+|zero|oh|one|two|three|four|five|six|seven|eight|nine|niner|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)';
+const NW='(?:\\d+|zero|oh|one|two|three|four|five|six|seven|eight|nine|niner|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)';
 const NUMW={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,niner:9,ten:10,eleven:11,twelve:12,thirteen:13,
-  fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50};
+  fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
 function numOf(w){if(w==null)return null;if(/^\d+$/.test(w))return +w;return Object.prototype.hasOwnProperty.call(NUMW,w)?NUMW[w]:null;}
 const RX_THOU=new RegExp(`\\b(${NW})\\s+thousand(?:\\s+(?:and\\s+)?(${NW})\\s+hundred)?\\b`,'g');
 const RX_HUND=new RegExp(`\\b(${NW})(?:\\s+(${NW}))?\\s+hundred\\b`,'g');
+// Altitudes said the short way, in hundreds or thousands with the "hundred" left off:
+// "air attack 60" / "air attack six five" / "air attack sixty five" / "AA 6" / "cleared in at 25".
+// Only right after an altitude word, and never before miles, minutes, a heading and the like.
+const DW_='(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|niner)',TW_='(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)';
+const RX_SHORTALT=new RegExp(String.raw`\b((?:air attack|\battack|\baa)(?:\s+230)?(?:\s+(?:is|will|be|'s|orbiting|holding|up|at|above|overhead|now|currently|level|right|hand|orbit|in|a|the))*|(?:cleared|clear)(?:\s+(?:in|into|to|the|fta|fire|traffic|area|at|for))*\s+(?:at|to|for)|in\s+at|maintain|at\s+or\s+below|altitude(?:\s+(?:is|of))?)\s+(\d{1,2}|${DW_}\s+${DW_}|${TW_}(?:\s+${DW_})?|${DW_})(?=\s|$)(?!\s*(?:\d|${DW_}\b|${TW_}\b|miles?\b|nm\b|mi\b|nautical|minutes?\b|mikes?\b|seconds?\b|knots?\b|degrees?\b|percent|o'?clock|thousand|hundred|point|decimal|out\b|north|south|east|west|gallons?\b|acres?\b))`,'g');
+function shortAlt(m,ctx,v){
+  const w=v.trim().split(/\s+/);let n=null;
+  if(w.length===2){const a=numOf(w[0]),b=numOf(w[1]);
+    if(a==null||b==null)return m;
+    if(a>=20&&a%10===0&&b<=9)n=(a+b)*100;else if(a>=1&&a<=9&&b<=9)n=a*1000+b*100;}
+  else{const a=numOf(w[0]);if(a==null)return m;
+    if(a>=10&&a<=99)n=a*100;else if(a>=2&&a<=9)n=a*1000;}
+  return n==null?m:ctx+' '+n;
+}
 // One normal form for every transmission: lower case, "3,500" / "three thousand
 // five hundred" / "thirty five hundred" all become 3500, punctuation stripped.
 function normCall(text){
@@ -2914,6 +2928,7 @@ function normCall(text){
     if(b!=null){if(A!=null&&A>=20&&A<100&&A%10===0&&B!=null&&B<=9)return ' '+(A+B)*100+' ';
       if(B!=null&&B>=10&&B<=99)return ' '+a+' '+B*100+' ';return m;}
     return A!=null&&A>=10&&A<=99?' '+A*100+' ':m;});
+  s=s.replace(/\s+/g,' ').replace(RX_SHORTALT,shortAlt);
   return s.replace(/\s+/g,' ').trim();
 }
 function fmtAlt(n){return Number(n).toLocaleString('en-US');}
@@ -2953,7 +2968,7 @@ function parseAltim(s){
 }
 function stripAltim(s){return s.replace(/(altimet\w*\s+(?:is\s+|setting\s+)?)(\d{2}\.\d{2}|\d{4}|(?:(?:\d|zero|oh|one|two|three|four|five|six|seven|eight|nine|niner|twenty|thirty)\s*){1,4})/,'$1 ');}
 function parseAtgsAlt(s){
-  const m=stripAltim(s).match(/(?:[a-z]+\s+)?air\s*attack\s*(?:230\s*|2 3 0\s*|two thirty\s*)?(?:is\s*|will\s*be\s*|'s\s*|orbiting\s*|holding\s*|up\s*|at\s*|above\s*(?:you\s*)?|overhead\s*|currently\s*|now\s*|right\s*hand\s*(?:orbit\s*)?|in\s+(?:a|the)\s+right\s*hand\s+orbit\s*|level\s*)*(\d{4})\b/)||s.match(/\b(?:i'm|i\s+am|we're|we\s+are|i'll\s+be|we'll\s+be|i\s+will\s+be|we\s+will\s+be|i\s+am\s+going\s+to\s+be)\s+(?:up\s+|orbiting\s+|holding\s+)?(?:at\s+)?(\d{4})\b/)||s.match(/\b(\d{4})\s+(?:for|is)\s+(?:[a-z]+\s+)?air\s*attack\b/);
+  const m=stripAltim(s).match(/(?:[a-z]+\s+)?(?:air\s*attack|\battack|\baa)\s*(?:230\s*|2 3 0\s*|two thirty\s*)?(?:is\s*|will\s*be\s*|'s\s*|orbiting\s*|holding\s*|up\s*|at\s*|above\s*(?:you\s*)?|overhead\s*|currently\s*|now\s*|right\s*hand\s*(?:orbit\s*)?|in\s+(?:a|the)\s+right\s*hand\s+orbit\s*|level\s*)*(\d{4})\b/)||s.match(/\b(?:i'm|i\s+am|we're|we\s+are|i'll\s+be|we'll\s+be|i\s+will\s+be|we\s+will\s+be|i\s+am\s+going\s+to\s+be)\s+(?:up\s+|orbiting\s+|holding\s+)?(?:at\s+)?(\d{4})\b/)||s.match(/\b(\d{4})\s+(?:for|is)\s+(?:[a-z]+\s+)?air\s*attack\b/);
   return m?+m[1]:null;
 }
 function parseOthers(s,ac){
@@ -3002,14 +3017,15 @@ function gradeBlind(s,freq,round){
   const dist=mi?numOf(mi[1]):null;
   const dir=/\b(?:north|south|east|west)(?:east|west)?\b/.test(s);g.loc=dist!=null&&dir;
   const alts=(s.replace(/122\.?925/g,' ').match(/\b[1-9]\d{3}\b/g)||[]).map(Number);
-  g.alt=alts.length>0&&alts.includes(SCN.aa);         // your own altitude, for this scenario
+  const aaSaid=alts.find(aaOK);if(aaSaid!=null)setAA(aaSaid);
+  g.alt=alts.length>0&&(aaSaid!=null||alts.includes(AA_ALT));         // your own altitude: any sensible one for this fire
   const fq={tac:/air\s*tac|tactics|\bair\s*t\b/,vhf:/\b122|one\s*two\s*two|one\s*twenty\s*two/,rv:/rotor\s*victor|\bvictor\b|\brotor\b|127\.?325|one\s*two\s*seven|one\s*twenty\s*seven/}[freq].test(s);
   g.adv=(/\badvise\b|\bcontact\b|\bcall\b|\breport\b|\bcheck\s*in\b|\bidentify\b|\bcome\s*up\b|\bup\s+on\b/.test(s))&&fq;
   const miss=BL_EL.filter(([k])=>!g[k]).map(([,n])=>n),notes=[],want=round===1?12:7;
   if(dist!=null&&!dir)notes.push('say which direction you are from the fire — "12 miles from the southwest"');
   if(/\badvise\b/.test(s)&&!fq)notes.push(`name the frequency you are on — "advise on ${BL_FNAME[freq]}"`);
   if(dist!=null&&Math.abs(dist-want)>1)notes.push(`you said ${dist} miles on the ${want}-mile call`);
-  if(alts.length&&!g.alt)notes.push(`you are inbound at ${fmtAlt(SCN.aa)}, not ${fmtAlt(alts[0])}`);
+  if(alts.length&&!g.alt)notes.push(`${fmtAlt(alts[0])} doesn't fit this fire — Air Attack flies ${fmtAlt(FIRE_ELEV+2000)} to ${fmtAlt(FIRE_ELEV+7000)} here (standard ${fmtAlt(SCN.aa)})`);
   return {g,miss,notes,dist};
 }
 
@@ -3419,6 +3435,7 @@ function clearIn(ac,s){
   if(prev&&fresh&&(c0(s)||g.alt)){CLR_EL.forEach(([k,n])=>{if(!g[k]&&prev[k]){P[k]=prev[k];reuse.push(n);}});if(prev.pwr)P.pwr=true;}
   const bad=clrWrong(g,s,ac);                 // said, but wrong for this scenario: graded and asked for again, like a missing element
   CLR_EL.forEach(([k])=>{if(g[k]&&!bad[k])P[k]=g[k];});if(g.pwr)P.pwr=true;
+  if(g.atgs&&!bad.atgs&&setAA(g.atgs))addLog('',`Air Attack is now at ${fmtAlt(AA_ALT)} (${fmtAlt(AA_ALT-FIRE_ELEV)} AGL). Tankers stay 1,000 feet below you.`,'sys');
   const miss=CLR_EL.filter(([k])=>!P[k]).map(([,n])=>n);
   const issue=P.alt?altConflict(ac,P.alt,P.atgs):null;
   if(fresh&&!ac.clr.graded){
@@ -3433,7 +3450,7 @@ function clearIn(ac,s){
     if(issue){delete P.alt;ac.status='waiting_clearance';
       say(`${cs} — ${issue} Say again clearance altitude.`);
       addLog('!',`Vertical separation (CSAS): ${issue} Air Attack 2,500 AGL right-hand; tankers 1,500 AGL left-hand, same altitude; copters 500 AGL hard ceiling. Fire elevation is about ${fmtAlt(SCN.elev)}.`,'fb');
-      showPrompt(ac,`Give ${cs} a clearance altitude that keeps separation (${ac.role==='heli'?`copters at or below ${fmtAlt(SCN.hc)} — 500 AGL hard ceiling`:`tankers at ${fmtAlt(SCN.tk)} — 1,500 AGL, 1,000 below Air Attack, all tankers the same altitude`}).`);return;}
+      showPrompt(ac,`Give ${cs} a clearance altitude that keeps separation (${ac.role==='heli'?`copters at or below ${fmtAlt(SCN.hc)} — 500 AGL hard ceiling`:`tankers at ${fmtAlt(suggestAlt(ac))} — 1,000 below Air Attack at ${fmtAlt(AA_ALT)}, all tankers the same altitude`}).`);return;}
   }
   if(miss.length){
     ac.status='waiting_clearance';
@@ -3447,7 +3464,7 @@ function clearIn(ac,s){
   const others=P.others==='none'?'no other traffic':'copy the traffic';
   const haz=P.pwr?'copy the power line':'copy hazards';
   const mates=inFlight(ac)?flightMates(ac):[];
-  say(`${mates.length?selfCS(ac)+',':cs+','} cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, ${others}, ${haz}.`);
+  say(`${mates.length?selfCS(ac)+',':cs+','} cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, Air Attack at ${fmtAlt(P.atgs||AA_ALT)}, ${others}, ${haz}.`);
   mates.forEach((w,i)=>{w.clr={pending:false,P:{...P},graded:true};w.clearedAlt=P.alt;w.status='orbit';w._established=false;w._held7=true;w.flight=null;routeOrbit(w);
     rtx(w.callsign,`${w.spokenCS}, number ${i+2}, cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, ${haz}.`,'rx',w.role,'tac');});
   ac.flight=null;
@@ -3459,7 +3476,7 @@ function c0(s){return /\bclear|\benter|inbound|come\s+(?:on\s+)?in|same\s+(?:as\
 function clrWrong(g,s,ac){
   const w={};
   if(g.altim&&g.altim!==SCN.altim)w.altim=`wrong altimeter — it is ${SCN.altim}, you said ${g.altim}`;
-  if(g.atgs&&g.atgs!==SCN.aa)w.atgs=`wrong Air Attack altitude — you are at ${fmtAlt(SCN.aa)} (2,500 AGL), you said ${fmtAlt(g.atgs)}`;
+  if(g.atgs&&!aaOK(g.atgs)&&g.atgs!==AA_ALT)w.atgs=`Air Attack altitude ${fmtAlt(g.atgs)} doesn't fit this fire — it is ${fmtAlt(FIRE_ELEV)} on the ground, so Air Attack flies ${fmtAlt(FIRE_ELEV+2000)} to ${fmtAlt(FIRE_ELEV+7000)} (CSAS standard ${fmtAlt(SCN.aa)}, 2,500 AGL)`;
   if(g.others&&g.others!=='none'){const b=othersWrong(s,ac);
     if(b.length)w.others=`wrong traffic altitude (${b.map(fmtAlt).join(', ')}) — ${trafficPhrase(ac).replace(/\.$/,'')}`;}
   return w;
@@ -3481,12 +3498,19 @@ function inFTA(){return S.aircraft.filter(a=>a.onCanvas&&['orbit','maneuvering',
 // the ATGS; no vertical stacking of tankers; copters under a 500 AGL hard ceiling.
 // Fire elevation comes from the scenario (SCN.elev, MSL).
 const FIRE_ELEV=SCN.elev;
+// Air Attack flies the altitude the trainee says it is at. CSAS standard is 2,500 AGL
+// (SCN.aa); anything from 2,000 to 7,000 AGL in hundreds is taken and used from then on.
+let AA_ALT=SCN.aa;
+function aaOK(v){return v!=null&&v%100===0&&v>=FIRE_ELEV+2000&&v<=FIRE_ELEV+7000;}
+function setAA(v){if(!aaOK(v)||v===AA_ALT)return false;AA_ALT=v;
+  const el=document.getElementById('altV');if(el)el.textContent=fmtAlt(AA_ALT);return true;}
+function tkFloor(){return Math.min(FIRE_ELEV+1500,AA_ALT-1000);}
 function altConflict(ac,alt,atgs){
   const others=inFTA().filter(a=>a!==ac&&a.clearedAlt);
-  atgs=Math.min(atgs||SCN.aa,SCN.aa);       // separate from where Air Attack really is, and from where you said it is
+  atgs=Math.min(atgs||AA_ALT,AA_ALT);       // separate from where Air Attack really is, and from where you said it is
   if(ac.role==='tanker'){
     if(alt>atgs-1000)return `${fmtAlt(alt)} is inside 1,000 feet of Air Attack.`;
-    if(alt<FIRE_ELEV+1500)return `${fmtAlt(alt)} is below the 1,500 AGL tanker orbit.`;
+    if(alt<tkFloor())return `${fmtAlt(alt)} is below the ${tkFloor()<FIRE_ELEV+1500?fmtAlt(tkFloor()-FIRE_ELEV)+' AGL floor under your '+fmtAlt(AA_ALT):'1,500 AGL tanker orbit'}.`;
     const t=others.find(a=>a.role==='tanker'&&a.clearedAlt!==alt);
     if(t)return `${t.short} is at ${fmtAlt(t.clearedAlt)} — vertical stacking of tankers is prohibited; same orbit altitude.`;
     const h=others.find(a=>a.role==='heli'&&a.clearedAlt>alt-500);if(h)return `${fmtAlt(alt)} is within 500 feet of ${h.short}.`;
@@ -3497,14 +3521,14 @@ function altConflict(ac,alt,atgs){
   }
   return null;
 }
-function suggestAlt(ac){return ac.role==='heli'?SCN.hc:SCN.tk;}
+function suggestAlt(ac){return ac.role==='heli'?SCN.hc:Math.min(SCN.tk,AA_ALT-1000);}
 function trafficPhrase(ac){
   const o=inFTA().filter(a=>a!==ac);
   if(!o.length)return 'No other aircraft in the FTA.';
   return o.map(a=>a.role==='heli'?`${a.spokenCS} at or below ${fmtAlt(a.clearedAlt||SCN.hc)}`:`${a.spokenCS} at ${fmtAlt(a.clearedAlt||SCN.tk)}, left-hand orbit`).join(', ')+'.';
 }
 function missingExample(ac,miss){
-  const m={altimeter:`altimeter ${SCN.altim}`,'clearance altitude':`cleared in at ${fmtAlt(suggestAlt(ac))}`,'Air Attack altitude':`Air Attack is at ${fmtAlt(SCN.aa)}`,
+  const m={altimeter:`altimeter ${SCN.altim}`,'clearance altitude':`cleared in at ${fmtAlt(suggestAlt(ac))}`,'Air Attack altitude':`Air Attack is at ${fmtAlt(AA_ALT)}`,
     'other aircraft altitudes':trafficPhrase(ac).replace(/\.$/,''),hazards:('power lines along '+SC.road+' are your hazard')};
   return `"${ac.spokenCS}, ${miss.map(k=>m[k]).join(', ')}."`;
 }
@@ -3512,7 +3536,7 @@ function hintFor(ac){
   const cs=ac.spokenCS,head=dirName((S.wx.dir+180)%360);
   if(ac.status==='inbound'||ac.status==='waiting_clearance'){
     if(ac.clr&&ac.clr.pending){const miss=CLR_EL.filter(([k])=>!ac.clr.P[k]).map(([,n])=>n);if(miss.length)return missingExample(ac,miss);}
-    return `"${csFor(ac)}, ${SC.atgs}, altimeter ${SCN.altim}, you're cleared in ${ac.role==='heli'?'at or below '+fmtAlt(SCN.hc):'at '+fmtAlt(SCN.tk)}. ${SC.atgs} is at ${fmtAlt(SCN.aa)}. ${trafficPhrase(ac)} Power lines along ${SC.road} are your hazard."`;
+    return `"${csFor(ac)}, ${SC.atgs}, altimeter ${SCN.altim}, you're cleared in ${ac.role==='heli'?'at or below '+fmtAlt(SCN.hc):'at '+fmtAlt(suggestAlt(ac))}. ${SC.atgs} is at ${fmtAlt(AA_ALT)}. ${trafficPhrase(ac)} Power lines along ${SC.road} are your hazard."`;
   }
   if(ac.status==='orbit'){
     if(ac.role==='heli')return `${ac.freq==='rv'?'On Rotor Victor: ':''}"${cs}, objective is direct attack on the ${asnLabel(copterSide())}. Dip site is ${SC.dip}, ${SC.dipWhere}. Hard ceiling ${fmtAlt(SCN.hc)}. Caution power lines along ${SC.road}. Call your dips and drops."`;
@@ -3615,7 +3639,7 @@ function neuTraffic(s){
 //  in order: Air Tactics, 122.925, Rotor Victor. Every call graded.
 // ════════════════════════════════════════════════════════════════════
 function blindModel(f,round){
-  return `"Any aircraft at scene or responding to the ${SC.inc} incident, in the vicinity of ${SC.area}, Air Attack 230, ${round===1?12:7} miles from the ${S.bl.dir} at ${fmtAlt(SCN.aa)}, advise on ${BL_FNAME[f]}."`;
+  return `"Any aircraft at scene or responding to the ${SC.inc} incident, in the vicinity of ${SC.area}, Air Attack 230, ${round===1?12:7} miles from the ${S.bl.dir} at ${fmtAlt(AA_ALT)}, advise on ${BL_FNAME[f]}."`;
 }
 function blindPrompt(){
   if(!S.blindPhase)return;
@@ -3954,8 +3978,8 @@ function frame(){
   fireLight.position.set(0,FIRE_H+70,0);fireLight.intensity=(.9+st.active*1.1)*(.85+.15*Math.sin(S.simT*11)+.08*Math.sin(S.simT*23));
   skyMat.uniforms.smoke.value=clamp(st.acres/500,0,.45);
   $('hdgV').textContent=String(Math.round(aaHeading)%360).padStart(3,'0')+'°';
-  if(frame.n===undefined)frame.n=0;if(++frame.n%10===0){$('altV').textContent=fmtAlt(SCN.aa);}
-  $('hdgS').textContent=S.launched&&!S.opsActive?`${S.bl.nm.toFixed(1)} nm ${dirAbbr(S.bl.dirC)} of the fire, inbound at ${fmtAlt(SCN.aa)}`:'right orbit';
+  if(frame.n===undefined)frame.n=0;if(++frame.n%10===0){$('altV').textContent=fmtAlt(AA_ALT);}
+  $('hdgS').textContent=S.launched&&!S.opsActive?`${S.bl.nm.toFixed(1)} nm ${dirAbbr(S.bl.dirC)} of the fire, inbound at ${fmtAlt(AA_ALT)}`:'right orbit';
   renderer.render(scene,camera);
   updateLabels();
   const lv=meterTick(),showLv=MIC.active||(S.micTest&&!S.launched)?lv:0,w=Math.round(showLv*100);
