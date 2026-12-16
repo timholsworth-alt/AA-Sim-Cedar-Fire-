@@ -1,8 +1,18 @@
 {
-  "_note": "Real-world places for each fire. lat/lon is the fire's point of origin (world 0,0). Run the 'Terrain data' workflow to (re)build terrain/<id>/ from these.",
-  "survey": [
-    {"id": "cedar", "lat": 39.19889, "lon": -121.02111, "size": 24000},
-    {"id": "spenceville", "lat": 39.14444, "lon": -121.31667, "size": 24000}
-  ],
-  "fires": []
+ "_note": "Real-world places for each fire. lat/lon is the fire's point of origin (world 0,0). Run the 'Terrain data' workflow to (re)build terrain/<id>/ from these.",
+ "survey": [
+  {
+   "id": "cedar",
+   "lat": 39.19889,
+   "lon": -121.02111,
+   "size": 24000
+  },
+  {
+   "id": "cedarE",
+   "lat": 39.19889,
+   "lon": -120.92,
+   "size": 24000
+  }
+ ],
+ "fires": []
 }

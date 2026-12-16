@@ -135,10 +135,19 @@ def survey(p, out):
     np.save(os.path.join(out, f"{p['id']}_dem.npy"), a)
     hs = (hillshade(a, size/(n-1))*255).astype(np.uint8)
     Image.fromarray(hs).resize((960, 960)).save(os.path.join(out, f"{p['id']}_hillshade.png"))
-    im, svc = naip(lat, lon, size/2, 2400, "0,1,2")
-    im.save(os.path.join(out, f"{p['id']}_naip.jpg"), quality=85)
-    cir, _ = naip(lat, lon, size/2, 1200, "3,0,1")
-    cir.save(os.path.join(out, f"{p['id']}_cir.jpg"), quality=85)
+    if p.get("dem_only"):
+        return
+    global NAIP_SERVICES
+    keep = NAIP_SERVICES
+    for k, svc in enumerate(keep):
+        NAIP_SERVICES = [svc]
+        try:
+            im, _ = naip(lat, lon, size/2, 1600, "0,1,2")
+            im.save(os.path.join(out, f"{p['id']}_naip{k}.jpg"), quality=85)
+            log(f"  imagery from {svc} saved as naip{k}")
+        except Exception as e:
+            log(f"  imagery from {svc} failed: {e}")
+    NAIP_SERVICES = keep
 
 def veg_map(cir, rgb, n=512):
     c = np.asarray(cir, dtype=np.float32); r = np.asarray(rgb, dtype=np.float32)
