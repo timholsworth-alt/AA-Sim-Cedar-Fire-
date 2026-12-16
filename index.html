@@ -461,7 +461,7 @@ button{font:inherit;color:inherit;}
         "engine": {"x": -560, "z": -478, "rot": -0.05, "to": [-262, -480]},
         "power": {"x0": -1650, "x1": 1550, "off": -34, "label": [700, -640]}
       },
-      "terrain": {"amp": 620, "ridge": 240, "tx": 0.032, "tz": -0.032, "rock": 780, "bare": 770},
+      "terrain": {"real": "terrain/cedar/", "realV": 1, "amp": 620, "ridge": 240, "tx": 0.032, "tz": -0.032, "rock": 780, "bare": 770},
       "fuel": {
         "spread": 1,
         "flame": 1,
@@ -478,8 +478,8 @@ button{font:inherit;color:inherit;}
         "floor": [60, 70, 42]
       },
       "wx": {
-        "std": {"altimV": 3002, "elev": 1500, "dir": 220, "wind": 12, "shiftDir": 175, "temp": 94, "rh": 8},
-        "elevs": [1000, 1500, 2000, 2500, 3000, 3500],
+        "std": {"altimV": 3002, "elev": 3100, "dir": 220, "wind": 12, "shiftDir": 175, "temp": 94, "rh": 8},
+        "elevs": [2500, 3000, 3500],
         "dirs": [215, 220, 225],
         "winds": [8, 9, 10, 11, 12, 13, 14, 15],
         "shifts": [165, 170, 175, 180, 185, 190, 195],
@@ -562,7 +562,7 @@ button{font:inherit;color:inherit;}
         "engine": {"x": 300, "z": 512, "rot": 3.05, "to": [-110, 486]},
         "power": {"x0": -1700, "x1": 1500, "off": 34, "label": [700, 622]}
       },
-      "terrain": {"amp": 300, "ridge": 110, "tx": 0.006, "tz": 0.012, "rock": 620, "bare": 600},
+      "terrain": {"real": "terrain/spenceville/", "realV": 1, "realTint": [1.0, 0.97, 0.84], "amp": 300, "ridge": 110, "tx": 0.006, "tz": 0.012, "rock": 620, "bare": 600},
       "fuel": {
         "spread": 1.45,
         "flame": 0.75,
@@ -579,8 +579,8 @@ button{font:inherit;color:inherit;}
         "floor": [112, 108, 66]
       },
       "wx": {
-        "std": {"altimV": 3008, "elev": 1000, "dir": 335, "wind": 14, "shiftDir": 30, "temp": 91, "rh": 12},
-        "elevs": [500, 1000, 1500],
+        "std": {"altimV": 3008, "elev": 800, "dir": 335, "wind": 14, "shiftDir": 30, "temp": 91, "rh": 12},
+        "elevs": [500, 1000],
         "dirs": [330, 335, 340],
         "winds": [10, 11, 12, 13, 14, 15, 16, 17],
         "shifts": [20, 25, 30, 35, 40],
@@ -711,7 +711,7 @@ const TERR=SC.terrain,FUEL=SC.fuel;
 const SCN=(function(){
   const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';               // no I, O, 0 or 1
   const ALTIMS=[];for(let v=2980;v<=3020;v++)if(v!==3000)ALTIMS.push(v);   // 29.80–30.20; 30.00 is left out ("3000" reads as an altitude)
-  const ELEVS=SC.wx.elevs;                                   // fire elevations, 500-ft steps
+  const ELEVS=SC.wx.elevs;                                   // fire elevations, 500-ft steps near the real ground
   // Wind from 215–225: the head runs 035–045 upslope with the homes off the left flank. Tested and
   // rejected: 230–250 (head 050–070). With this fixed layout the homes sit behind the left flank
   // and the model tactics (left flank, then the head after the shift) lose homes at moderate wind.
@@ -786,7 +786,83 @@ const HOUSES=SC.map.homes;
 const ENGINE=SC.map.engine;      // the IC's engine: staged position and where it advances to
 let POND_H=0, FIRE_H=0, FIRE_TOP=0;
 
+// ── Real ground (optional). SC.terrain.real names a folder baked by
+//    tools/terrain/fetch_terrain.py: USGS 3DEP elevation and USDA NAIP aerial
+//    imagery, in a local grid centred on the fire's real point of origin.
+//    If the files can't load (offline, opened from disk), the fire falls back
+//    to the procedural ground below, so the trainer always runs.
+const GROUND={on:false,n:0,size:0,h:null,veg:null,vegN:0,img:null,zone:null,meta:null};
+function loadImg(url){return new Promise((res,rej)=>{const im=new Image();im.decoding='async';
+  im.onload=()=>res(im);im.onerror=()=>rej(new Error('image '+url));im.src=url;});}
+async function loadGround(){
+  const dir=TERR.real;if(!dir||location.protocol==='file:')return false;
+  const t0=performance.now(),q=s=>dir+s+'?v='+(TERR.realV||1);
+  try{
+    const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timed out')),45000));
+    const job=(async()=>{
+      const meta=await (await fetch(q('meta.json'))).json();
+      const [hb,img,zone,veg]=await Promise.all([
+        fetch(q('height.bin')).then(r=>{if(!r.ok)throw new Error('height '+r.status);return r.arrayBuffer();}),
+        loadImg(q('ground.jpg')),loadImg(q('zone.jpg')),loadImg(q('veg.png'))]);
+      return {meta,hb,img,zone,veg};
+    })();
+    const {meta,hb,img,zone,veg}=await Promise.race([job,timeout]);
+    const n=meta.n,raw=new DataView(hb);
+    if(hb.byteLength!==n*n*2)throw new Error('height grid is the wrong size');
+    const h=new Float32Array(n*n);
+    for(let i=0;i<n*n;i++)h[i]=meta.base+raw.getUint16(i*2,true)*meta.scale;
+    const vn=veg.naturalWidth,vc=makeCanvas(vn,vn),vg=vc.getContext('2d');vg.drawImage(veg,0,0);
+    Object.assign(GROUND,{on:true,n,size:meta.size,h,veg:vg.getImageData(0,0,vn,vn).data,vegN:vn,img,zone,meta});
+    GROUND.tone=toneCurve(img);
+    console.info(`Real ground for ${SC.name}: ${Math.round(performance.now()-t0)} ms`,meta);
+    return true;
+  }catch(e){console.warn('Real ground unavailable, using generated ground:',e);return false;}
+}
+// Aerial photos come out flat and hazy. Stretch the brightness between the
+// darkest and brightest 0.5%, lift the colour a little and, where a fire sets
+// realTint, warm the colour (the Spenceville photo reads pink, not straw), so
+// the ground looks like a clear satellite image. The top stays below white
+// because the ground also lights itself (see groundMat). The curve is worked
+// out once from the wide photo and used on both photos so they match.
+function toneCurve(img){
+  try{
+    const M=256,c=makeCanvas(M,M),g=c.getContext('2d');g.drawImage(img,0,0,M,M);
+    const d=g.getImageData(0,0,M,M).data,n=M*M,hist=new Uint32Array(256);
+    for(let i=0;i<d.length;i+=4)hist[Math.round(.3*d[i]+.59*d[i+1]+.11*d[i+2])]++;
+    let a=0,b=255,s=0;for(let v=0;v<256;v++){s+=hist[v];if(s<=n*.005)a=v;if(s<n*.995)b=v;}
+    if(b-a<40){a=0;b=255;}
+    const tint=TERR.realTint||[1,1,1],top=TERR.realTop||200;
+    const lut=tint.map(t=>{const L=new Uint8ClampedArray(256);
+      for(let v=0;v<256;v++)L[v]=(6+Math.pow(clamp((v-a)/(b-a),0,1),1.05)*top)*t;return L;});
+    return {lut,sat:TERR.realSat||1.15};
+  }catch(e){console.warn('Tone curve skipped',e);return null;}
+}
+function applyTone(g,W,H){
+  const t=GROUND.tone;if(!t)return;
+  try{
+    const im=g.getImageData(0,0,W,H),D=im.data,[R,G,B]=t.lut,s=t.sat;
+    for(let i=0;i<D.length;i+=4){
+      const r=R[D[i]],gg=G[D[i+1]],b=B[D[i+2]],y=.3*r+.59*gg+.11*b;
+      D[i]=y+(r-y)*s;D[i+1]=y+(gg-y)*s;D[i+2]=y+(b-y)*s;
+    }
+    g.putImageData(im,0,0);
+  }catch(e){console.warn('Tone skipped',e);}
+}
+function groundH(x,z){
+  const n=GROUND.n,c=(n-1)/GROUND.size;
+  const fx=clamp((x+GROUND.size/2)*c,0,n-1.001),fz=clamp((z+GROUND.size/2)*c,0,n-1.001);
+  const i=fx|0,j=fz|0,u=fx-i,v=fz-j,H=GROUND.h,k=j*n+i;
+  return (H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+n]*(1-u)+H[k+n+1]*u)*v;
+}
+function groundVeg(x,z,ch){          // ch 0: tree canopy, 1: green cover; 0..1
+  const n=GROUND.vegN,c=n/GROUND.size;
+  const fx=clamp((x+GROUND.size/2)*c-.5,0,n-1.001),fz=clamp((z+GROUND.size/2)*c-.5,0,n-1.001);
+  const i=fx|0,j=fz|0,u=fx-i,v=fz-j,D=GROUND.veg,a=(j*n+i)*4+ch,b=a+4,cc=a+n*4,d=cc+4;
+  return ((D[a]*(1-u)+D[b]*u)*(1-v)+(D[cc]*(1-u)+D[d]*u)*v)/255;
+}
+
 function rawH(x,z){
+  if(GROUND.on)return groundH(x,z);
   const n=fbm(x/2900+11.3,z/2900+4.7,5);
   const r=1-Math.abs(fbm(x/1800+3.1,z/1800+9.2,4)*2-1);
   return n*TERR.amp+r*r*TERR.ridge+x*TERR.tx+z*TERR.tz;      // regional tilt (Cedar: uphill to the NE)
@@ -827,6 +903,7 @@ function groundColor(x,z){
   return [clamp(r*f,0,255),clamp(g*f,0,255),clamp(b*f,0,255)];
 }
 function isTimber(x,z){
+  if(GROUND.on)return clamp(groundVeg(x,z,0)*(TERR.canopyGain||1.6),0,1);   // canopy read from the imagery
   const h=hAt(x,z);if(h>TERR.bare)return 0;
   const fuel=fbm(x/950+40,z/950-12,4);
   return clamp((fuel-FUEL.cover0)/FUEL.coverW,0,1);
@@ -878,22 +955,36 @@ function buildSky(){
   sky.renderOrder=-1; scene.add(sky);
 }
 
+// Aerial photos already carry their own light and shadow, so the ground they
+// cover is lit half by the scene and half by itself: hills still shade with
+// the sun without the photo's shadows doubling up.
+function groundMat(tex,extra){
+  return GROUND.on
+    ?new THREE.MeshLambertMaterial(Object.assign({map:tex,color:0x9a9a9a,emissive:0x6a6a6a,emissiveMap:tex},extra||{}))
+    :new THREE.MeshLambertMaterial(Object.assign({map:tex},extra||{}));
+}
 function buildTerrain(){
-  // Ground texture: colour field computed at 512 and upsampled, then roads,
-  // pond and clearings drawn crisply at full resolution.
-  const N=512,c0=makeCanvas(N,N),g0=c0.getContext('2d'),img=g0.createImageData(N,N);
-  for(let py=0;py<N;py++)for(let px=0;px<N;px++){
-    const x=-6000+(px+.5)/N*12000,z=-6000+(py+.5)/N*12000,c=groundColor(x,z),i=(py*N+px)*4;
-    img.data[i]=c[0];img.data[i+1]=c[1];img.data[i+2]=c[2];img.data[i+3]=255;
-  }
-  g0.putImageData(img,0,0);
+  // Ground texture: the aerial photo when the real ground loaded; otherwise a
+  // colour field computed at 512 and upsampled. Then roads, pond and
+  // clearings are drawn crisply at full resolution.
   const T=2048,tc=makeCanvas(T,T),g=tc.getContext('2d');
-  g.imageSmoothingEnabled=true;g.drawImage(c0,0,0,T,T);
-  const k=T/12000,w2t=(x,z)=>[(x+6000)*k,(z+6000)*k];
-  for(let i=0;i<26000;i++){                       // fine grain so it isn't a smear up close
-    const x=rnd()*T,y=rnd()*T,v=rnd();
-    g.fillStyle=v<.5?'rgba(20,24,14,.18)':'rgba(220,210,170,.10)';g.fillRect(x,y,2,2);
+  g.imageSmoothingEnabled=true;
+  if(GROUND.on){
+    g.drawImage(GROUND.img,0,0,T,T);applyTone(g,T,T);
+  } else {
+    const N=512,c0=makeCanvas(N,N),g0=c0.getContext('2d'),img=g0.createImageData(N,N);
+    for(let py=0;py<N;py++)for(let px=0;px<N;px++){
+      const x=-6000+(px+.5)/N*12000,z=-6000+(py+.5)/N*12000,c=groundColor(x,z),i=(py*N+px)*4;
+      img.data[i]=c[0];img.data[i+1]=c[1];img.data[i+2]=c[2];img.data[i+3]=255;
+    }
+    g0.putImageData(img,0,0);
+    g.drawImage(c0,0,0,T,T);
+    for(let i=0;i<26000;i++){                       // fine grain so it isn't a smear up close
+      const x=rnd()*T,y=rnd()*T,v=rnd();
+      g.fillStyle=v<.5?'rgba(20,24,14,.18)':'rgba(220,210,170,.10)';g.fillRect(x,y,2,2);
+    }
   }
+  const k=T/12000,w2t=(x,z)=>[(x+6000)*k,(z+6000)*k];
   drawRoadAndFeatures(g,w2t,k);
   const tex=new THREE.CanvasTexture(tc);
   tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
@@ -902,7 +993,7 @@ function buildTerrain(){
   const p=geo.attributes.position;
   for(let i=0;i<p.count;i++)p.setY(i,hAt(p.getX(i),p.getZ(i)));
   geo.computeVertexNormals();
-  terrainMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex}));
+  terrainMesh=new THREE.Mesh(geo,groundMat(tex));
   scene.add(terrainMesh);
   // pond surface
   const water=new THREE.Mesh(new THREE.CircleGeometry(POND.r,48),
@@ -1010,16 +1101,23 @@ function buildRings(){
 // ── Hi-res fire zone: a terrain-conforming patch whose texture carries the
 //    burn scar, the flame front, and every retardant and water line.
 function buildOverlay(){
-  const R=OV.res,res0=512,c0=makeCanvas(res0,res0),g0=c0.getContext('2d'),img=g0.createImageData(res0,res0);
-  for(let py=0;py<res0;py++)for(let px=0;px<res0;px++){
-    const x=-OV.half+(px+.5)/res0*OV.size,z=-OV.half+(py+.5)/res0*OV.size,c=groundColor(x,z),i=(py*res0+px)*4;
-    img.data[i]=c[0];img.data[i+1]=c[1];img.data[i+2]=c[2];img.data[i+3]=255;
-  }
-  g0.putImageData(img,0,0);
+  const R=OV.res;
   ovBase=makeCanvas(R,R);const gb=ovBase.getContext('2d');
-  gb.drawImage(c0,0,0,R,R);
-  for(let i=0;i<30000;i++){const x=rnd()*R,y=rnd()*R,v=rnd();
-    gb.fillStyle=v<.55?'rgba(18,22,12,.22)':'rgba(225,212,170,.12)';gb.fillRect(x,y,1.6,1.6);}
+  if(GROUND.on){                                    // the sharper photo of the fire zone (same size as OV)
+    const zs=GROUND.meta.zone||OV.size,zp=GROUND.zone.naturalWidth,s=zp/zs;
+    gb.drawImage(GROUND.zone,(zs/2-OV.half)*s,(zs/2-OV.half)*s,OV.size*s,OV.size*s,0,0,R,R);
+    matchTone(gb,R);applyTone(gb,R,R);
+  } else {
+    const res0=512,c0=makeCanvas(res0,res0),g0=c0.getContext('2d'),img=g0.createImageData(res0,res0);
+    for(let py=0;py<res0;py++)for(let px=0;px<res0;px++){
+      const x=-OV.half+(px+.5)/res0*OV.size,z=-OV.half+(py+.5)/res0*OV.size,c=groundColor(x,z),i=(py*res0+px)*4;
+      img.data[i]=c[0];img.data[i+1]=c[1];img.data[i+2]=c[2];img.data[i+3]=255;
+    }
+    g0.putImageData(img,0,0);
+    gb.drawImage(c0,0,0,R,R);
+    for(let i=0;i<30000;i++){const x=rnd()*R,y=rnd()*R,v=rnd();
+      gb.fillStyle=v<.55?'rgba(18,22,12,.22)':'rgba(225,212,170,.12)';gb.fillRect(x,y,1.6,1.6);}
+  }
   const k=R/OV.size,w2o=(x,z)=>[(x+OV.half)*k,(z+OV.half)*k];
   drawRoadAndFeatures(gb,w2o,k);
   // feather the patch edge into the wide terrain
@@ -1033,9 +1131,26 @@ function buildOverlay(){
   const p=geo.attributes.position;
   for(let i=0;i<p.count;i++)p.setY(i,hAt(p.getX(i),p.getZ(i))+1.2);
   geo.computeVertexNormals();
-  ovMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:ovTex,transparent:true,depthWrite:false,
+  ovMesh=new THREE.Mesh(geo,groundMat(ovTex,{transparent:true,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
   ovMesh.renderOrder=-1;scene.add(ovMesh);
+}
+// The sharper fire-zone photo is a separate download, and the imagery server
+// may stretch its colours differently. Match its mean and contrast, channel by
+// channel, to the same patch of the wide photo so the zone has no visible edge.
+function matchTone(g,R){
+  try{
+    const W=GROUND.img.naturalWidth,k=W/GROUND.size,a=(GROUND.size/2-OV.half)*k,w=OV.size*k,M=128;
+    const c=makeCanvas(M,M),cg=c.getContext('2d');cg.drawImage(GROUND.img,a,a,w,w,0,0,M,M);
+    const ref=cg.getImageData(0,0,M,M).data,d0=makeCanvas(M,M),dg=d0.getContext('2d');dg.drawImage(g.canvas,0,0,M,M);
+    const src=dg.getImageData(0,0,M,M).data,st=x=>{const m=[0,0,0],v=[0,0,0],n=x.length/4;
+      for(let i=0;i<x.length;i+=4)for(let ch=0;ch<3;ch++)m[ch]+=x[i+ch];m.forEach((_,ch)=>m[ch]/=n);
+      for(let i=0;i<x.length;i+=4)for(let ch=0;ch<3;ch++)v[ch]+=(x[i+ch]-m[ch])**2;return {m,s:v.map(q=>Math.sqrt(q/n)||1)};};
+    const A=st(src),B=st(ref),gain=[0,1,2].map(ch=>clamp(B.s[ch]/A.s[ch],.6,1.6));
+    const im=g.getImageData(0,0,R,R),D=im.data;
+    for(let i=0;i<D.length;i+=4)for(let ch=0;ch<3;ch++)D[i+ch]=(D[i+ch]-A.m[ch])*gain[ch]+B.m[ch];
+    g.putImageData(im,0,0);
+  }catch(e){console.warn('Tone match skipped',e);}
 }
 function w2o(x,z){const k=OV.res/OV.size;return [(x+OV.half)*k,(z+OV.half)*k];}
 
@@ -3163,6 +3278,7 @@ function step(msg,fn){return new Promise(res=>{$('loadMsg').textContent=msg;setT
 async function boot(){
   if(!window.THREE){$('launchBtn').textContent='Couldn\u2019t load the 3D engine';$('loadMsg').textContent='Check your connection and reload the page.';return;}
   $('qnhV').textContent=SCN.altim;$('altV').textContent=fmtAlt(SCN.aa);
+  if(TERR.real){$('loadMsg').textContent='Loading real ground and aerial imagery…';await loadGround();}
   POND_H=rawH(POND.x,POND.z)-4;FIRE_H=hAt(0,0);
   initRenderer();
   await step('Building terrain…',buildTerrain);
