@@ -58,10 +58,11 @@ button{font:inherit;color:inherit;}
   display:flex;align-items:baseline;gap:8px;padding:4px 12px;border-radius:3px;
   background:rgba(24,26,24,.72);font-family:'Barlow Condensed',sans-serif;pointer-events:none;}
 #hdgTape b{font-size:20px;font-weight:600;letter-spacing:1px;font-variant-numeric:tabular-nums;}
-#hdgTape span{font-size:12px;color:var(--muted);max-width:34ch;}
+#hdgTape span{font-size:12px;color:var(--muted);max-width:34ch;white-space:nowrap;}
+@media (max-width:1000px){#hdgTape #hdgS{display:none;}}
 #hdgTape .sep{width:1px;height:14px;background:var(--rule);margin:0 2px;align-self:center;}
-#hdgTape #altV,#hdgTape #qnhV{font-size:15px;font-weight:600;color:var(--placard);font-variant-numeric:tabular-nums;}
-#hdgTape #qnhV::before{content:'ALT ';font-size:10px;font-weight:500;color:var(--muted);} #hdgTape #altV::after{content:' MSL';font-size:10px;font-weight:500;color:var(--muted);}
+#hdgTape #altV,#hdgTape #qnhV,#hdgTape #elevV{font-size:15px;font-weight:600;color:var(--placard);font-variant-numeric:tabular-nums;}
+#hdgTape #qnhV::before{content:'ALT ';font-size:10px;font-weight:500;color:var(--muted);} #hdgTape #elevV::before{content:'FIRE ';font-size:10px;font-weight:500;color:var(--muted);} #hdgTape #altV::after{content:' MSL';font-size:10px;font-weight:500;color:var(--muted);}
 
 #nextStep{display:none;position:absolute;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
   max-width:min(92%,640px);padding:4px 12px;border-radius:3px;background:rgba(24,26,24,.7);
@@ -282,7 +283,7 @@ button{font:inherit;color:inherit;}
     <path d="M0,0 L1000,0 L1000,9 Q500,26 0,9 Z" fill="#1d201d" opacity=".85"/>
   </svg>
   <div id="labels"></div>
-  <div id="hdgTape"><b id="hdgV">000</b><span id="hdgS">right orbit</span><span class="sep"></span><span id="altV" title="Air Attack altitude MSL"></span><span class="sep"></span><span id="qnhV" title="Altimeter setting"></span></div>
+  <div id="hdgTape"><b id="hdgV">000</b><span id="hdgS">right orbit</span><span class="sep"></span><span id="altV" title="Air Attack altitude MSL"></span><span class="sep"></span><span id="qnhV" title="Altimeter setting"></span><span class="sep"></span><span id="elevV" title="Fire elevation MSL"></span></div>
   <div id="nextStep"></div>
   <div id="prompt"><div id="pFrom"></div><div id="pMsg"></div></div>
   <div id="legBanner"></div>
@@ -379,7 +380,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.11 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.12 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -1441,8 +1442,15 @@ function onResize(){
   if(!renderer)return;
   const el=$('app'), w=el.clientWidth||1, h=el.clientHeight||1;
   renderer.setSize(w,h,false);
-  camera.aspect=w/h; camera.fov=w/h<1?64:w/h<1.3?52:42; camera.updateProjectionMatrix();
-  const scale=h/(2*Math.tan(camera.fov*Math.PI/360));
+  camera.aspect=w/h; camera.userData.fov0=w/h<1?64:w/h<1.3?52:42; setLens(true);
+}
+// Zoom works like a lens (field of view); the eye stays at Air Attack's real altitude.
+function setLens(force){
+  if(!camera||!renderer)return;
+  const f=clamp((camera.userData.fov0||42)*(.55+.3*S.zoom),20,80);
+  if(!force&&Math.abs(f-camera.fov)<.05)return;
+  camera.fov=f;camera.updateProjectionMatrix();
+  const h=renderer.domElement.clientHeight||$('app').clientHeight||1,scale=h/(2*Math.tan(camera.fov*Math.PI/360));
   PS.forEach(p=>{p.mat.uniforms.scale.value=scale*renderer.getPixelRatio();});
 }
 
@@ -1563,7 +1571,7 @@ function buildStructures(){
     const g=new THREE.Group(),y=hAt(hs.x,hs.z);
     const walls=new THREE.Mesh(new THREE.BoxGeometry(30,11,20),wallM.clone());walls.position.y=5.5;
     const roof=new THREE.Mesh(new THREE.ConeGeometry(22,10,4),roofM.clone());roof.position.y=16;roof.rotation.y=Math.PI/4;roof.scale.set(1,1,.7);
-    g.add(walls,roof);g.position.set(hs.x,y,hs.z);g.rotation.y=hs.rot;scene.add(g);
+    g.add(walls,roof);g.position.set(hs.x,y,hs.z);g.rotation.y=hs.rot;g.scale.setScalar(.5);scene.add(g);   // about 15 x 10 m, true size
     houseObjs.push({g,walls,roof,lost:false,hs});
   });
   // The IC's Type 3 engine, red
@@ -1571,7 +1579,7 @@ function buildStructures(){
   const body=new THREE.Mesh(new THREE.BoxGeometry(17,6.5,6.8),red);body.position.set(-1.5,4.2,0);
   const cab=new THREE.Mesh(new THREE.BoxGeometry(5.5,5.8,6.6),red);cab.position.set(8.2,3.9,0);
   const bar=new THREE.Mesh(new THREE.BoxGeometry(1.2,.8,5),new THREE.MeshBasicMaterial({color:0xff3344}));bar.position.set(8.6,7.2,0);
-  e.add(body,cab,bar);e.position.set(ENGINE.x,hAt(ENGINE.x,ENGINE.z),ENGINE.z);e.rotation.y=ENGINE.rot;e.scale.setScalar(1.5);scene.add(e);engineObj=e;
+  e.add(body,cab,bar);e.position.set(ENGINE.x,hAt(ENGINE.x,ENGINE.z),ENGINE.z);e.rotation.y=ENGINE.rot;e.scale.setScalar(.4);scene.add(e);   // a Type 3 engine is about 9 m longengineObj=e;
 }
 
 let engineObj=null;
@@ -1961,13 +1969,13 @@ const AC_DEFS=[
    type:'UH-1H, Type 2',color:'#9BCBDD',capacity:300,cruise:85,orbitR:560,orbitAlt:120,arrDelay:75}];
 const EXTRA_DEFS=[
   {id:'t118',callsign:'TANKER 118',short:'T118',sn:'tanker 118',spokenCS:'Tanker 118',role:'tanker',label:'Large airtanker, 3,000 gal',
-   type:'Large airtanker',color:'#D9B8FF',capacity:3000,cruise:165,orbitR:1120,orbitAlt:457,scale:1.5,turn:.44,eta:110,
+   type:'Large airtanker',color:'#D9B8FF',capacity:3000,cruise:165,orbitR:1120,orbitAlt:457,scale:2.2,turn:.44,eta:110,
    order:/large\s*air\s*tankers?|\blats?\b|type\s*(?:1|one)\s*(?:air\s*)?tankers?|c\s*-?\s*130s?|heavy\s*(?:air\s*)?tankers?/},
   {id:'t90',callsign:'TANKER 90',short:'T90',sn:'tanker 90',spokenCS:'Tanker 90',role:'tanker',label:'SEAT (AT-802), 800 gal',
-   type:'AT-802 SEAT',color:'#E8A0C8',capacity:800,cruise:135,orbitR:1040,orbitAlt:457,scale:.85,eta:75,
+   type:'AT-802 SEAT',color:'#E8A0C8',capacity:800,cruise:135,orbitR:1040,orbitAlt:457,scale:.82,eta:75,
    order:/\bseats?\b|single\s*engine|at\s*-?\s*802|air\s*tractor/},
   {id:'h404',callsign:'COPTER 404',short:'C404',sn:'copter 404',spokenCS:'Copter 404',role:'heli',label:'Type 1 helicopter (Fire Hawk), 1,000 gal',
-   type:'S-70i Fire Hawk, Type 1',color:'#8FD3C8',capacity:1000,cruise:95,orbitR:680,orbitAlt:120,scale:1.25,eta:85,
+   type:'S-70i Fire Hawk, Type 1',color:'#8FD3C8',capacity:1000,cruise:95,orbitR:680,orbitAlt:120,scale:1.12,eta:85,
    order:/type\s*(?:1|one)\s*(?:helicopters?|helos?|copters?)|fire\s*hawks?|\bhawks?\b|heavy\s*(?:helicopters?|helos?|copters?)/},
   {id:'h2bk',callsign:'COPTER 2 BRAVO KILO',short:'2BK',sn:'copter 2 bravo kilo',spokenCS:'Copter 2 Bravo Kilo',role:'heli',label:'Type 2 helicopter (UH-1H), 300 gal',
    type:'UH-1H, Type 2',color:'#B9E3C4',capacity:300,cruise:85,orbitR:620,orbitAlt:120,eta:70,
@@ -1992,7 +2000,7 @@ function makeTanker(){
   const stab=new THREE.Mesh(new THREE.BoxGeometry(4,.5,15),white);stab.position.set(-12.8,1.4,0);
   const stripe=new THREE.Mesh(new THREE.BoxGeometry(24,.9,4.15),red);stripe.position.set(0,-.2,0);
   g.add(fus,nose,cock,wing,tipA,tipB,nacA,nacB,fin,stab,stripe);
-  g.scale.setScalar(1.75);return g;
+  g.scale.setScalar(.5);return g;   // S-2T: 22 m span, true size
 }
 function makeHeli(){
   const g=new THREE.Group();
@@ -2010,7 +2018,7 @@ function makeHeli(){
   const line=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,11,4),dark);line.position.set(0,-8.6,0);
   const bucket=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.1,2.2,10),red);bucket.position.set(0,-15,0);
   g.add(body,belly,boom,fin,mast,rotor,skidA,skidB,line,bucket);
-  g.userData.rotor=rotor;g.scale.setScalar(1.9);return g;
+  g.userData.rotor=rotor;g.scale.setScalar(.66);return g;   // UH-1H: 14.6 m rotor, true size
 }
 
 function acCreate(def){
@@ -2287,9 +2295,11 @@ function updateCamera(dt){
   else targetR=3300;
   aaR=inbound?lerp(aaR,targetR,1-Math.exp(-dt*1.2)):lerp(aaR,targetR,1-Math.exp(-dt*.22));
   const V=TAU*WORLD.aaR/WORLD.orbitPeriod;if(!inbound)aaTheta+=V/aaR*dt;
-  const zm=S.zoom,rr=aaR*(1+(zm-1)*.3);
-  const x=Math.cos(aaTheta)*rr,z=Math.sin(aaTheta)*rr;
-  const yT=Math.max(FIRE_TOP+WORLD.aaAGL*zm+Math.max(0,aaR-WORLD.aaR)*.14,hAt(x,z)+330);
+  setLens(false);
+  const rr=aaR,x=Math.cos(aaTheta)*rr,z=Math.sin(aaTheta)*rr;
+  // the eye is at the Air Attack altitude: feet above the fire elevation, in metres above the fire's ground
+  const agl=(typeof AA_ALT==='number'?AA_ALT:SCN.aa)-SCN.elev;
+  const yT=Math.max(FIRE_H+agl*.3048+Math.max(0,aaR-WORLD.aaR)*.14,FIRE_TOP+150,hAt(x,z)+150);
   camY=camY===null?yT:lerp(camY,yT,1-Math.exp(-dt*.5));
   camera.position.set(x,camY,z);
   const tx=-Math.sin(aaTheta),tz=Math.cos(aaTheta);
@@ -2346,6 +2356,7 @@ const S={simT:0,secAcc:0,elapsed:0,launched:false,blindPhase:false,blindT:0,opsA
   bl:{round:1,nm:13.5,dir:'south',dirC:180,done:{1:{},2:{}},seq:{1:[],2:[]}},
   enginePos:{x:ENGINE.x,z:ENGINE.z},engineMove:null,engineWarnedAt:null};
 let TIMESCALE=1,DEBUG=false;
+const PACE=.85;   // the whole exercise runs a little slower than real time so calls don't stack up
 
 // ════════════════════════════════════════════════════════════════════
 //  AUDIO
@@ -2387,7 +2398,18 @@ function chunkText(t){const out=[];let cur='';
   (t.match(/[^.!?;]+[.!?;]*\s*/g)||[t]).forEach(s=>{if((cur+s).length>170&&cur){out.push(cur.trim());cur=s;}else cur+=s;});
   if(cur.trim())out.push(cur.trim());return out.length?out:[t];}
 function lamp(f,on){if(!f)return;const k=document.querySelector(`.key[data-f="${f}"]`);if(k)k.classList.toggle('rx',on);}
-function rtx(cs,msg,type,role,freq){speechQ.push({cs,msg,type,role,freq});if(!speaking)drainQ();}
+// Routine position reports. A newer one replaces the same station's report still
+// waiting to be said, and when the radio is backed up a copter's bucket cycle report
+// goes to the log only, so the frequency stays open for you.
+const RTX_ROUTINE=/(?:—\s*established|\bis\s+(?:downwind|base|on\s+final|out\s+of\s+the\s+dip|off\s+the\s+drop))\.?\s*$/i;
+const RTX_QUIET=/\bis\s+(?:out\s+of\s+the\s+dip|off\s+the\s+drop)\.?\s*$/i;
+function rtx(cs,msg,type,role,freq){
+  if(RTX_ROUTINE.test(msg)){
+    const w=speechQ.find(q=>q.cs===cs&&RTX_ROUTINE.test(q.msg));
+    if(w){Object.assign(w,{msg,type,role,freq});return;}
+    if(RTX_QUIET.test(msg)&&speaking&&speechQ.length>=1){addLog(cs,msg,type);return;}
+  }
+  speechQ.push({cs,msg,type,role,freq});if(!speaking)drainQ();}
 // ── Radio voices: every station gets its own voice, best voices first.
 //    Ranking: Edge "Natural" voices, then Apple Premium / Enhanced voices,
 //    then Google's network voices; the old robotic desktop voices only fill
@@ -2475,6 +2497,7 @@ function radioHiss(on){try{
   else if(HISS){const h=HISS,c=getACX();HISS=null;h.g.gain.setTargetAtTime(0,c.currentTime,.02);setTimeout(()=>{try{h.src.stop();}catch(e){}},250);}
 }catch(e){HISS=null;}}
 const liveUtts=[];let ttsStalls=0;
+const RADIO_GAP=1300;   // ms of open air between transmissions, room to key up
 function drainQ(){
   clearTimeout(drainWatch);
   if(!speechQ.length){speaking=false;micWarm();return;}
@@ -2490,7 +2513,7 @@ function drainQ(){
       if(!started&&p.v&&p.v.localService===false)voxDrop(p.v);   // an online voice that never started
       if(!started&&++ttsStalls>=2){ttsStalls=0;loadV();voxBuild();dbg('voice output reset');}}
     if(!speechQ.length)setTimeout(micWarm,60);
-    setTimeout(drainQ,timedOut?150:260);};
+    setTimeout(drainQ,timedOut?150:RADIO_GAP);};
   const speakPart=()=>{
     if(done)return;
     if(idx>=parts.length){fin(false);return;}
@@ -2531,6 +2554,10 @@ const MIC={supported:null,granted:false,blocked:false,requesting:false,ok:false,
   fails:0,cold:false,hold:false,byUs:false,sFin:[],sItr:'',k0:null,carry:'',fin:null,tail:350,
   stream:null,an:null,buf:null,src:null,level:0,peak:0,lastErr:'',netErr:0,capErr:0,empties:0,readyLag:null,log:[]};
 let recog=null;
+// Safari listens through Apple's dictation service. It only starts listening from a
+// key press, and it can't share the microphone with the level meter, so in Safari a
+// session opens when you key and closes when you let go.
+const IS_SAFARI=/^((?!chrome|chromium|android|crios|fxios|edg|opr).)*safari/i.test(navigator.userAgent);
 function mlog(m){MIC.log.push((performance.now()/1000).toFixed(2)+' '+m);if(MIC.log.length>300)MIC.log.shift();if(DEBUG)addLog('','mic: '+m,'sys');}
 function micUsable(){return !!recog&&MIC.granted&&!MIC.blocked;}
 function heardShow(t,live){const h=$('heard');h.textContent=t;h.classList.toggle('live',!!live);
@@ -2569,6 +2596,7 @@ async function requestMic(){
     MIC.requesting=false;
   }
   MIC.granted=true;MIC.blocked=false;MIC.fails=0;MIC.cold=false;MIC.netErr=0;MIC.capErr=0;MIC.empties=0;
+  if(IS_SAFARI){MIC.keyOnly=true;meterRelease();mlog('Safari: sessions open when you key');}
   $('micBtn').disabled=false;$('micBtn').textContent='Enable mic';$('micBtn').style.display='none';
   $('dictCard').classList.remove('show');
   heardShow('Microphone on. Hold a radio key (or Space) and talk; release to transmit.',false);
@@ -2608,7 +2636,9 @@ function initMic(){
       MIC.sFin=f;MIC.sItr=it.trim();MIC.netErr=0;
       if(MIC.active||MIC.fin){const t=micText();if(t)heardShow(t+(MIC.fin?' …':''),true);}};
     recog.onerror=e=>{MIC.lastErr=e.error;if(e.error!=='no-speech'&&e.error!=='aborted')mlog('error: '+e.error);
-      if(e.error==='not-allowed'||e.error==='service-not-allowed'){MIC.blocked=true;micUnavailable('The browser blocked the microphone on this page.',true);}
+      if(e.error==='service-not-allowed'&&IS_SAFARI){MIC.blocked=true;micUnavailable('Safari needs Dictation turned on: System Settings › Keyboard › Dictation. Turn it on, then reload this page.',true);}
+      else if(e.error==='not-allowed'&&IS_SAFARI){MIC.blocked=true;micUnavailable('Safari blocked speech recognition. Open Safari › Settings for This Website, set Microphone to Allow, then reload.',true);}
+      else if(e.error==='not-allowed'||e.error==='service-not-allowed'){MIC.blocked=true;micUnavailable('The browser blocked the microphone on this page.',true);}
       else if(e.error==='audio-capture'){MIC.capErr++;if(MIC.capErr===2&&MIC.stream){mlog('releasing meter stream');meterRelease();}}
       else if(e.error==='network')MIC.netErr++;};
     recog.onend=()=>{const lived=MIC.live?performance.now()-MIC.startedAt:0,ours=MIC.byUs;MIC.live=false;
@@ -2637,7 +2667,7 @@ function recStart(){
 function micWarm(){
   if(!micUsable()||speaking||speechQ.length)return;
   MIC.hold=false;
-  if(MIC.cold||document.hidden||S.userPaused)return;
+  if(MIC.cold||MIC.keyOnly||document.hidden||S.userPaused)return;
   recStart();
 }
 function micHoldForTTS(){
@@ -3971,7 +4001,7 @@ function simStep(dt){
 }
 function frame(){
   requestAnimationFrame(frame);
-  const raw=Math.min(clock.getDelta(),.1),dt=S.paused?0:raw*TIMESCALE;
+  const raw=Math.min(clock.getDelta(),.1),dt=S.paused?0:raw*TIMESCALE*PACE*(speaking&&speechQ.length?.55:1);
   simStep(dt);
   ovTimer+=dt;if(ovTimer>(ovDirty?.07:.22)){ovTimer=0;ovDirty=false;paintOverlay();}
   const st=S.lastStats||{active:1,acres:10};
@@ -3992,7 +4022,7 @@ function frame(){
 function step(msg,fn){return new Promise(res=>{$('loadMsg').textContent=msg;setTimeout(()=>{fn();res();},30);});}
 async function boot(){
   if(!window.THREE){$('launchBtn').textContent='Couldn\u2019t load the 3D engine';$('loadMsg').textContent='Check your connection and reload the page.';return;}
-  $('qnhV').textContent=SCN.altim;$('altV').textContent=fmtAlt(SCN.aa);
+  $('qnhV').textContent=SCN.altim;$('altV').textContent=fmtAlt(SCN.aa);$('elevV').textContent=fmtAlt(SCN.elev);
   if(TERR.real){$('loadMsg').textContent='Loading real ground and aerial imagery…';await loadGround();}
   POND_H=rawH(POND.x,POND.z)-4;FIRE_H=hAt(0,0);
   initRenderer();
@@ -4011,6 +4041,8 @@ async function boot(){
 function launch(){
   if(S.launched)return;S.launched=true;DIFF.apply();
   if(voxDemoRun){voxDemoRun++;radioHiss(false);try{speechSynthesis.cancel();}catch(e){}}
+  // Safari plays speech only after a page has spoken inside a click: say nothing, quietly, now
+  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.rate=2;liveUtts.push(u);speechSynthesis.speak(u);}}catch(e){}
   $('intro').classList.remove('show');$('blindBar').classList.add('show');$('viewBtns').style.visibility='visible';
   try{getACX().resume();}catch(e){}
   startEngineHum();requestMic();watchMicPermission();
@@ -4018,7 +4050,7 @@ function launch(){
   after(4,blindPrompt);
   try{if(!localStorage.getItem('cedarTips')){S.showTips=true;localStorage.setItem('cedarTips','1');}}catch(e){S.showTips=true;}
   if(S.showTips)after(1.5,()=>{addLog('','Tips: hold the key the whole time you talk; lead with the callsign; say numbers in thousands ("three thousand"). Press Scripts any time for the wording.','sys');});
-  setTimeout(()=>dispatchBeeps(()=>rtx('GRASS VALLEY',`Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango, vegetation fire, ${SC.area} area off ${SC.road}. elevation ${fmtAlt(SCN.elev)}. Engine ${SC.eng} at scene, ${SC.inc} IC, reporting 10 acres in ${SC.fuelDesc}, dangerous rate of spread, structures threatened. Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango.`,'dsp','dispatch','neu')),900);
+  setTimeout(()=>dispatchBeeps(()=>rtx('GRASS VALLEY',`Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango, vegetation fire, ${SC.area} area off ${SC.road}. Engine ${SC.eng} at scene, ${SC.inc} IC, reporting 10 acres in ${SC.fuelDesc}, dangerous rate of spread, structures threatened. Air Attack 230, Tanker 88, Tanker 89, Copter 5 Bravo Tango.`,'dsp','dispatch','neu')),900);
 }
 
 // ── wiring
@@ -4079,7 +4111,7 @@ function scnUI(){
   $('scnCode').textContent=SCN.std?'Standard':SCN.code;
   document.querySelectorAll('#scnRow [data-scn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scn===(SCN.std?'standard':SCN.mode==='random'?'random':''))));
   $('scnMsg').textContent=SCN.bad?`“${SCN.bad}” isn’t a scenario code — flying a random scenario instead.`
-    :SCN.std?'The original fire: altimeter 30.02, fire elevation 1,500, every run.':SCN.mode==='code'?'Replaying this code. Dispatch gives the fire elevation; work out your altitudes from it.':'New altimeter, fire elevation and wind. Dispatch gives the elevation; work out your altitudes. Share the code to fly the same scenario.';
+    :SCN.std?'The original fire: altimeter 30.02, fire elevation 1,500, every run.':SCN.mode==='code'?'Replaying this code. The fire elevation is at the top of the screen; work out your altitudes from it.':'New altimeter, fire elevation and wind. The fire elevation is at the top of the screen; work out your altitudes. Share the code to fly the same scenario.';
   document.querySelectorAll('#scnRow [data-scn]').forEach(b=>b.addEventListener('click',()=>SCN.choose(b.dataset.scn)));
   const go=()=>{const v=$('scnIn').value.trim();if(/^(?:standard|std|random)$/i.test(v)){SCN.choose(v.toLowerCase()==='std'?'standard':v.toLowerCase());return;}
     if(SCN.decode(v)==null){$('scnMsg').textContent=v?`“${v}” isn’t a scenario code (5 letters and digits, from the report card).`:'Type a 5-character scenario code.';return;}
