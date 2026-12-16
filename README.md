@@ -1,4 +1,4 @@
-# Cedar Fire — ATGS Trainer
+# ATGS Trainer
 
 A browser-based radio trainer for Air Tactical Group Supervisor students. You are Air Attack 230 in the back seat of an OV-10 over a wildfire in Nevada or Placer County (Cedar, Spenceville, Iowa Hill or Dutch Flat). Make your calls in the blind, clear tankers and copters into the FTA, give target descriptions, clear drops on final and give departure briefings, all by voice. Every call is graded against the CAL FIRE Standards for Aerial Supervision (CSAS, March 2025), with speech auto-correct for the radio vocabulary.
 
