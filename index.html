@@ -2371,7 +2371,9 @@ if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadV;loadV();}
 const ENG_SPOKEN=SC.eng.split('').join(' '),RX_ENG_SAY=new RegExp('(?:Engine\\s*)?\\b'+SC.eng+'\\b','g');   // 'Engine 2 3 6 2'
 function spokenify(t){return t.replace(/\bN-?E-?U\b/g,'N E U').replace(/Air Attack\s*230/g,'Air Attack 2 3 0')
   .replace(RX_ENG_SAY,m=>(/^Engine/.test(m)?'Engine ':'')+ENG_SPOKEN).replace(/\b(Tanker|Copter)\s*(\d)(\d)(\d)\b/gi,'$1 $2 $3 $4').replace(/\bTANKER\s*(\d)(\d)\b/gi,'Tanker $1 $2')
-  .replace(/122\.925/g,'one two two point nine two five').replace(/\bCDF A\/G 3\b/g,'C D F air to ground 3').replace(/\s—\s/g,', ');}
+  .replace(/122\.925/g,'one two two point nine two five').replace(/\bCDF A\/G 3\b/g,'C D F air to ground 3').replace(/\s—\s/g,', ')
+  .replace(/\b(2[89]|30)\.(\d)(\d)\b/g,(m,a,b,c)=>`${a[0]} ${a[1]} ${b} ${c}`)
+  .replace(/\b(\d{1,2}),(\d)00\b/g,(m,a,b)=>b==='0'?`${a} thousand`:`${a}${b} hundred`);}
 // Long utterances are spoken sentence by sentence: Chrome's network voices
 // cut out after about 15 seconds, and short pieces recover faster from a stall.
 function chunkText(t){const out=[];let cur='';
@@ -2392,7 +2394,7 @@ const VOX_SKIP=/\b(ana|albert|bad news|bahh|bells|boing|bubbles|cellos|good news
 const VOX_M=/\b(guy|andrew|brian|christopher|eric|roger|steffan|davis|tony|jason|brandon|jacob|kai|ryan|thomas|alex|daniel|aaron|nathan|evan|tom|mark|david|arthur|gordon|lee|oliver|rishi|noah|william|james|liam|george|ethan|connor|mitchell|duncan|ken|male)\b/i;
 const VOX_F=/\b(aria|jenny|michelle|ava|emma|sara|nancy|jane|amber|ashley|cora|elizabeth|monica|samantha|allison|susan|zoe|nicky|karen|victoria|zira|moira|tessa|fiona|serena|libby|sonia|natasha|hazel|catherine|joelle|clara|emily|molly|leah|hayley|isla|maisie|female|google us english)\b/i;
 // role: wanted gender, pace, and pitch for the plainer voices
-const VOX_ROLE={dispatch:{g:'f',rate:1.05,pitch:1},tanker:{g:'m',rate:1.08,pitch:.92},heli:{g:'m',rate:1.12,pitch:1},ground:{g:'m',rate:1.04,pitch:.88}};
+const VOX_ROLE={dispatch:{g:'f',rate:1,pitch:1},tanker:{g:'m',rate:1.02,pitch:.94},heli:{g:'m',rate:1.05,pitch:1},ground:{g:'m',rate:1,pitch:.92}};
 const VOX_OFF=[[1,1],[.86,.97],[1.13,1.04],[.76,1],[1.22,.98],[.92,1.06]];   // [pitch, pace] for the 1st, 2nd... station sharing one voice
 function voxGender(n){return VOX_F.test(n)?'f':VOX_M.test(n)?'m':'?';}
 function voxScore(v){const n=v.name||'',L=String(v.lang||'').replace('_','-').toLowerCase();let s;
@@ -2433,7 +2435,9 @@ function castFor(it){const key=String(it.cs||it.role||'?').toUpperCase();
     if(p.g!==prof.g)s-=p.g==='?'?10:35;
     if(s>bs){bs=s;best=p;}});
   const n=used[voxPersona(best.v)]||0,off=VOX_OFF[n%VOX_OFF.length],nat=best.s>=95;
-  return VOX.cast[key]={v:best.v,rate:+(prof.rate*off[1]).toFixed(3),pitch:+((nat?1:prof.pitch)*off[0]).toFixed(3),nat};}
+  // pitch-shifting a natural / Premium voice makes it sound rough, so a shared one moves only a little
+  const pm=nat?1+(off[0]-1)*.35:off[0];
+  return VOX.cast[key]={v:best.v,rate:+(prof.rate*off[1]).toFixed(3),pitch:+((nat?1:prof.pitch)*pm).toFixed(3),nat};}
 // A connection error takes every online voice with it, so all of them are
 // dropped at once and the stations move to voices stored on the device.
 function voxDrop(v,er){if(!v)return;
@@ -2887,7 +2891,10 @@ function normCall(text){
      .replace(/\bclear(?:ed)?\s+(?:and|end|inn|n)\s+(?=at\b|\d)/g,'cleared in ')
      .replace(/\b(5|five|2|two)\s*bt\b/g,'$1 bravo tango').replace(/\b(2|two)\s*bk\b/g,'$1 bravo kilo').replace(/\bbravo\s+(?:tangle|tangled|tengo|tanko)\b/g,'bravo tango')
      .replace(/\b(?:copper|coptor|cop\s+her|kopter)\s+(?=5|five|2|two)/g,'copter ')
-     .replace(/\bair\s*(?:tack|attach|attacks|a\s+tack)\b/g,'air attack')
+     .replace(/\b(?:air\s*(?:tack|tacks|attach|attacks|a\s+tack|tag|tags|tech|attic|track|attack's)|airtag|airtags|error\s+attack|hair\s+attack|their\s+attack|air\s+and\s+attack|a\s+attack)\b(?!\s*(?:4|four|tactics)\b)/g,'air attack')
+     .replace(/\bair attack\s+(?:2\s*:?\s*30|two\s+thirty|two\s+three\s+zero|2\s+3\s+0)\b/g,'air attack 230')
+     .replace(/\bc\s+l\s+(?=\d|one|two|three|four|five|six|seven|eight)/g,'coverage level ')
+     .replace(/\b(?:cover\s+it|covered|covers|kovridge|coverage's)\s+(?=level|label)/g,'coverage ').replace(/\bcoverage\s+(?:label|leveled|levels)\b/g,'coverage level')
      .replace(/\b(?:for|fore)\s+thousand\b/g,'four thousand').replace(/\b(?:to|too)\s+thousand\b/g,'two thousand').replace(/\btree\s+thousand\b/g,'three thousand')
      .replace(/\b(left|right)\s+(?:plank|flake|flag|blank|flanc|flink|frank)\b/g,'$1 flank')
      .replace(/\bcl\s*(\d)\b/g,'coverage level $1').replace(/\bcoverage\s+levels?\b/g,'coverage level')
@@ -2939,7 +2946,7 @@ function parseAltim(s){
 }
 function stripAltim(s){return s.replace(/(altimet\w*\s+(?:is\s+|setting\s+)?)(\d{2}\.\d{2}|\d{4}|(?:(?:\d|zero|oh|one|two|three|four|five|six|seven|eight|nine|niner|twenty|thirty)\s*){1,4})/,'$1 ');}
 function parseAtgsAlt(s){
-  const m=stripAltim(s).match(/(?:[a-z]+\s+)?air\s*attack\s*(?:230\s*|2 3 0\s*|two thirty\s*)?(?:is\s*|will\s*be\s*|'s\s*|orbiting\s*|holding\s*|up\s*|at\s*)*(\d{4})\b/)||s.match(/\b(?:i'm|i\s+am|we're|we\s+are|i'll\s+be|we'll\s+be|i\s+will\s+be|we\s+will\s+be|i\s+am\s+going\s+to\s+be)\s+(?:up\s+|orbiting\s+|holding\s+)?(?:at\s+)?(\d{4})\b/)||s.match(/\b(\d{4})\s+(?:for|is)\s+(?:[a-z]+\s+)?air\s*attack\b/);
+  const m=stripAltim(s).match(/(?:[a-z]+\s+)?air\s*attack\s*(?:230\s*|2 3 0\s*|two thirty\s*)?(?:is\s*|will\s*be\s*|'s\s*|orbiting\s*|holding\s*|up\s*|at\s*|above\s*(?:you\s*)?|overhead\s*|currently\s*|now\s*|right\s*hand\s*(?:orbit\s*)?|in\s+(?:a|the)\s+right\s*hand\s+orbit\s*|level\s*)*(\d{4})\b/)||s.match(/\b(?:i'm|i\s+am|we're|we\s+are|i'll\s+be|we'll\s+be|i\s+will\s+be|we\s+will\s+be|i\s+am\s+going\s+to\s+be)\s+(?:up\s+|orbiting\s+|holding\s+)?(?:at\s+)?(\d{4})\b/)||s.match(/\b(\d{4})\s+(?:for|is)\s+(?:[a-z]+\s+)?air\s*attack\b/);
   return m?+m[1]:null;
 }
 function parseOthers(s,ac){
@@ -3022,8 +3029,13 @@ function parseAssignment(s){
   return f?pick(f[0]):null;
 }
 function parseCoverage(s){
-  const m=s.match(/coverage\s*(?:level\s*)?(\d+(?:\.\d)?|one|won|two|to|too|three|tree|four|for|five|six|sex|seven|eight|ate)\b/);if(!m)return null;
-  const map={one:1,won:1,two:2,to:2,too:2,three:3,tree:3,four:4,for:4,five:5,six:6,sex:6,seven:7,eight:8,ate:8};
+  // "coverage level 4", "coverage 4", "cov level four", "CL 4", "level 4", "a coverage 4", "4 coverage"
+  const N='(\\d+(?:\\.\\d)?|one|won|two|to|too|three|tree|four|for|fore|five|six|sex|seven|eight|ate|ten)\\b(?!\\s+(?:the|a|an|your|that|this|it|him|them|tanker|copter)\\b)';
+  const m=s.match(new RegExp('\\b(?:coverage|cov)\\s*(?:level\\s*)?(?:is\\s+|of\\s+|at\\s+|will\\s+be\\s+|should\\s+be\\s+|needs\\s+to\\s+be\\s+)?'+N))
+    ||s.match(new RegExp('\\b(\\d+(?:\\.\\d)?|one|two|three|four|five|six|seven|eight)\\s+(?:coverage|cov)\\b'))
+    ||s.match(new RegExp('\\blevel\\s+(?:is\\s+|of\\s+)?'+N));
+  if(!m)return null;
+  const map={one:1,won:1,two:2,to:2,too:2,three:3,tree:3,four:4,for:4,fore:4,five:5,six:6,sex:6,seven:7,eight:8,ate:8,ten:10};
   const v=/^\d/.test(m[1])?parseFloat(m[1]):map[m[1]];return v>=.5&&v<=10?v:null;
 }
 function gradeTarget(s){
@@ -3121,7 +3133,7 @@ function classify(s){
   c.resume=/\bcontinue\b|\bresume\b|back\s+to\s+work|press\s+on|cleared\s+back|clear(?:ed)?\s+(?:to|for|back\s+to)\s+(?:the\s+)?(?:target|fire|work|drop)|cleared\s+unrestricted|release\s+(?:your|the)\s+hold|go\s+ahead\s+and\s+(?:continue|work|resume)|tankers?\s+(?:are|is)\s+clear|line\s+is\s+clear|you're\s+clear\s+to\s+(?:go|continue|work)/.test(s);
   c.fence=/\bfence|virtual\s*fence|\bcheck\s*(?:point|line)?\b.*(?:at|on|along|over)\b|\bcall\s+(?:me\s+)?(?:at|over|passing|crossing)\b|report\s+(?:at|over|passing|crossing|when)\b|\bbugsmasher|hold\s+(?:north|south|east|west)\s+of|stay\s+(?:north|south|east|west)\s+of|remain\s+(?:north|south|east|west)\s+of|don'?t\s+(?:cross|go)\s+(?:north|south|east|west)/.test(s);
   c.seq=/number\s*(?:2|two)\s+behind|behind\s+(?:tanker|t)\s*\d|after\s+tanker/.test(s);
-  c.brief=/coverage|objective|\btag\b|extend|flank|\bthe\s*head\b|\bthe\s*heel\b|tie\s*in|tying|full\s*load|half\s*(?:a\s*)?load|split\s*load|your\s*(?:drop|target)|target\s+is|between\s+the\s+fire/.test(s);
+  c.brief=/coverage|\bcov\b|\blevel\s+(?:is\s+)?(?:\d|one|two|three|four|five|six|seven|eight)\b|objective|\btag\b|extend|flank|\bthe\s*head\b|\bthe\s*heel\b|tie\s*in|tying|full\s*load|half\s*(?:a\s*)?load|split\s*load|your\s*(?:drop|target)|target\s+is|between\s+the\s+fire/.test(s);
   c.same=/same\s+(?:target|as\s+(?:last|before)|drop|line)/.test(s);
   return c;
 }
@@ -3150,9 +3162,11 @@ function processXmit(text,freq){
     const elsewhere=S.aircraft.find(a=>!a.onCanvas&&acIndex(a,s)>=0);
     if(elsewhere){addLog('',`${elsewhere.spokenCS} isn't on frequency right now${elsewhere.status==='returning'||elsewhere.status==='inbound'?' — it is away reloading':''}.`,'sys');return;}
     const onFinal=S.aircraft.filter(a=>a.onCanvas&&a.role==='tanker'&&(a.status==='on_final'||a.status==='maneuvering'));
+    const asking=S.aircraft.filter(a=>a.onCanvas&&!isWing(a)&&((a.clr&&a.clr.pending&&(a.status==='inbound'||a.status==='waiting_clearance'))||(a.td&&a.td.pending&&a.status==='orbit')));
     const waiting=[...new Set(S.aircraft.filter(a=>a.onCanvas&&(a.status==='inbound'||a.status==='waiting_clearance')).map(a=>isWing(a)?flightLead(a):a))];
     if((c.drop||c.abort)&&onFinal.length===1)targets=onFinal;
     else if((c.clear||(/\bclear/.test(s)&&!c.notClr&&/\b\d{4}\b/.test(s)))&&waiting.length===1)targets=waiting;
+    else if(asking.length===1)targets=asking;           // the one aircraft that just asked you for something
     else if((c.drop||c.maneuver||c.clear||c.brief)&&S.awaitingAC&&S.awaitingAC.onCanvas)targets=[S.awaitingAC];
     if(targets.length)addLog('',`Callsign unclear — taken as ${targets[0].spokenCS}. Lead every call with the callsign.`,'sys');
     else{const act=S.aircraft.filter(a=>a.onCanvas).map(a=>a.spokenCS).join(', ');
@@ -3245,15 +3259,23 @@ function handleAC(ac,s,c){
   // 5 — clearance into the FTA (and answering the aircraft's request for missing items)
   if(ac.status==='inbound'||ac.status==='waiting_clearance'){
     const explicitHold=c.hold&&!/\bclear(?:ed)?\s+in(?:to)?\b|you're\s+cleared|you\s+are\s+cleared/.test(s);
-    const pending=ac.clr&&ac.clr.pending;
-    const looks=!explicitHold&&!c.drop&&(c.clear||pending||/\bclear/.test(s)||(!c.brief&&/\b\d{4}\b/.test(s)));
-    if(looks){clearIn(ac,s);return;}
+    const pending=ac.clr&&ac.clr.pending,g0=gradeClearance(s,ac);
+    const tgt=r==='tanker'&&(c.same||!!parseAssignment(s)||parseCoverage(s)!=null);
+    const hasClr=c.clear||!!(g0.altim||g0.atgs||g0.alt);
+    const looks=!explicitHold&&!c.drop&&(hasClr||(pending&&(!tgt||g0.haz||g0.others))||(/\bclear/.test(s)&&!tgt)||(!c.brief&&!tgt&&/\b\d{4}\b/.test(s)));
+    if(looks){clearIn(ac,s);
+      // "…cleared in at 3,500 … your target is the left flank, coverage level 4" — keep the target too
+      if(tgt){if(c.same)sameTarget(ac,say);else targetDesc(ac,s,say,false);}
+      return;}
     if(explicitHold){ac.status='waiting_clearance';say(`${cs} copies, holding outside.`);return;}
   }
   // 6 — tanker in orbit: target description, same target, cleared to maneuver
   if(r==='tanker'&&ac.status==='orbit'){
     if(c.maneuver||(c.drop&&c.manWord)){tankerManeuver(ac,s,c,say,c.drop);return;}
-    if(c.brief||(ac.td&&ac.td.pending&&parseCoverage(s))){
+    if(ac.td&&ac.td.pending&&!ac.td.P.cov&&!c.brief&&!c.maneuver&&!c.drop){
+      const b=s.match(/(?:^|\s)(\d(?:\.\d)?|one|two|three|four|five|six|seven|eight|for|fore)(?:\s*$|\s+(?:copy|over|thanks|please)\b)/);   // "four" in answer to "say coverage level"
+      if(b){if(targetDesc(ac,'coverage level '+b[1],say,true))after(2,()=>{if(ac.status==='orbit'){showPrompt(ac,`"${cs}, cleared to maneuver."`);setNextStep(`Clear ${ac.short} to maneuver`);}});return;}}
+    if(c.brief||(ac.td&&ac.td.pending&&(parseCoverage(s)||parseAssignment(s)))){
       if(targetDesc(ac,s,say,true))after(2,()=>{if(ac.status==='orbit'){showPrompt(ac,`"${cs}, cleared to maneuver."`);setNextStep(`Clear ${ac.short} to maneuver`);}});
       return;
     }
@@ -3339,10 +3361,10 @@ function targetDesc(ac,s,say,expectManeuver){
   markP('p3');hidePrompt();clearAwaiting(ac);
   const rb=[];if(P.tag)rb.push('tag and extend'+(P.asn?' on '+asnLabel(P.asn):''));else if(P.asn)rb.push(asnLabel(P.asn));if(P.tie&&!P.tag)rb.push(P.tie);if(P.cov)rb.push('coverage level '+P.cov);
   if(P.load)rb.push(P.load);if(P.exitAlt)rb.push(fmtAlt(P.exitAlt)+' on the exit');if(P.pwr)rb.push('copy the power line');
-  const ask=[];if(!P.asn&&!ac.assignment)ask.push('target');if(!P.cov){if(ac.cov&&S.windShifted===false&&ac.lastLine)P.cov=ac.cov;else ask.push('coverage level');}
+  const ask=[];if(!P.asn&&!ac.assignment)ask.push('target');if(!P.cov){const same=!P.asn||P.asn===ac.lastAsn;if(ac.cov&&ac.lastLine&&same)P.cov=ac.cov;else ask.push('coverage level');}
   if(ask.length){say(`${cs}${rb.length?' copies '+rb.join(', ')+'.':' —'} Say ${joinList(ask)}.`);
     showPrompt(ac,`${cs} needs: ${joinList(ask)}.`);return false;}
-  ac.td.pending=false;ac.targetReady=true;ac.briefed=true;
+  ac.td.pending=false;ac.targetReady=true;ac.briefed=true;ac.lastAsn=ac.assignment;
   say(`${cs} — ${rb.join(', ')}. ${cs} has the target.`);
   return true;
 }
@@ -3378,6 +3400,9 @@ function clearIn(ac,s){
   const say=m=>rtx(ac.callsign,m,ac.role==='heli'?'heli':'rx',ac.role,fqOf(ac));
   if(fresh)ac.clr={pending:true,P:{},graded:false};
   const P=ac.clr.P;
+  // second trip in: anything not said again comes from its last clearance (the altimeter only if unchanged)
+  const prev=ac.lastClr,reuse=[];
+  if(prev&&fresh&&(c0(s)||g.alt)){CLR_EL.forEach(([k,n])=>{if(!g[k]&&prev[k]){P[k]=prev[k];reuse.push(n);}});if(prev.pwr)P.pwr=true;}
   const bad=clrWrong(g,s,ac);                 // said, but wrong for this scenario: graded and asked for again, like a missing element
   CLR_EL.forEach(([k])=>{if(g[k]&&!bad[k])P[k]=g[k];});if(g.pwr)P.pwr=true;
   const miss=CLR_EL.filter(([k])=>!P[k]).map(([,n])=>n);
@@ -3401,19 +3426,21 @@ function clearIn(ac,s){
     say(`${cs} — holding at 7 miles. Say ${joinList(miss)}.`);
     showPrompt(ac,`${cs} needs: ${joinList(miss)}.\n${missingExample(ac,miss)}`);return;
   }
-  ac.clr.pending=false;ac.clearedAlt=P.alt;
+  ac.clr.pending=false;ac.clearedAlt=P.alt;ac.lastClr={...P};
+  if(reuse.length)addLog('',`${ac.short} is back from reloading — kept ${joinList(reuse)} from its last clearance.`,'sys');
   ac.status='orbit';ac._established=false;routeOrbit(ac);hidePrompt();clearAwaiting(ac);markP('p1');
   if(ac.checkInT!==undefined&&S.elapsed-ac.checkInT<25)adjustScore('timing',1,'prompt clearance');
   const others=P.others==='none'?'no other traffic':'copy the traffic';
   const haz=P.pwr?'copy the power line':'copy hazards';
   const mates=inFlight(ac)?flightMates(ac):[];
-  say(`${mates.length?selfCS(ac)+',':cs+' —'} cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, Air Attack at ${fmtAlt(P.atgs)}, ${others}, ${haz}. ${cs}.`);
+  say(`${mates.length?selfCS(ac)+',':cs+','} cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, ${others}, ${haz}.`);
   mates.forEach((w,i)=>{w.clr={pending:false,P:{...P},graded:true};w.clearedAlt=P.alt;w.status='orbit';w._established=false;w._held7=true;w.flight=null;routeOrbit(w);
     rtx(w.callsign,`${w.spokenCS}, number ${i+2}, cleared in at ${fmtAlt(P.alt)}, altimeter ${P.altim}, ${haz}.`,'rx',w.role,'tac');});
   ac.flight=null;
   if(!S.conditionsReported&&!S.neuReminded){S.neuReminded=true;addLog('','NEU West still needs your report on conditions when you get a chance.','sys');}
   setNextStep(`Give ${ac.short} a target description once it's established`);
 }
+function c0(s){return /\bclear|\benter|inbound|come\s+(?:on\s+)?in|same\s+(?:as\s+before|clearance|altitude)/.test(s);}
 // Clearance values that were given but don't match this scenario
 function clrWrong(g,s,ac){
   const w={};
@@ -3683,15 +3710,16 @@ function opsTick(){
     if(!isWing(ac)&&(ac.status==='inbound'||ac.status==='waiting_clearance')&&ac._nextCall!==undefined&&S.opsElapsed>=ac._nextCall){
       if(inPattern()){ac._nextCall=S.opsElapsed+10;}
       else{ac._nextCall=S.opsElapsed+DIFF.recall;
-        rtx(ac.callsign,`${SC.atgs}, ${selfCS(ac)} — ${ac.status==='inbound'?'12 miles':'holding outside at 7 miles'}, standing by for clearance.`,tag,ac.role,fq);
+        const need=ac.clr&&ac.clr.pending?CLR_EL.filter(([k])=>!ac.clr.P[k]).map(([,n])=>n):[];
+        rtx(ac.callsign,need.length?`${SC.atgs}, ${selfCS(ac)}, holding outside. Still need ${joinList(need)}.`:`${SC.atgs}, ${selfCS(ac)} — ${ac.status==='inbound'?'12 miles':'holding outside at 7 miles'}, standing by for clearance.`,tag,ac.role,fq);
         after(1.5,()=>{if(ac.status==='inbound'||ac.status==='waiting_clearance')setAwaiting(ac);});}
     }
     if(ac.seqBehind){const t=S.aircraft.find(a=>a.id===ac.seqBehind);
       if(!t||!['maneuvering','on_final','dropping'].includes(t.status)){ac.seqBehind=null;ac.held=false;
         rtx(ac.callsign,`${cs} has the tanker clear, proceeding to target.`,tag,ac.role,fq);heliCycle(ac);}}
     if(ac.status==='orbit'&&!ac._established&&Math.abs(d-ac.orbitR)<170){
-      ac._established=true;rtx(ac.callsign,`${cs} — established.`,tag,ac.role,fq);
-      after(2,()=>{if(ac.status==='orbit'){setAwaiting(ac);setNextStep(`Brief ${ac.short} on the drop`);}});
+      ac._established=true;rtx(ac.callsign,`${cs} — established${ac.role==='tanker'&&ac.targetReady?', has the target':''}.`,tag,ac.role,fq);
+      after(2,()=>{if(ac.status==='orbit'){setAwaiting(ac);setNextStep(ac.role==='tanker'&&ac.targetReady?`Clear ${ac.short} to maneuver`:`Brief ${ac.short} on the drop`);}});
     }
   });
   if(!S.engineAsked&&!S.engineLineCleared&&S.opsElapsed>=DIFF.tEngine){
