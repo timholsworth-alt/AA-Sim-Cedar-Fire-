@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [terrain-gis]
-    paths: ['tools/terrain/places.json', 'tools/terrain/fetch_terrain.py']
+    paths: ['tools/terrain/places.json', 'tools/terrain/fetch_terrain.py', '.github/workflows/terrain-data.yml']
 permissions:
   contents: write
 concurrency: { group: terrain-data, cancel-in-progress: false }
