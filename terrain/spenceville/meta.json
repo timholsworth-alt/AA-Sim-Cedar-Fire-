@@ -1,0 +1,15 @@
+{
+ "id": "spenceville",
+ "lat": 39.11291,
+ "lon": -121.2379,
+ "size": 12000,
+ "n": 401,
+ "zone": 2600,
+ "base": 56,
+ "scale": 0.1,
+ "origin": 237.2,
+ "min": 76.5,
+ "max": 654.0,
+ "imagery": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer",
+ "credit": "Elevation: USGS 3DEP. Imagery: USDA NAIP via The National Map. Public domain."
+}

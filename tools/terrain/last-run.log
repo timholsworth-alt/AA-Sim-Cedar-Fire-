@@ -1,8 +1,27 @@
-Survey cedar 39.19889,-121.02111 24000 m
-  elevation 234-1222 m, centre 882 m
-  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer saved as naip0
-  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer saved as naip1
-Survey cedarE 39.19889,-120.92 24000 m
-  elevation 341-1468 m, centre 868 m
-  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer saved as naip0
-  imagery from https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer saved as naip1
+Bake cedar at 39.21871,-120.88291
+  elevation 508.8-1361.5 m; origin 949.3 m (3114 ft)
+  try 1 failed: HTTP Error 504: Gateway Time-out
+  try 2 failed: HTTP Error 504: Gateway Time-out
+  try 3 failed: HTTP Error 504: Gateway Time-out
+  ground.jpg: 1270 KB
+  height.bin: 314 KB
+  meta.json: 0 KB
+  veg.png: 519 KB
+  zone.jpg: 351 KB
+Bake spenceville at 39.11291,-121.2379
+  elevation 76.5-654.0 m; origin 237.2 m (778 ft)
+  try 1 failed: HTTP Error 502: Bad Gateway
+  try 2 failed: HTTP Error 502: Bad Gateway
+  try 3 failed: HTTP Error 504: Gateway Time-out
+  try 4 failed: HTTP Error 504: Gateway Time-out
+  try 1 failed: HTTP Error 504: Gateway Time-out
+  try 2 failed: HTTP Error 504: Gateway Time-out
+  try 3 failed: HTTP Error 504: Gateway Time-out
+  try 4 failed: HTTP Error 504: Gateway Time-out
+  try 1 failed: HTTP Error 504: Gateway Time-out
+  try 2 failed: HTTP Error 504: Gateway Time-out
+  ground.jpg: 1074 KB
+  height.bin: 314 KB
+  meta.json: 0 KB
+  veg.png: 307 KB
+  zone.jpg: 270 KB
