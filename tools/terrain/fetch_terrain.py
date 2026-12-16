@@ -199,6 +199,11 @@ def main():
             try: survey(p, sd)
             except Exception as e: ok = False; log("SURVEY FAILED", p["id"], e)
     for f in cfg.get("fires", []):
+        mp = os.path.join(repo, "terrain", f["id"], "meta.json")
+        if os.path.exists(mp) and not f.get("rebake"):
+            m = json.load(open(mp))
+            if all(m.get(k) == f.get(k) for k in ("lat", "lon", "size", "n", "zone")):
+                log(f"Skip {f['id']}: already baked for this spot"); continue
         try: bake(f, os.path.join(repo, "terrain"))
         except Exception as e: ok = False; log("BAKE FAILED", f["id"], e)
     open(os.path.join(here, "last-run.log"), "w").write("\n".join(LOG) + "\n")

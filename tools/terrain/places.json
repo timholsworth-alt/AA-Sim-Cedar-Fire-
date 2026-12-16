@@ -1,6 +1,19 @@
 {
  "_note": "Real-world places for each fire. lat/lon is the fire's point of origin (world 0,0). Run the 'Terrain data' workflow to (re)build terrain/<id>/ from these.",
- "survey": [],
+ "survey": [
+  {
+   "id": "iowahill",
+   "lat": 39.1085,
+   "lon": -120.8589,
+   "size": 12000
+  },
+  {
+   "id": "dutchflat",
+   "lat": 39.2066,
+   "lon": -120.8372,
+   "size": 12000
+  }
+ ],
  "fires": [
   {
    "id": "cedar",
@@ -9,7 +22,7 @@
    "size": 12000,
    "n": 401,
    "zone": 2600,
-   "_why": "Timbered midslope north of Highway 20, east of Nevada City; ground rises to the northeast like the scenario's upslope run. Kept east of a NAIP flight-line seam near Cedar Ridge."
+   "_why": "Timbered midslope in the Bear River country about 4 km west of Dutch Flat; ground rises to the northeast like the scenario's upslope run. Kept east of a NAIP flight-line seam near Cedar Ridge."
   },
   {
    "id": "spenceville",
