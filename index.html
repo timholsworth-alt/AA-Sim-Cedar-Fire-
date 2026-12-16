@@ -636,6 +636,492 @@ button{font:inherit;color:inherit;}
         ["\\b(?:pen|pin)\\s+valley\\b", "penn valley", "Penn Valley"]
       ],
       "rosLong": "rapid"
+    },
+    {
+      "id": "iowahill",
+      "name": "Iowa Hill Fire",
+      "atgs": "Iowa Hill Air Attack",
+      "inc": "Iowa Hill",
+      "area": "Iowa Hill",
+      "pick": "Timber and brush on a canyon slope below Iowa Hill. The head runs upslope with homes off the left flank; the wind shift turns it onto them.",
+      "blurb": "A timber and brush fire is running upslope off Gold Ridge Road below Iowa Hill, with homes on the north side.",
+      "road": "Gold Ridge Road",
+      "roadAbbr": "Gold Ridge Rd",
+      "roadWord": "Gold Ridge",
+      "dip": "Miner Pond",
+      "dipWhere": "southwest of the fire",
+      "eng": "2072",
+      "engFrom": "west",
+      "engToward": "east",
+      "keep": "south",
+      "across": "north",
+      "divert": "Auburn",
+      "n412From": "southeast",
+      "n412Stay": "south",
+      "fuelDesc": "timber and brush",
+      "pos": "on a canyon slope",
+      "run": " upslope",
+      "ros": "moderate",
+      "covNote": "timber litter, understory and brush",
+      "headNote": "a running head in timber",
+      "cov": {
+        "flank": 4,
+        "head": 6
+      },
+      "covHelp": "Timber litter and understory is coverage level 4; use 6 on a running head. A full S-2T load lays about 320 ft at coverage level 4 and 140 ft at coverage level 6.",
+      "treesWord": "timber",
+      "map": {
+        "road": [
+          [
+            -6000,
+            -300
+          ],
+          [
+            -3000,
+            -420
+          ],
+          [
+            -1400,
+            -520
+          ],
+          [
+            -600,
+            -475
+          ],
+          [
+            -100,
+            -488
+          ],
+          [
+            500,
+            -520
+          ],
+          [
+            1300,
+            -700
+          ],
+          [
+            2600,
+            -1100
+          ],
+          [
+            6000,
+            -1600
+          ]
+        ],
+        "roadLabel": [
+          -1500,
+          -528
+        ],
+        "homes": [
+          {
+            "x": -185,
+            "z": -426,
+            "rot": 0.03
+          },
+          {
+            "x": -105,
+            "z": -429,
+            "rot": -0.04
+          },
+          {
+            "x": -25,
+            "z": -433,
+            "rot": 0.05
+          }
+        ],
+        "homesLabel": [
+          -105,
+          -540
+        ],
+        "drive": -58,
+        "pond": {
+          "x": -1150,
+          "z": 660,
+          "r": 165
+        },
+        "engine": {
+          "x": -560,
+          "z": -478,
+          "rot": -0.05,
+          "to": [
+            -262,
+            -480
+          ]
+        },
+        "power": {
+          "x0": -1650,
+          "x1": 1550,
+          "off": -34,
+          "label": [
+            700,
+            -640
+          ]
+        }
+      },
+      "terrain": {
+        "real": "terrain/iowahill/",
+        "realV": 1,
+        "amp": 620,
+        "ridge": 240,
+        "tx": 0.032,
+        "tz": -0.032,
+        "rock": 780,
+        "bare": 770
+      },
+      "fuel": {
+        "spread": 1,
+        "flame": 1,
+        "trees": "conifer",
+        "density": 0.92,
+        "cover0": 0.37,
+        "coverW": 0.16,
+        "grassMax": 0.34,
+        "grassSlope": 0.22,
+        "brushMax": 0.42,
+        "rock": [
+          112,
+          106,
+          93
+        ],
+        "grass": [
+          150,
+          133,
+          84
+        ],
+        "brush": [
+          90,
+          94,
+          56
+        ],
+        "floor": [
+          60,
+          70,
+          42
+        ]
+      },
+      "wx": {
+        "std": {
+          "altimV": 3002,
+          "elev": 3100,
+          "dir": 220,
+          "wind": 12,
+          "shiftDir": 175,
+          "temp": 94,
+          "rh": 8
+        },
+        "elevs": [
+          2500,
+          3000,
+          3500
+        ],
+        "dirs": [
+          215,
+          220,
+          225
+        ],
+        "winds": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shifts": [
+          165,
+          170,
+          175,
+          180,
+          185,
+          190,
+          195
+        ],
+        "temp": [
+          85,
+          18
+        ],
+        "rh": [
+          6,
+          10
+        ]
+      },
+      "rx": {
+        "inc": "iowa\\s*hill",
+        "area": "iowa\\s*hill",
+        "road": "gold\\s*ridge",
+        "dip": "miner",
+        "vic": "iowa\\s*hill|foresthill|colfax|placer\\s*county|auburn"
+      },
+      "norm": [],
+      "vocab": [
+        [
+          "\\b(?:iowa|i\\s*o\\s*a|ohio|io\\s*wa|i\\s+owa)\\s+hills?\\s+(?:air\\s*(?:attack|tack|attach|tac|tak|track)|airtac|airtack)\\b",
+          "iowa hill air attack",
+          "Iowa Hill Air Attack"
+        ],
+        [
+          "\\b(?:ohio|i\\s*o\\s*a|io\\s*wa)\\s+hills?\\b",
+          "iowa hill",
+          "Iowa Hill"
+        ],
+        [
+          "\\bminer(?:'?s)?\\s+(?:pawn|pawns|palm|pon|pound|pond)\\b|\\bminor\\s+pond\\b",
+          "miner pond",
+          "Miner Pond"
+        ],
+        [
+          "\\b(?:gold\\s*ridge|cold\\s*ridge|gold\\s*bridge|goal\\s*ridge)\\s+(?:road|rd)\\b",
+          "gold ridge road",
+          "Gold Ridge Road"
+        ]
+      ],
+      "rosLong": "moderate to rapid"
+    },
+    {
+      "id": "dutchflat",
+      "name": "Dutch Flat Fire",
+      "atgs": "Dutch Flat Air Attack",
+      "inc": "Dutch Flat",
+      "area": "Dutch Flat",
+      "pick": "Timber on the canyon rim south of Dutch Flat. The head runs upslope with homes off the left flank; the wind shift turns it onto them.",
+      "blurb": "A timber understory fire is running upslope off Placer Hills Road south of Dutch Flat, with homes on the north side.",
+      "road": "Placer Hills Road",
+      "roadAbbr": "Placer Hills Rd",
+      "roadWord": "Placer Hills",
+      "dip": "Gold Run Pond",
+      "dipWhere": "southwest of the fire",
+      "eng": "2086",
+      "engFrom": "west",
+      "engToward": "east",
+      "keep": "south",
+      "across": "north",
+      "divert": "Colfax",
+      "n412From": "southeast",
+      "n412Stay": "south",
+      "fuelDesc": "timber understory",
+      "pos": "on the canyon rim",
+      "run": " upslope",
+      "ros": "moderate",
+      "covNote": "timber litter and understory",
+      "headNote": "a running head in timber",
+      "cov": {
+        "flank": 4,
+        "head": 6
+      },
+      "covHelp": "Timber litter and understory is coverage level 4; use 6 on a running head. A full S-2T load lays about 320 ft at coverage level 4 and 140 ft at coverage level 6.",
+      "treesWord": "timber",
+      "map": {
+        "road": [
+          [
+            -6000,
+            -300
+          ],
+          [
+            -3000,
+            -420
+          ],
+          [
+            -1400,
+            -520
+          ],
+          [
+            -600,
+            -475
+          ],
+          [
+            -100,
+            -488
+          ],
+          [
+            500,
+            -520
+          ],
+          [
+            1300,
+            -700
+          ],
+          [
+            2600,
+            -1100
+          ],
+          [
+            6000,
+            -1600
+          ]
+        ],
+        "roadLabel": [
+          -1500,
+          -528
+        ],
+        "homes": [
+          {
+            "x": -185,
+            "z": -426,
+            "rot": 0.03
+          },
+          {
+            "x": -105,
+            "z": -429,
+            "rot": -0.04
+          },
+          {
+            "x": -25,
+            "z": -433,
+            "rot": 0.05
+          }
+        ],
+        "homesLabel": [
+          -105,
+          -540
+        ],
+        "drive": -58,
+        "pond": {
+          "x": -1150,
+          "z": 660,
+          "r": 165
+        },
+        "engine": {
+          "x": -560,
+          "z": -478,
+          "rot": -0.05,
+          "to": [
+            -262,
+            -480
+          ]
+        },
+        "power": {
+          "x0": -1650,
+          "x1": 1550,
+          "off": -34,
+          "label": [
+            700,
+            -640
+          ]
+        }
+      },
+      "terrain": {
+        "real": "terrain/dutchflat/",
+        "realV": 1,
+        "amp": 620,
+        "ridge": 240,
+        "tx": 0.032,
+        "tz": -0.032,
+        "rock": 780,
+        "bare": 770
+      },
+      "fuel": {
+        "spread": 1,
+        "flame": 1,
+        "trees": "conifer",
+        "density": 0.92,
+        "cover0": 0.37,
+        "coverW": 0.16,
+        "grassMax": 0.34,
+        "grassSlope": 0.22,
+        "brushMax": 0.42,
+        "rock": [
+          112,
+          106,
+          93
+        ],
+        "grass": [
+          150,
+          133,
+          84
+        ],
+        "brush": [
+          90,
+          94,
+          56
+        ],
+        "floor": [
+          60,
+          70,
+          42
+        ]
+      },
+      "wx": {
+        "std": {
+          "altimV": 3002,
+          "elev": 3600,
+          "dir": 220,
+          "wind": 12,
+          "shiftDir": 175,
+          "temp": 94,
+          "rh": 8
+        },
+        "elevs": [
+          3000,
+          3500,
+          4000
+        ],
+        "dirs": [
+          215,
+          220,
+          225
+        ],
+        "winds": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "shifts": [
+          165,
+          170,
+          175,
+          180,
+          185,
+          190,
+          195
+        ],
+        "temp": [
+          85,
+          18
+        ],
+        "rh": [
+          6,
+          10
+        ]
+      },
+      "rx": {
+        "inc": "dutch\\s*flat",
+        "area": "dutch\\s*flat",
+        "road": "placer\\s*hills",
+        "dip": "gold",
+        "vic": "dutch\\s*flat|gold\\s*run|alta|colfax|placer\\s*county"
+      },
+      "norm": [],
+      "vocab": [
+        [
+          "\\b(?:dutch|dutsch|douch|touch|dutch's)\\s+(?:flat|flats|fat|flap)\\s+(?:air\\s*(?:attack|tack|attach|tac|tak|track)|airtac|airtack)\\b",
+          "dutch flat air attack",
+          "Dutch Flat Air Attack"
+        ],
+        [
+          "\\b(?:dutsch|douch)\\s+(?:flat|flats)\\b|\\bdutch\\s+(?:flats|fat|flap)\\b",
+          "dutch flat",
+          "Dutch Flat"
+        ],
+        [
+          "\\b(?:gold|cold|goal)\\s+(?:run|ron|rum)\\s+(?:pawn|pawns|palm|pon|pound|pond)\\b",
+          "gold run pond",
+          "Gold Run Pond"
+        ],
+        [
+          "\\b(?:placer|plaza|placard|plaster)\\s+(?:hills?|heels)\\s+(?:road|rd)\\b",
+          "placer hills road",
+          "Placer Hills Road"
+        ]
+      ],
+      "rosLong": "moderate to rapid"
     }
   ]
 }
