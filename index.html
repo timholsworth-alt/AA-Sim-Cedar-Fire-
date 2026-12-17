@@ -386,7 +386,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.13 — graded to the CAL FIRE CSAS (March 2025), with NWCG PMS 505 (Dec 2026) and PMS 520 (Mar 2026). Works in Safari, Chrome and Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.14 — graded to the CAL FIRE CSAS (March 2025), with NWCG PMS 505 (Dec 2026) and PMS 520 (Mar 2026). Works in Safari, Chrome and Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -2591,6 +2591,26 @@ let recog=null;
 // key press, and it can't share the microphone with the level meter, so in Safari a
 // session opens when you key and closes when you let go.
 const IS_SAFARI=/^((?!chrome|chromium|android|crios|fxios|edg|opr).)*safari/i.test(navigator.userAgent);
+// Safari repeats itself: a later result often restates an earlier one in full and adds to it
+// (["tanker", "tanker 88", "tanker 88 cleared in"]), and a finished phrase can come twice.
+// Joining them all reads as gibberish, so keep only the longest version of each phrase.
+function srSegs(results){
+  const out=[],nz=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+  for(let i=0;i<results.length;i++){const r=results[i],t=(r&&r[0]&&r[0].transcript||'').trim();if(!t)continue;
+    const g={t,f:!!r.isFinal,w:nz(t)};
+    if(IS_SAFARI&&out.length){const L=out[out.length-1];
+      // how many leading words they share; the last word of the shorter one may still be changing ("clear" → "cleared")
+      const same=(x,y)=>x===y||(x.length>2&&y.length>2&&(x.startsWith(y)||y.startsWith(x)));
+      let c=0;while(c<L.w.length&&c<g.w.length&&same(L.w[c],g.w[c]))c++;
+      const short=Math.min(L.w.length,g.w.length);
+      if(c>0&&c>=short-(short>2?1:0)){                         // one is a take of the other
+        if(g.w.length>=L.w.length)out[out.length-1]={...g,f:g.f||L.f&&g.w.length===L.w.length};
+        else if(g.f)L.f=true;
+        continue;}
+    }
+    out.push(g);}
+  return out;
+}
 function mlog(m){MIC.log.push((performance.now()/1000).toFixed(2)+' '+m);if(MIC.log.length>300)MIC.log.shift();if(DEBUG)addLog('','mic: '+m,'sys');}
 function micUsable(){return !!recog&&MIC.granted&&!MIC.blocked;}
 function heardShow(t,live){const h=$('heard');h.textContent=t;h.classList.toggle('live',!!live);
@@ -2665,7 +2685,8 @@ function initMic(){
       mlog('listening (+'+Math.round(MIC.readyLag)+' ms)');micState();if(MIC.active)showTx();
       if(S.micTest&&!S.launched)micTestStatus();};
     recog.onresult=e=>{const f=[];let it='';
-      for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f.push(r[0].transcript.trim());else it+=r[0].transcript;}
+      const segs=srSegs(e.results);
+      for(const g of segs){if(g.f)f.push(g.t);else it+=(it?' ':'')+g.t;}
       MIC.sFin=f;MIC.sItr=it.trim();MIC.netErr=0;
       if(MIC.active||MIC.fin){const t=micText();if(t)heardShow(t+(MIC.fin?' …':''),true);}};
     recog.onerror=e=>{MIC.lastErr=e.error;if(e.error!=='no-speech'&&e.error!=='aborted')mlog('error: '+e.error);
