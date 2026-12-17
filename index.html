@@ -96,11 +96,11 @@ button{font:inherit;color:inherit;}
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
 .inc{padding:12px 14px 10px;border-bottom:1px solid var(--rule);}
 .inc h1{margin:0 0 8px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;letter-spacing:.4px;line-height:1;}
-.inc h1 small{font-size:13px;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0;}
-.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
-.g{background:var(--panel-lo);border-radius:2px;padding:4px 6px;}
-.g b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;}
-.g span{font-size:11px;color:var(--muted);}
+.inc h1 small{font-size:13px;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0;white-space:nowrap;display:inline-block;}
+.gauges{display:grid;grid-template-columns:1fr 1.15fr 1.25fr 1fr .9fr;gap:4px;}
+.g{background:var(--panel-lo);border-radius:2px;padding:4px 5px;min-width:0;}
+.g b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;}
+.g span{font-size:10.5px;color:var(--muted);white-space:nowrap;}
 .g.warn b{color:var(--amber);}
 #log{flex:1;overflow-y:auto;padding:6px 12px;font-size:13px;line-height:1.4;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;}
 .le{padding:4px 0;border-bottom:1px solid rgba(61,67,59,.55);}
@@ -242,6 +242,10 @@ button{font:inherit;color:inherit;}
 #diffRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px;max-width:46ch;}
 #diffRow .dl{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;color:var(--muted);margin-right:4px;}
 #diffRow .tbtn{font-size:14px;padding:5px 12px;color:var(--placard);}
+#cbRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;font-size:13px;color:var(--muted);}
+#cbRow .dl{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;color:var(--muted);margin-right:4px;}
+#cbRow select{font:inherit;font-size:14px;padding:4px 8px;background:transparent;color:var(--placard);border:1px solid var(--muted);border-radius:4px;}
+#cbRow select option{color:#111;}
 #diffRow .tbtn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1b1b1b;font-weight:600;}
 #diffDesc{flex-basis:100%;font-size:12.5px;line-height:1.45;color:var(--muted);min-height:1.45em;}
 #fireRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px;max-width:52ch;}
@@ -316,6 +320,7 @@ button{font:inherit;color:inherit;}
       <div class="g" id="gAc"><b id="vAc">10</b><span>acres</span></div>
       <div class="g"><b id="vCt">0%</b><span>contained</span></div>
       <div class="g" id="gWind"><b id="vWd">SW 12</b><span>wind mph</span></div>
+      <div class="g" id="gFlame"><b id="vFl">—</b><span>flames ft</span></div>
       <div class="g"><b id="vSc">0</b><span>score</span></div>
     </div>
   </div>
@@ -363,6 +368,7 @@ button{font:inherit;color:inherit;}
       <button class="tbtn" type="button" id="scnNew">New scenario</button>
       <span id="scnMsg"></span></div>
     <div id="diffRow"><span class="dl">Level</span><button class="tbtn" type="button" data-lv="guided" aria-pressed="false">Guided</button><button class="tbtn" type="button" data-lv="standard" aria-pressed="false">Standard</button><button class="tbtn" type="button" data-lv="advanced" aria-pressed="false">Advanced</button><div id="diffDesc" aria-live="polite"></div></div>
+    <div id="cbRow"><span class="dl">Practice event</span><select id="cbSel" aria-label="Practice event"></select><span id="cbNote">Adds one event to any level</span></div>
     <div><button class="cta" id="launchBtn" type="button" disabled>Loading terrain…</button>
       <button class="tbtn" id="micTestBtn" type="button" style="margin-left:10px;color:var(--placard)">Check microphone</button>
       <button class="tbtn" id="voxTestBtn" type="button" style="margin-left:6px;color:var(--placard)">Hear the radio voices</button></div>
@@ -380,7 +386,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.12 — graded to the CAL FIRE CSAS (March 2025). Use Chrome or Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.13 — graded to the CAL FIRE CSAS (March 2025), with NWCG PMS 505 (Dec 2026) and PMS 520 (Mar 2026). Works in Safari, Chrome and Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -1167,7 +1173,7 @@ function dirAbbr(c){return ['N','NE','E','SE','S','SW','W','NW'][Math.round(((c%
 //  draw from, and the radio vocabulary for its names. All of it comes from
 //  the scenario-data JSON block, so a second build (or a port) can read the
 //  same file. Selection: URL ?fire= beats localStorage 'atgsFire'; with
-//  neither, the first fire in the data (Cedar).
+//  neither, the first fire in the data (Cedar). Choosing a fire puts it in the URL.
 // ════════════════════════════════════════════════════════════════════
 const SC=(function(){
   let fires=[];
@@ -1182,12 +1188,17 @@ const SC=(function(){
     normFix:(f.norm||[]).map(([r,t])=>[new RegExp(r,'g'),t]),                               // speech slips on this fire's names
     // Select a fire by id and reload into it
     choose(v){
+      // The fire goes in the page address (?fire=), which every browser keeps across the
+      // reload; localStorage only remembers it for next time. (Safari came back on Cedar
+      // when the choice rode on localStorage alone.)
+      try{localStorage.setItem('atgsFire',v);}catch(e){}
       let u=null;try{u=new URL(location.href);}catch(e){}
-      if(u&&u.searchParams.has('fire')){u.searchParams.set('fire',v);location.replace(u.href);return;}
-      try{localStorage.setItem('atgsFire',v);location.reload();}
-      catch(e){if(u){u.searchParams.set('fire',v);location.replace(u.href);}}
+      if(u){u.searchParams.set('fire',v);u.hash='';location.assign(u.href);}
+      else location.search='?fire='+encodeURIComponent(v);
     }});
 })();
+// A page brought back from the back/forward cache keeps its old fire: load it fresh.
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 const TERR=SC.terrain,FUEL=SC.fuel;
 // The page's own words for this fire, and the fire picker on the intro card
 (function(){
@@ -1579,7 +1590,7 @@ function buildStructures(){
   const body=new THREE.Mesh(new THREE.BoxGeometry(17,6.5,6.8),red);body.position.set(-1.5,4.2,0);
   const cab=new THREE.Mesh(new THREE.BoxGeometry(5.5,5.8,6.6),red);cab.position.set(8.2,3.9,0);
   const bar=new THREE.Mesh(new THREE.BoxGeometry(1.2,.8,5),new THREE.MeshBasicMaterial({color:0xff3344}));bar.position.set(8.6,7.2,0);
-  e.add(body,cab,bar);e.position.set(ENGINE.x,hAt(ENGINE.x,ENGINE.z),ENGINE.z);e.rotation.y=ENGINE.rot;e.scale.setScalar(.4);scene.add(e);   // a Type 3 engine is about 9 m longengineObj=e;
+  e.add(body,cab,bar);e.position.set(ENGINE.x,hAt(ENGINE.x,ENGINE.z),ENGINE.z);e.rotation.y=ENGINE.rot;e.scale.setScalar(.4);scene.add(e);engineObj=e;   // a Type 3 engine is about 9 m long
 }
 
 let engineObj=null;
@@ -1813,8 +1824,23 @@ function lineFor(asn,ac){
     const side=asn==='right'?th+Math.PI/2:th-Math.PI/2,rs=rAt(side),fwd=rAt(th)*(tie?.5:.22);
     cx=Math.cos(side)*(rs+70)+ux*fwd;cz=Math.sin(side)*(rs+70)+uz*fwd;ax=ux;az=uz;
   }
+  // "run it downhill, into the wind": fly the line the way that drops most and heads most into the wind
+  if(ac&&ac.brief&&ac.brief.run==='down'){
+    const sc=(s)=>s*((hAt(cx-ax*len/2,cz-az*len/2)-hAt(cx+ax*len/2,cz+az*len/2))-60*(ax*ux+az*uz));
+    if(sc(-1)>sc(1)){ax=-ax;az=-az;}}
   return {x1:cx-ax*len/2,z1:cz-az*len/2,x2:cx+ax*len/2,z2:cz+az*len/2,w,len,asn};
 }
+// After a live drop: was the run downhill and into the wind? (PMS 505 drop principles)
+function runCheck(ac,L,dx,dz){
+  const dh=hAt(L.x2,L.z2)-hAt(L.x1,L.z1),th=spreadTheta(),dw=dx*Math.cos(th)+dz*Math.sin(th);
+  const up=dh>6,down=dh<-6,withW=dw>.45,into=dw<-.45;
+  if(ac.brief&&ac.brief.run==='down'&&(down||into)&&!ac._runScored){ac._runScored=true;adjustScore('ops',1,'drop run set downhill / into the wind');}
+  if((up||withW)&&!S._runTold){S._runTold=true;
+    addLog('!',`${ac.short} ran ${[up&&'uphill',withW&&'downwind'].filter(Boolean).join(' and ')}. PMS 505 drop principles: drop downhill, into the wind and down sun when you can. Put it in the target description: "run it downhill, into the wind."`,'fb');}
+}
+// Flame length in feet at the head (flanks run about a third of that). PMS 505: retardant
+// works to 4 ft, 4–8 ft needs heavier coverage, over 8 ft it generally isn't effective.
+function flameFt(where){const h=(FUEL.flame||1)*(2.5+S.wx.wind*.42)*(S.windShifted?1.35:1);return Math.max(1,Math.round(where==='flank'?h*.35:h));}
 
 // ── Overlay painting: burn scar, ash, smoulder, retardant, water, flame front
 let ovDirty=true,ovTimer=0;
@@ -1966,10 +1992,13 @@ const AC_DEFS=[
   {id:'t89',callsign:'TANKER 89',short:'T89',sn:'tanker 89',spokenCS:'Tanker 89',role:'tanker',
    type:'S-2T, Type 3',color:'#F2C14B',capacity:1200,cruise:150,orbitR:960,orbitAlt:457,wingOf:'t88'},
   {id:'h5bt',callsign:'COPTER 5 BRAVO TANGO',short:'5BT',sn:'copter 5 bravo tango',spokenCS:'Copter 5 Bravo Tango',role:'heli',
-   type:'UH-1H, Type 2',color:'#9BCBDD',capacity:300,cruise:85,orbitR:560,orbitAlt:120,arrDelay:75}];
+   type:'UH-1H Super Huey, Type 2, 324 gal bucket',color:'#9BCBDD',capacity:324,cruise:85,orbitR:560,orbitAlt:120,arrDelay:75}];
 const EXTRA_DEFS=[
-  {id:'t118',callsign:'TANKER 118',short:'T118',sn:'tanker 118',spokenCS:'Tanker 118',role:'tanker',label:'Large airtanker, 3,000 gal',
-   type:'Large airtanker',color:'#D9B8FF',capacity:3000,cruise:165,orbitR:1120,orbitAlt:457,scale:2.2,turn:.44,eta:110,
+  {id:'t912',callsign:'TANKER 912',short:'T912',sn:'tanker 912',spokenCS:'Tanker 912',role:'tanker',label:'VLAT (DC-10), 9,400 gal, with a lead plane',
+   type:'DC-10 VLAT',color:'#FFB070',capacity:9400,cruise:175,orbitR:1300,orbitAlt:457,scale:2.9,turn:.36,eta:150,vlat:true,dropAGL:80,
+   order:/\bvlats?\b|very\s*large\s*(?:air\s*)?tankers?|\bdc\s*-?\s*10s?\b|\bten\s*tankers?\b/},
+  {id:'t118',callsign:'TANKER 118',short:'T118',sn:'tanker 118',spokenCS:'Tanker 118',role:'tanker',label:'Large airtanker (C-130H), 4,000 gal',
+   type:'C-130H, Type 1',color:'#D9B8FF',capacity:4000,cruise:165,orbitR:1120,orbitAlt:457,scale:2.2,turn:.44,eta:110,
    order:/large\s*air\s*tankers?|\blats?\b|type\s*(?:1|one)\s*(?:air\s*)?tankers?|c\s*-?\s*130s?|heavy\s*(?:air\s*)?tankers?/},
   {id:'t90',callsign:'TANKER 90',short:'T90',sn:'tanker 90',spokenCS:'Tanker 90',role:'tanker',label:'SEAT (AT-802), 800 gal',
    type:'AT-802 SEAT',color:'#E8A0C8',capacity:800,cruise:135,orbitR:1040,orbitAlt:457,scale:.82,eta:75,
@@ -1977,8 +2006,8 @@ const EXTRA_DEFS=[
   {id:'h404',callsign:'COPTER 404',short:'C404',sn:'copter 404',spokenCS:'Copter 404',role:'heli',label:'Type 1 helicopter (Fire Hawk), 1,000 gal',
    type:'S-70i Fire Hawk, Type 1',color:'#8FD3C8',capacity:1000,cruise:95,orbitR:680,orbitAlt:120,scale:1.12,eta:85,
    order:/type\s*(?:1|one)\s*(?:helicopters?|helos?|copters?)|fire\s*hawks?|\bhawks?\b|heavy\s*(?:helicopters?|helos?|copters?)/},
-  {id:'h2bk',callsign:'COPTER 2 BRAVO KILO',short:'2BK',sn:'copter 2 bravo kilo',spokenCS:'Copter 2 Bravo Kilo',role:'heli',label:'Type 2 helicopter (UH-1H), 300 gal',
-   type:'UH-1H, Type 2',color:'#B9E3C4',capacity:300,cruise:85,orbitR:620,orbitAlt:120,eta:70,
+  {id:'h2bk',callsign:'COPTER 2 BRAVO KILO',short:'2BK',sn:'copter 2 bravo kilo',spokenCS:'Copter 2 Bravo Kilo',role:'heli',label:'Type 2 helicopter (Super Huey), 360 gal tank',
+   type:'UH-1H Super Huey, Type 2, 360 gal tank',color:'#B9E3C4',capacity:360,cruise:85,orbitR:620,orbitAlt:120,eta:70,tank:true,
    order:/type\s*(?:2|two)\s*(?:helicopters?|helos?|copters?)|\bhelicopters?\b|\bhelos?\b|\bcopters?\b|huey/},
   {id:'t82',callsign:'TANKER 82',short:'T82',sn:'tanker 82',spokenCS:'Tanker 82',role:'tanker',label:'S-2T airtanker, 1,200 gal',
    type:'S-2T, Type 3',color:'#F7A8B8',capacity:1200,cruise:150,orbitR:1040,orbitAlt:457,eta:80,
@@ -2002,7 +2031,7 @@ function makeTanker(){
   g.add(fus,nose,cock,wing,tipA,tipB,nacA,nacB,fin,stab,stripe);
   g.scale.setScalar(.5);return g;   // S-2T: 22 m span, true size
 }
-function makeHeli(){
+function makeHeli(tank){
   const g=new THREE.Group();
   const white=new THREE.MeshLambertMaterial({color:0xf2f0ea}),red=new THREE.MeshLambertMaterial({color:0xc61d2c}),
         dark=new THREE.MeshLambertMaterial({color:0x2b2e31});
@@ -2017,12 +2046,12 @@ function makeHeli(){
   const skidB=skidA.clone();skidB.position.z=-2.2;
   const line=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,11,4),dark);line.position.set(0,-8.6,0);
   const bucket=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.1,2.2,10),red);bucket.position.set(0,-15,0);
-  g.add(body,belly,boom,fin,mast,rotor,skidA,skidB,line,bucket);
+  g.add(body,belly,boom,fin,mast,rotor,skidA,skidB);if(!tank)g.add(line,bucket);   // a fixed-tank Super Huey has no bucket
   g.userData.rotor=rotor;g.scale.setScalar(.66);return g;   // UH-1H: 14.6 m rotor, true size
 }
 
 function acCreate(def){
-  const ac={...def,obj:def.role==='heli'?makeHeli():makeTanker(),pos:{x:0,y:0,z:0},psi:0,spd:def.cruise,bank:0,
+  const ac={...def,obj:def.role==='heli'?makeHeli(def.tank):makeTanker(),pos:{x:0,y:0,z:0},psi:0,spd:def.cruise,bank:0,
     route:[],status:'inbound',currentLeg:'',onCanvas:false,spawned:false,cleared:false,
     turnRate:def.role==='heli'?1.6:(def.turn||.5),dropLen:Math.round(lineFeet(def.capacity,SC.cov.flank)*.3048*LINE_SCALE),dropW:24};
   if(def.scale)ac.obj.scale.multiplyScalar(def.scale);
@@ -2163,6 +2192,7 @@ function startDropRun(ac){
   LINES.push(L);
   const len=Math.hypot(L.x2-L.x1,L.z2-L.z1),dx=(L.x2-L.x1)/len,dz=(L.z2-L.z1)/len;
   ac.status='dropping';ac.currentLeg='';
+  runCheck(ac,L,dx,dz);
   L.cov=ac.cov||SC.cov.flank;L.need=ac.assignment==='head'?SC.cov.head:SC.cov.flank;L.short=ac.short;
   if(L.cov<L.need)L.breachAt=S.simT+60+150*(L.cov/L.need);
   const hc=rotorConflict(ac);
@@ -2177,7 +2207,7 @@ function startDropRun(ac){
       after(4,()=>rtx(('ENGINE '+SC.eng),('Air Attack 230, Engine '+SC.eng+' — we just took that load! Give us a heads up next time.'),'gnd','ground','cdf'));}
   }
   ac.route=[{k:'line',px:L.x1,pz:L.z1,dx,dz,look:280,spd:ac.cruise*.8,
-    yFn:(al,a)=>hAt(a.pos.x,a.pos.z)+72,
+    yFn:(al,a)=>hAt(a.pos.x,a.pos.z)+(ac.dropAGL||72),
     onAlong:al=>{
       const p=clamp(al/len,0,1);
       // the load hits the ground about 1.4 s after it leaves the doors
@@ -2199,6 +2229,9 @@ function endDrop(ac,L,dx,dz){
   S.retDropped+=ac.capacity;markP('p5');ac._doorsOpen=false;
   ac.lastLine=L;ac.targetReady=false;ac._critiqued=false;ac._departMissed=false;ac.td=null;
   rtx(ac.callsign,`${ac.spokenCS} — clear and empty. ${ac.spokenCS}.`,'rx',ac.role,'tac');
+  // PMS 505 (Dec 2026) p. 55: wait at least 3 minutes after a VLAT drop before resuming operations near the pattern
+  if(ac.vlat){S.wakeUntil=S.elapsed+180;S._wakeTold=false;flashLeg('VLAT wake turbulence — hold the pattern 3 minutes','#7a4a00');
+    setNextStep('Wait 3 minutes after the VLAT drop before the next aircraft works the pattern');}
   ac.status='returning';ac.cleared=false;
   // Drop assessment — tell the student whether it'll actually check spread
   let black=0;for(let i=0;i<=20;i++){const x=L.x1+(L.x2-L.x1)*i/20,z=L.z1+(L.z2-L.z1)*i/20;if(insideFire(x,z))black++;}
@@ -2903,7 +2936,7 @@ function clearAwaiting(ac){
 }
 // ════════════════════════════════════════════════════════════════════
 //  TRAINING STANDARDS — every rep is graded element by element against
-//  NWCG PMS 505e Aerial Supervision Standard Scripts and the CAL FIRE/R5
+//  NWCG PMS 505 (Dec 2026) Aerial Supervision Standard Scripts and the CAL FIRE/R5
 //  Fire Traffic Area bulletin (Oct 2023).
 // ════════════════════════════════════════════════════════════════════
 const NW='(?:\\d+|zero|oh|one|two|three|four|five|six|seven|eight|nine|niner|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)';
@@ -2975,7 +3008,7 @@ const SELF_RX={
   h2bk:/\b(?:copter|helicopter|heli|chopper)\s*(?:2|two)(?:\s*bravo\s*kilo)?\b|\b(?:2|two)\s*bravo\s*kilo\b|\bbravo\s*kilo\b/g};
 function stripSelf(s,ac){const r=SELF_RX[ac.id];return r?s.replace(r,' '):s;}
 
-// ── FTA clearance: the five required components (FTA bulletin; PMS 505e initial briefing)
+// ── FTA clearance: the five required components (FTA bulletin; PMS 505 Dec 2026 initial briefing)
 const CLR_EL=[['altim','altimeter'],['alt','clearance altitude'],['atgs','Air Attack altitude'],['others','other aircraft altitudes'],['haz','hazards']];
 function parseAltim(s){
   let m=s.match(/\b(2[89]|30)\.(\d{2})\b/);if(m)return m[1]+'.'+m[2];
@@ -3029,7 +3062,7 @@ function gradeClearance(s,ac){
 }
 
 // ── Calls in the blind: receiving unit, call sign, location, altitude, intent,
-//    "any traffic please advise", frequency (PMS 505e). Order: Air Tactics,
+//    "any traffic please advise", frequency (PMS 505, Dec 2026). Order: Air Tactics,
 //    122.925, Rotor Victor (FTA bulletin — deviations are unacceptable).
 // CSAS (Mar 2025) Scenario 3 script: "Any aircraft at scene or responding to the
 // Buckhorn incident, in the vicinity of Redding, Air Attack 240, 12 miles from the
@@ -3059,7 +3092,7 @@ function gradeBlind(s,freq,round){
   return {g,miss,notes,dist};
 }
 
-// ── Target description (PMS 505e tactical briefing): orientation, target
+// ── Target description (PMS 505 Dec 2026 tactical briefing): orientation, target
 //    location, drop objective, coverage level, load portion, hazards, exit.
 const TD_EL=[['orient','orientation'],['loc','target location'],['obj','drop objective'],['cov','coverage level'],['load','load portion'],['haz','hazards'],['exit','exit']];
 function structSide(dir){
@@ -3101,6 +3134,9 @@ function gradeTarget(s){
   g.tag=/tag\s*(?:and|&|n|in|an)?\s*extend|\btag\s+(?:on|onto|the|that|his|her|your|tanker)\b|extend\s+(?:the|your|that|his|her|tanker|off)\b/.test(s);
   g.haz=RX_HAZ.test(s);g.pwr=RX_PWR.test(s);
   g.exit=/\bexit|egress|climb\s*out|\bdepart|pull\s*(?:off|up)|break\s*(?:left|right)/.test(s);
+  // PMS 505 drop principles: downhill, into the wind, down sun
+  g.run=/\bdown\s*hill\b|\bdown\s*sun\b|\binto\s+the\s+wind\b|\bup\s*wind\b|(?:run|drop|line|fly|lay|come)\b[^.]{0,20}?\b(?:down\s*slope|down\s*canyon)\b|(?:from|start\s+at)\s+the\s+head\s+(?:to|toward|towards|back\s+to)\s+the\s+heel/.test(s)?'down'
+    :/(?:run|drop|line|fly|lay|come)\b[^.]{0,20}?\b(?:up\s*hill|up\s*slope|up\s*canyon|with\s+the\s+wind|down\s*wind)\b/.test(s)?'up':null;
   g.orient=/(?:head|fire|it)\s+(?:is\s+)?(?:running|moving|backing|making|pushing|heading|burning)|upslope|downslope|\bwind\b|smoke\s+(?:is\s+)?(?:laying|leaning|drifting)|use\s+the\s+(?:road|pond)|o.?clock/.test(s);
   const m=s.match(/(?:exit|maintain|climb\s*(?:out\s*)?to)\D{0,14}(\d{4})/);g.exitAlt=m?+m[1]:null;
   // for grading the exit altitude: "exit straight out at 3,000" is longer than the readback match allows
@@ -3118,7 +3154,7 @@ function gradeRotor(s){
     alt:cv!=null?cv===SCN.hc:/\bceiling\b/.test(s),
     haz:RX_HAZ.test(s),calls:/\bcall|report|on\s+and\s+off|dips?\s+and\s+drops?/.test(s)}};
 }
-// ── Departure briefing (PMS 505e): drop evaluation start / line / end + instructions
+// ── Departure briefing (PMS 505, Dec 2026): drop evaluation start / line / end + instructions
 const DB_EL=[['start','start'],['line','line'],['end','end'],['instr','instructions']];
 function gradeDepart(s){
   return {start:/\bstart(?:ed|s)?\b|\bearly\b|\blate\b/.test(s),
@@ -3146,7 +3182,9 @@ const CS_PHRASES={t88:['tanker 88','tanker 8 8','tanker eight eight','tanker eig
   t118:['tanker 118','tanker 1 1 8','tanker one one eight','tanker one eighteen','tanker 1 18','tanker 11 8'],
   h404:['copter 404','copter 4 0 4','copter four zero four','copter four oh four','helicopter 404','copter 4 04','copter 40 4'],
   h5bt:['copter 5 bravo tango','copter five bravo tango','helicopter 5 bravo tango','5 bravo tango','five bravo tango','bravo tango','copter 5','copter five','helicopter 5','helicopter five','heli 5','chopper 5'],
-  h2bk:['copter 2 bravo kilo','helicopter 2 bravo kilo','2 bravo kilo','bravo kilo','copter 2','helicopter 2']};
+  h2bk:['copter 2 bravo kilo','helicopter 2 bravo kilo','2 bravo kilo','bravo kilo','copter 2','helicopter 2'],
+  t912:['tanker 912','tanker 9 12','tanker 9 1 2','tanker nine twelve','tanker nine one two'],
+  t76:['tanker 76','tanker 7 6','tanker seventy six','tanker seven six']};
 const CS_FUZZ={t88:/(?:tanker|tinker|banker|tank)\w*.{0,8}(?:\b88\b|8\s?8|eight\s?eight|eighty\s?eight)/,
   t89:/(?:tanker|tinker|banker|tank)\w*.{0,8}(?:\b89\b|8\s?9|eight\s?nine|eighty\s?nine)/,
   t90:/(?:tanker|tinker|banker|tank)\w*.{0,8}(?:\b90\b|9\s?0|nine\s?zero|ninety)/,
@@ -3154,7 +3192,9 @@ const CS_FUZZ={t88:/(?:tanker|tinker|banker|tank)\w*.{0,8}(?:\b88\b|8\s?8|eight\
   t118:/(?:tanker|tank)\w*.{0,8}(?:\b118\b|1\s?1\s?8\b|one\s?(?:one\s?eight|eighteen))/,
   h404:/(?:helicopter|heli|copter|chopper)\w*.{0,6}(?:\b404\b|4\s?0\s?4\b|four\s?(?:zero|oh)\s?four)/,
   h5bt:/(?:helicopter|heli|copter|chopper)\w*.{0,6}(?:\b5\b|five|bravo\s*tango)/,
-  h2bk:/(?:helicopter|heli|copter|chopper)\w*.{0,6}(?:\b2\b(?![\d])|two\b|kilo)/};
+  h2bk:/(?:helicopter|heli|copter|chopper)\w*.{0,6}(?:\b2\b(?![\d])|two\b|kilo)/,
+  t912:/(?:tanker|tank)\w*.{0,8}(?:\b912\b|9\s?1\s?2\b|nine\s?(?:twelve|one\s?two))/,
+  t76:/(?:tanker|tinker|banker|tank)\w*.{0,8}(?:\b76\b|7\s?6\b|seventy\s?six|seven\s?six)/};
 // Where in the transmission this aircraft is first named (-1 if not at all)
 function acIndex(ac,s){
   let best=-1;
@@ -3243,6 +3283,9 @@ function handleAC(ac,s,c){
   const cs=ac.spokenCS,r=ac.role,tag=r==='heli'?'heli':'rx';
   const say=m=>rtx(ac.callsign,m,tag,r,fqOf(ac));
   if(CB.onAC(ac,s,c))return;
+  if(S.wakeUntil&&S.elapsed<S.wakeUntil&&r==='tanker'&&!ac.vlat&&(c.drop||c.maneuver)&&!S._wakeTold){S._wakeTold=true;S.safety.wake=(S.safety.wake||0)+1;
+    adjustScore('ops',-2,'worked a tanker inside the VLAT wake wait');
+    addLog('!',`${Math.ceil(S.wakeUntil-S.elapsed)} seconds are left in the VLAT wake wait. PMS 505: wait at least 3 minutes after a VLAT drop before working the pattern again.`,'fb');}
   // 0a — fences and checks: "Tanker 88, your fence is Ridgeline Road, stay south of it" /
   //      "Copter 5 Bravo Tango, check at the pond" — acknowledged, remembered, graded as ops credit
   if(c.fence&&!c.drop&&!c.clear&&!c.brief){
@@ -3403,6 +3446,7 @@ function targetDesc(ac,s,say,expectManeuver){
   const tagLine=g.tag?(lastRet(asn)||lastRet()):null;
   if(asn)P.asn=asn;else if(tagLine)P.asn=tagLine.asn;
   if(fresh)P.tag=!!tagLine;else if(tagLine)P.tag=true;
+  if(g.run)P.run=g.run;
   if(g.cov)P.cov=g.cov;if(g.load)P.load=g.load;if(g.tie)P.tie=g.tie;if(g.exitAlt)P.exitAlt=g.exitAlt;if(g.pwr)P.pwr=true;
   if(fresh){
     const exitBad=g.exitAltG!=null&&g.exitAltG!==SCN.tk;   // exit back to the tanker orbit altitude
@@ -3412,15 +3456,18 @@ function targetDesc(ac,s,say,expectManeuver){
     if(g.cov&&g.cov<need)notes.push(`coverage ${g.cov} is light for ${need===SC.cov.head?SC.headNote:SC.covNote} — use ${need}`);
     if(g.haz&&!g.pwr)notes.push(('the hazard here is the power line along '+SC.road));
     if(g.tag&&!tagLine)notes.push('there is no retardant line to tag yet');
+    const fl=flameFt((asn||ac.assignment)==='head'?'head':'flank');
+    if(fl>8)notes.push(`flame lengths there are about ${fl} feet — retardant generally isn\u2019t effective over 8 feet (PMS 505); work the flanks, or go heavier and well out ahead`);
+    if(g.run==='up')notes.push('PMS 505 drop principles: run downhill and into the wind when you can');
     if(exitBad)notes.push(`exit to the tanker orbit, ${fmtAlt(SCN.tk)} (1,500 AGL), not ${fmtAlt(g.exitAltG)}`);
     recordRep('target',`Target description — ${ac.short}`,7-miss.length,7,miss,notes.join('; '));
     if(S.windShifted&&!S.windRebriefed&&asn&&S.elapsed-S.windShiftAt<180){S.windRebriefed=true;adjustScore('ops',3,'re-briefed after the wind shift');}
   }
   if(P.asn)ac.assignment=P.asn;
-  applyBrief(ac,{coverage:P.cov,load:P.load,tie:P.tie,exit:P.exitAlt,tag:P.tag});
+  applyBrief(ac,{coverage:P.cov,load:P.load,tie:P.tie,exit:P.exitAlt,tag:P.tag,run:P.run});
   markP('p3');hidePrompt();clearAwaiting(ac);
   const rb=[];if(P.tag)rb.push('tag and extend'+(P.asn?' on '+asnLabel(P.asn):''));else if(P.asn)rb.push(asnLabel(P.asn));if(P.tie&&!P.tag)rb.push(P.tie);if(P.cov)rb.push('coverage level '+P.cov);
-  if(P.load)rb.push(P.load);if(P.exitAlt)rb.push(fmtAlt(P.exitAlt)+' on the exit');if(P.pwr)rb.push('copy the power line');
+  if(P.run==='down')rb.push('running it downhill');if(P.load)rb.push(P.load);if(P.exitAlt)rb.push(fmtAlt(P.exitAlt)+' on the exit');if(P.pwr)rb.push('copy the power line');
   const ask=[];if(!P.asn&&!ac.assignment)ask.push('target');if(!P.cov){const same=!P.asn||P.asn===ac.lastAsn;if(ac.cov&&ac.lastLine&&same)P.cov=ac.cov;else ask.push('coverage level');}
   if(ask.length){say(`${cs}${rb.length?' copies '+rb.join(', ')+'.':' —'} Say ${joinList(ask)}.`);
     showPrompt(ac,`${cs} needs: ${joinList(ask)}.`);return false;}
@@ -3754,7 +3801,7 @@ function spawnAC(ac){
   const go=()=>{
     if(inPattern()){after(3,go);return;}
     const fl=wings.length&&ac.flight?`, flight of ${wings.length+1} with ${wings.map(w=>w.spokenCS).join(' and ')}`:'';
-    rtx(ac.callsign,`${SC.atgs}, ${ac.spokenCS}${fl}, 12 miles from the ${where} at ${fmtAlt(ac.role==='heli'?SCN.hIn:SCN.tkIn)}, on Air Tactics 4.`,ac.role==='heli'?'heli':'rx',ac.role,fq);
+    rtx(ac.callsign,`${SC.atgs}, ${ac.spokenCS}${ac.vlat?' with Lead 54':''}${fl}, 12 miles from the ${where} at ${fmtAlt(ac.role==='heli'?SCN.hIn:SCN.tkIn)}, on Air Tactics 4.`,ac.role==='heli'?'heli':'rx',ac.role,fq);
     ac.checkInT=S.elapsed;ac._nextCall=S.opsElapsed+DIFF.recall;
     after(1.8,()=>{if(ac.status==='inbound'||ac.status==='waiting_clearance')setAwaiting(ac);});
   };
@@ -3812,7 +3859,7 @@ function opsTick(){
   }
   if(!S.windShifted&&S.opsElapsed>=DIFF.windShiftAt&&!CB.cur){
     S.windShifted=true;S.windShiftAt=S.elapsed;S.wx.dir=SCN.shiftDir;S.wx.wind=Math.min(30,S.wx.wind+3);
-    rtx(('ENGINE '+SC.eng),`Air Attack 230, Engine ${SC.eng}, wind\u2019s come around out of the ${dirName(SCN.shiftDir)} and it\u2019s gusting. Fire\u2019s making a run ${dirName(SCN.shiftDir+180)} toward the structures on ${SC.roadWord}.`,'gnd','ground','cdf');
+    rtx(('ENGINE '+SC.eng),`Air Attack 230, Engine ${SC.eng}, wind\u2019s come around out of the ${dirName(SCN.shiftDir)} and it\u2019s gusting. Fire\u2019s making a run ${dirName(SCN.shiftDir+180)} toward the structures on ${SC.roadWord}, ${flameFt('head')}-foot flames at the head.`,'gnd','ground','cdf');
     flashLeg(`Wind shift — head now running ${dirName(SCN.shiftDir+180)}`,'#6a4508');
     setNextStep('Re-brief your tankers onto the new head');
     addLog('','The head has turned toward the homes. Re-brief tankers with a new assignment.','sys');
@@ -3849,6 +3896,7 @@ function renderGauges(st){
   $('vAc').textContent=Math.round(st.acres);$('vCt').textContent=Math.round(st.contain)+'%';
   $('vWd').textContent=`${dirAbbr(S.wx.dir)} ${Math.round(S.wx.wind)}`;$('gWind').classList.toggle('warn',S.windShifted&&S.elapsed-S.windShiftAt<60);
   $('incType').textContent='Type '+S.incLevel;$('vSc').textContent=S.score.total;
+  const fh=flameFt('head');$('vFl').textContent=fh;$('gFlame').classList.toggle('warn',fh>8);$('gFlame').title='Flame length at the head. PMS 505: retardant is generally not effective over 8 feet.';
 }
 const ST_LBL={inbound:['12 mi',''],waiting_clearance:['holding','hot'],orbit:['orbit','on'],maneuvering:['pattern','hot'],on_final:['final','hot'],dropping:['dropping','drop'],returning:['reloading',''],released:['released','']};
 function renderAC(){
@@ -3890,11 +3938,27 @@ function setHints(on){
 function orderAC(def){
   if(!S.launched||!def)return false;
   if(S.ordered[def.id]){rtx('GRASS VALLEY',`Air Attack 230, Grass Valley, ${def.spokenCS} is already assigned to you.`,'dsp','dispatch','neu');return false;}
+  if(S.dayOver&&(def.role==='heli'||def.id==='t90')){rtx('GRASS VALLEY','Air Attack 230, Grass Valley, unable. It\u2019s past end of daylight for copters and SEATs.','dsp','dispatch','neu');return false;}
+  // PMS 505 (Dec 2026) p. 55: a leadplane or ASM must be on scene before a VLAT is dispatched
+  if(def.vlat&&!S.leadOrdered){
+    if(!S.vlatWait){S.vlatWait=def;
+      rtx('GRASS VALLEY',`Air Attack 230, Grass Valley. A VLAT needs a lead plane or an ASM on scene before we can dispatch it. Do you want a lead plane ordered with ${def.spokenCS}?`,'dsp','dispatch','neu');
+      addLog('!','PMS 505: a leadplane or ASM must be on scene before a VLAT is dispatched. Order a lead plane with it.','fb');}
+    renderOrderMenu();return false;}
   S.ordered[def.id]=true;const ac=acCreate(def);S.aircraft.push(ac);
   const mins=Math.max(1,Math.round(def.eta/60));
   rtx('GRASS VALLEY',`Air Attack 230, Grass Valley copies. ${def.spokenCS}, ${def.type}, is assigned to the ${SC.name}, about ${mins} minute${mins>1?'s':''} out.`,'dsp','dispatch','neu');
   after(def.eta,()=>{if(!ac.spawned)spawnAC(ac);});
   renderOrderMenu();return true;
+}
+function orderLead(){
+  if(!S.launched)return;
+  if(S.leadOrdered){rtx('GRASS VALLEY','Air Attack 230, Grass Valley, Lead 54 is already assigned to you.','dsp','dispatch','neu');return;}
+  S.leadOrdered=true;const d=S.vlatWait;S.vlatWait=null;
+  if(!d)adjustScore('ops',2,'lead plane ordered ahead of the VLAT');
+  rtx('GRASS VALLEY',d?`Air Attack 230, Grass Valley copies. Lead 54 is assigned and will meet ${d.spokenCS}.`:'Air Attack 230, Grass Valley copies. Lead 54 is assigned to the '+SC.name+'.','dsp','dispatch','neu');
+  if(d)after(2,()=>orderAC(d));
+  renderOrderMenu();
 }
 function orderById(id){return orderAC(EXTRA_DEFS.find(d=>d.id===id));}
 function requestNoDivert(){
@@ -3926,11 +3990,13 @@ function dispatchRequests(s){
     const t=S.aircraft.find(a=>a.role==='tanker'&&a.id!=='t89'&&acIndex(a,s)>=0)||S.aircraft.find(a=>a.id==='t89');
     S.divertDue=0;S.divertDone=true;hidePrompt();setNextStep('');
     rtx('GRASS VALLEY',`Air Attack 230, Grass Valley copies, diverting ${t.spokenCS} to the ${SC.divert} incident.`,'dsp','dispatch','neu');divertAC(t);did=true;}
+  if(!did&&S.vlatWait&&/\baffirm|\byes\b|go\s+ahead|please|lead\s*(?:plane|5\s*4|54)/.test(s)){orderLead();did=true;}
   const ov=did?null:s.match(/\b(?:order|ordering|request|requesting|need|send|add|launch|start)\b/);
   if(ov){
     // look only at what follows the request word, and ignore callsigns already on the fire
     const o=s.slice(ov.index).replace(/\b(?:tanker|copter|helicopter)\s*(?:\d+|five|two)\b(?:\s*bravo\s*\w+)?/g,' ');
     let o2=o,got=0,dup=null;
+    if(/\blead\s*(?:planes?|aircraft|ship)\b|\blead\s*(?:5\s*4|54)\b|\basm\b|aerial\s+supervision\s+module/.test(o)){o2=o2.replace(/\blead\s*(?:planes?|aircraft|ship)\b|\blead\s*(?:5\s*4|54)\b|\basm\b|aerial\s+supervision\s+module/g,' ');orderLead();did=true;}
     for(const d of EXTRA_DEFS){const m=d.order.exec(o2);if(!m)continue;
       o2=o2.slice(0,m.index)+' '+o2.slice(m.index+m[0].length);
       if(S.ordered[d.id])dup=d;else{orderAC(d);got++;}did=true;}
@@ -3942,6 +4008,7 @@ function renderOrderMenu(){
   const m=$('orderMenu');if(!m)return;
   m.innerHTML='<div class="omh">Order through NEU West</div>'+EXTRA_DEFS.slice().sort((a,b)=>a.role<b.role?1:-1).map(d=>
     `<button type="button" data-id="${d.id}"${S.ordered[d.id]?' disabled':''}>${d.label}<small>${S.ordered[d.id]?'ordered — '+d.spokenCS:d.spokenCS}</small></button>`).join('')+
+    `<button type="button" data-id="lead"${S.leadOrdered?' disabled':''}>Lead plane<small>${S.leadOrdered?'ordered — Lead 54':'must be on scene before a VLAT'}</small></button>`+
     `<button type="button" data-id="nodivert"${S.noDivert?' disabled':''}>No divert on the Grass Valley tankers<small>${S.noDivert?'in effect':'keeps Tanker 88 and 89 on this fire'}</small></button>`;
 }
 function toggleOrderMenu(on){const m=$('orderMenu');if(on===undefined)on=!m.classList.contains('show');if(on)renderOrderMenu();m.classList.toggle('show',on);}
@@ -4132,7 +4199,8 @@ $('againBtn').addEventListener('click',()=>location.reload());
 $('hintBtn').addEventListener('click',()=>{setHints(!S.hints);saveSettings();});
 $('addBtn').addEventListener('click',()=>{$('addBtn').blur();if(S.launched)toggleOrderMenu();});
 $('orderMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;toggleOrderMenu(false);
-  if(b.dataset.id==='nodivert'){addLog('AA230 on NEU West','Grass Valley, Air Attack 230, structures threatened — request no divert on Tanker 88 and Tanker 89.','me');requestNoDivert();}
+  if(b.dataset.id==='lead'){addLog('AA230 on NEU West','Grass Valley, Air Attack 230, request a lead plane.','me');orderLead();}
+  else if(b.dataset.id==='nodivert'){addLog('AA230 on NEU West','Grass Valley, Air Attack 230, structures threatened — request no divert on Tanker 88 and Tanker 89.','me');requestNoDivert();}
   else{const d=EXTRA_DEFS.find(x=>x.id===b.dataset.id);addLog('AA230 on NEU West',`Grass Valley, Air Attack 230, request one ${d.label.split(',')[0]}.`,'me');orderAC(d);}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#orderMenu')&&!e.target.closest('#addBtn'))toggleOrderMenu(false);});
 $('app').addEventListener('wheel',e=>{if(!S.launched)return;e.preventDefault();S.zoom=clamp(S.zoom+(e.deltaY>0?.08:-.08),.8,2.4);saveSettings();},{passive:false});
@@ -4424,7 +4492,7 @@ function renderDiff(){
 }
 document.querySelectorAll('#diffRow [data-lv]').forEach(b=>b.addEventListener('click',()=>{if(DIFF.set(b.dataset.lv,true))renderDiff();}));
 renderDiff();
-const CB_SKILL=['curve','Curveballs','blocked calls, go-arounds, UAS intrusion, priority traffic'];
+const CB_SKILL=['curve','Curveballs','blocked calls, go-arounds, UAS intrusion, priority traffic, emergencies, no-radio aircraft, relief, end of daylight'];
 DIFF.apply=function(){
   DIFF.locked=true;
   S.fireSpeed=DIFF.fireSpeed;
@@ -4470,14 +4538,16 @@ function cbRep(k,label,EL,G,notes,model){
   addLog('Model',model,'fb');CB.end();
 }
 const CB={queue:[],cur:null,done:[],skipped:[],lastEnd:-1e9,nextChat:null,
-  AT:{blocked:40,goaround:120,drone:150,icfinal:120},     // earliest ops second for each
+  AT:{blocked:40,goaround:120,drone:150,icfinal:120,mayday:160,nordo:50,relief:200,sunset:220},     // earliest ops second for each
   plan(){
     CB.queue=[];CB.cur=null;CB.done=[];CB.skipped=[];CB.lastEnd=-1e9;CB.nextChat=null;
     const W=DIFF.windShift;DIFF.windShiftAt=W[0]===W[1]?W[0]:Math.round(W[0]+(W[1]-W[0])*DIFF.rng());
+    if(CB.forced&&CB.DEFS[CB.forced]){CB.queue.push({id:CB.forced,at:CB.AT[CB.forced]||60});
+      if(!S.reps.curve)S.reps.curve=[];if(!SKILLS.some(k=>k[0]==='curve'))SKILLS.push(CB_SKILL);}
     if(DIFF.curveballs){
-      const ids=Object.keys(CB.DEFS);
+      const ids=Object.keys(CB.DEFS).filter(k=>k!==CB.forced);
       for(let i=ids.length-1;i>0;i--){const j=Math.floor(DIFF.rng()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
-      ids.slice(0,DIFF.curveballs).forEach(id=>CB.queue.push({id,at:CB.AT[id]+Math.round(DIFF.rng()*240)}));
+      ids.slice(0,Math.max(0,DIFF.curveballs-(CB.forced?1:0))).forEach(id=>CB.queue.push({id,at:CB.AT[id]+Math.round(DIFF.rng()*240)}));
       CB.queue.sort((a,b)=>a.at-b.at);}
     if(DIFF.chatter)CB.nextChat=S.opsElapsed+Math.round(DIFF.chatter[0]+(DIFF.chatter[1]-DIFF.chatter[0])*DIFF.rng());
   },
@@ -4500,7 +4570,7 @@ const CB={queue:[],cur:null,done:[],skipped:[],lastEnd:-1e9,nextChat:null,
   flush(){if(CB.cur)CB.cur.grade();},
   onXmit(s,freq){
     if(CB.cur&&CB.cur.onXmit&&CB.cur.onXmit(s,freq))return true;
-    if(DIFF.curveballs&&(freq==='tac'||freq==='rv'))return CB.broadcast(s,freq);
+    if((DIFF.curveballs||CB.forced||CB.cur)&&(freq==='tac'||freq==='rv'))return CB.broadcast(s,freq);
     return false;},
   onAC(ac,s,c){return !!(CB.cur&&CB.cur.onAC&&CB.cur.onAC(ac,s,c));},
   // Advanced only: "All aircraft, hold / resume" on one frequency
@@ -4508,7 +4578,7 @@ const CB={queue:[],cur:null,done:[],skipped:[],lastEnd:-1e9,nextChat:null,
     if(addressees(s).length)return false;
     if(!/\ball\s+(?:aircraft|tankers|copters|helicopters|traffic|stations|units)\b|\beveryone\b|\beverybody\b|\battention\s+all\b/.test(s))return false;
     const res=/\bresume|back\s+to\s+work|\bcontinue\b|press\s+on|clear(?:ed)?\s+to\s+(?:resume|work|continue)/.test(s);
-    const hold=!res&&/\bhold|stand\s*by|suspend|\bstop\b|cease|knock\s*it\s*off|stay\s+(?:clear|out|away)|remain\s+clear|break\s*off|back\s+to\s+(?:the\s+)?orbit/.test(s);
+    const hold=!res&&/\bhold|stand\s*by|suspend|\bstop\b|cease|knock\s*it\s*off|stay\s+(?:clear|out|away|off)|remain\s+clear|break\s*off|back\s+to\s+(?:the\s+)?orbit|emergenc|clear\s+(?:the\s+|this\s+)?(?:frequency|channel)/.test(s);
     if(!hold&&!res)return false;
     const on=S.aircraft.filter(a=>a.onCanvas&&fqOf(a)===freq&&['orbit','maneuvering','on_final'].includes(a.status));
     if(!on.length){addLog('',`No aircraft working on ${flbl(freq)}.`,'sys');return true;}
@@ -4645,6 +4715,225 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     cbRep(this,`IC call with ${this.ac.short} on final`,[['final','cleared (or waved off) the tanker on final'],['ic',('answered Engine '+SC.eng)]],{final:this.tank===true,ic:this.ans!=null},
       [this.tank!==true&&('the tanker on final needed its clearance first — the IC can wait a few seconds ("Engine '+SC.eng+', stand by")'),this.ans==null&&'answer the IC once the tanker is taken care of'],
       `"${cs}, I have your final; clear to drop." Then on CDF A/G 3: "Engine ${SC.eng}, Air Attack 230, copy the spot fire ${SC.across} of ${SC.road}."`);}};
+
+// Sends an aircraft home for good (end of daylight, an emergency). A tanker in
+// the pattern finishes its run first.
+function sendHome(ac,msg){
+  if(!ac||ac.released)return false;
+  ac.released=true;ac.held=false;ac.seqBehind=null;
+  if(msg)cbSay(ac,msg);
+  if(!ac.onCanvas)return true;
+  if(ac.role==='tanker'&&['maneuvering','on_final','dropping','returning'].includes(ac.status))return true;
+  ac.status='returning';ac._critiqued=true;ac.clr=null;ac.targetReady=false;ac.dipPhase=null;ac.cleared=false;
+  S.awaitingQueue=S.awaitingQueue.filter(x=>x!==ac);if(S.awaitingAC===ac){S.awaitingAC=null;hidePrompt();}
+  const b=Math.atan2(ac.pos.z,ac.pos.x);
+  ac.route=[{k:'pt',x:Math.cos(b)*WORLD.spawnR,z:Math.sin(b)*WORLD.spawnR,y:FIRE_TOP+(ac.role==='heli'?300:480),spd:ac.cruise*1.15,cap:420,tmax:240,
+    cb:()=>{ac.onCanvas=false;ac.obj.visible=false;ac.label.style.display='none';ac.status='released';addLog('',`${ac.short} released from the ${SC.name}.`,'sys');}}];
+  return true;
+}
+const RX_ALL=/\ball\s+(?:aircraft|tankers|copters|helicopters|traffic|stations|units)\b|\beveryone\b|\beverybody\b|\battention\s+all\b/;
+
+// 5 — Aircraft emergency. PMS 505 (Dec 2026) p. 94, ATGS actions in an aircraft
+// emergency: it is the top priority; find out the pilot's intentions, clear the
+// airspace and a frequency, jettison the load if feasible, help the aircraft back
+// to base, alert medevac and notify dispatch.
+CB.DEFS.mayday={name:'Aircraft emergency (mayday)',
+  ready(){return S.aircraft.find(a=>a.role==='tanker'&&a.onCanvas&&!a.released&&!isWing(a)&&!a.vlat&&(a.status==='orbit'||a.status==='maneuvering')&&!a._dryRun)||null;},
+  start(ac){this.ac=ac;this.G={ack:false,clear:false,jett:false,notify:false};this.bad=null;this.gone=false;this.asked=false;this.tAll=null;
+    if(ac.status==='maneuvering')cbOrbit(ac);
+    ac.cleared=false;ac.targetReady=false;ac._mayday=true;hidePrompt();
+    S.awaitingQueue=S.awaitingQueue.filter(x=>x!==ac);if(S.awaitingAC===ac)clearAwaiting(ac);
+    cbSay(ac,`Mayday, mayday, mayday. ${SC.atgs}, ${ac.spokenCS}, fire light on the number two engine, full load on board.`);
+    flashLeg(`${ac.short} — MAYDAY, engine fire`,'#8a1a24');
+    setNextStep(`${ac.short} declared an emergency — it is your top priority`);},
+  depart(own){if(this.gone)return;this.gone=true;this.tGone=S.elapsed;const ac=this.ac,cs=ac.spokenCS;
+    cbSay(ac,own?`${cs}, jettisoning now, departing for the airtanker base.`:`${cs}, load's away in the black. Departing for the airtanker base.`);
+    after(2,()=>sendHome(ac,null));},
+  onXmit(s,freq){
+    if(this.over)return false;
+    if(freq==='neu'&&(/mayday|emergenc|engine|jettis|declar/.test(s)||acIndex(this.ac,s)>=0)){
+      if(!this.G.notify){this.G.notify=true;
+        after(1.4,()=>rtx('GRASS VALLEY',`Air Attack 230, Grass Valley copies the emergency on ${this.ac.spokenCS}. We're alerting the airtanker base, crash rescue and medevac.`,'dsp','dispatch','neu'));}
+      return true;}
+    if((freq==='tac'||freq==='rv'||freq==='vhf')&&!addressees(s).length&&RX_ALL.test(s)&&/emergenc|mayday|stay\s+off|clear\s+(?:of\s+)?(?:the\s+|this\s+)?(?:frequency|channel|air\s*tac\w*)|\bhold|stand\s*by|remain\s+clear|stay\s+(?:clear|out|away)|silence|quiet|break\s*off|back\s+to\s+(?:the\s+)?orbit/.test(s)){
+      this.G.clear=true;if(!CB.broadcast(s,freq))addLog('',`All aircraft on ${flbl(freq)} copy.`,'sys');return true;}
+    return false;},
+  onBroadcast(hold){if(!this.over&&hold)this.G.clear=true;},
+  onAC(ac,s,c){
+    if(this.over)return false;
+    const cs=ac.spokenCS;
+    if(ac===this.ac){
+      if(this.gone){cbSay(ac,`${cs}, departing for the base.`);return true;}
+      this.G.ack=true;
+      if(/jettis|salvo|\bdump|punch\s+(?:it|the\s+load)|drop\s+(?:the\s+|your\s+)?load|release\s+(?:the\s+|your\s+)?load|get\s+rid\s+of/.test(s)||(this.asked&&/approv|affirm|cleared|go\s+ahead|in\s+the\s+black/.test(s))){
+        this.G.jett=true;this.depart(false);return true;}
+      if(!this.asked){this.asked=true;
+        cbSay(ac,`${cs}, the fire light's still on. We want to jettison the load and head straight for the airtanker base. Request a clear area to jettison.`);}
+      else cbSay(ac,`${cs}, say where to jettison.`);
+      return true;}
+    if(c.hold||c.abort||/\bstand\s*by|stay\s+(?:out|clear|away)|remain\s+clear|break\s*off|back\s+to\s+(?:the\s+)?orbit/.test(s)){this.G.clear=true;
+      if(ac.role==='tanker'&&(ac.status==='maneuvering'||ac.status==='on_final')){cbOrbit(ac);S.safety.aborts++;cbSay(ac,`${cs} copies, breaking off, back to the orbit.`);return true;}
+      return false;}
+    if(!this.gone&&(c.drop||c.maneuver||c.clear))this.bad=`kept working ${ac.short} while the emergency was in progress`;
+    return false;},
+  tick(){if(this.over)return;
+    if(!this.gone&&S.elapsed-this.t0>55)this.depart(true);
+    const G=this.G;
+    if(this.gone&&G.ack&&G.clear&&G.notify){if(this.tAll==null)this.tAll=S.elapsed;if(S.elapsed-this.tAll>=8){this.grade();return;}}
+    if(S.elapsed-this.t0>150)this.grade();},
+  grade(){const ac=this.ac,cs=ac.spokenCS;if(!this.gone)this.depart(true);
+    cbRep(this,`Emergency — ${ac.short}`,[['ack','acknowledged the mayday and got the pilot\u2019s intentions'],['clear','cleared the airspace and the frequency'],['jett','cleared a jettison in a safe area'],['notify','notified Grass Valley']],this.G,
+      [this.bad,!this.G.ack&&'answer a mayday first and get the pilot\u2019s intentions — the emergency is your top priority (PMS 505 p. 94)',
+       !this.G.clear&&'hold everyone else and keep Air Tactics 4 clear for the emergency',!this.G.jett&&'give it a clear area to jettison (the black, away from people) so it is light for the trip home',
+       !this.G.notify&&'tell Grass Valley so the base, crash rescue and medevac are ready'],
+      `"${cs}, ${SC.atgs}, copy your mayday. Say intentions." — "All aircraft, ${SC.atgs}, emergency in progress. Hold your positions and stay off Air Tactics 4." — "${cs}, cleared to jettison in the black, then direct to the base." — "Grass Valley, Air Attack 230, ${cs} declared an emergency, engine fire, jettisoned and returning to base. Alert crash rescue and medevac."`);}};
+
+// 6 — No radio contact. PMS 505 (Dec 2026) Fire Traffic Area and PMS 520 (Mar
+// 2026): aircraft hold at the 7 NM NOCOM ring until they have two-way contact;
+// with no communication they may not go further. A clearance counts only once it
+// is received and understood (CSAS 3 Cs).
+const NORDO_DEF={id:'t76',callsign:'TANKER 76',short:'T76',sn:'tanker 76',spokenCS:'Tanker 76',role:'tanker',
+  type:'S-2T, Type 3',color:'#C8E07A',capacity:1200,cruise:150,orbitR:1000,orbitAlt:457};
+CB.DEFS.nordo={name:'Aircraft with no radio contact',
+  ready(){return S.aircraft.some(a=>a.id==='t76')?null:{};},
+  start(){const ac=acCreate(NORDO_DEF);S.aircraft.push(ac);this.ac=ac;
+    this.calls=0;this.notified=false;this.contact=false;this.early=false;this.tC=null;
+    ac.spawned=true;const b=compassToTheta(rnd()*360);placeAt(ac,b,WORLD.holdR+700,FIRE_H+1000);
+    ac.onCanvas=true;ac.obj.visible=true;ac.status='waiting_clearance';ac._held7=true;ac._nextCall=1e12;ac.checkInT=null;routeHold(ac);
+    rtx('GRASS VALLEY',`Air Attack 230, Grass Valley. Tanker 76, S-2T, is also assigned to the ${SC.name}. It should be at your 7-mile ring now, on Air Tactics 4.`,'dsp','dispatch','neu');},
+  nudge(){if(S.hints)after(3,()=>addLog('',`No answer from Tanker 76.`,'sys'));},
+  hear(){this.contact=true;const ac=this.ac;ac.checkInT=S.elapsed;ac._nextCall=S.opsElapsed+DIFF.recall;
+    rtx(ac.callsign,`${SC.atgs}, Tanker 76, sorry about that, we had the wrong frequency set. Holding at 7 miles, standing by for clearance.`,'rx','tanker','tac');
+    after(1.6,()=>{if(ac.status==='waiting_clearance')setAwaiting(ac);});},
+  onXmit(s,freq){
+    if(this.over)return false;
+    const named=acIndex(this.ac,s)>=0;
+    if(freq==='neu'&&!this.notified&&(named||/no\s+(?:radio|comm|contact|answer)|nordo|not\s+(?:answering|responding|talking)|can'?t\s+(?:raise|reach|hear|get)|unable\s+to\s+(?:contact|raise|reach)|lost\s+comm/.test(s))){
+      this.notified=true;if(!this.contact)this.tC=S.elapsed+25;
+      after(1.4,()=>rtx('GRASS VALLEY',this.contact?'Air Attack 230, Grass Valley copies.':'Air Attack 230, Grass Valley copies, no radio contact with Tanker 76. We\u2019ll call its base and have it come up on Air Tactics 4.','dsp','dispatch','neu'));
+      return true;}
+    if(!this.contact&&named&&['guard','vhf','rv','tac2'].includes(freq)){this.calls++;if(classify(s).clear)this.early=true;this.nudge();return true;}
+    return false;},
+  onAC(ac,s,c){
+    if(this.over||ac!==this.ac||this.contact)return false;
+    this.calls++;if(c.clear)this.early=true;this.nudge();return true;},
+  tick(){if(this.over)return;const ac=this.ac;
+    if(!this.contact&&this.tC!=null&&S.elapsed>=this.tC)this.hear();
+    if(!this.contact&&!this.notified&&S.elapsed-this.t0>150){
+      rtx('GRASS VALLEY','Air Attack 230, Grass Valley. Tanker 76\u2019s base says it can\u2019t raise you. We gave it Air Tactics 4 again.','dsp','dispatch','neu');this.hear();}
+    if(this.contact&&['orbit','maneuvering','on_final','dropping'].includes(ac.status)){this.grade();return;}
+    if(S.elapsed-this.t0>360)this.grade();},
+  grade(){const ac=this.ac,G={tries:this.calls>=2,notify:this.notified,hold:!this.early,clear:this.contact&&['orbit','maneuvering','on_final','dropping','returning'].includes(ac.status)};
+    cbRep(this,'No radio contact — Tanker 76',[['tries','called it again'],['notify','told Grass Valley there was no contact'],['hold','kept it outside the 7-mile ring until it answered'],['clear','cleared it in once it answered']],G,
+      [!G.tries&&'call again, and try Air Guard, before you decide it can\u2019t hear you',!G.notify&&'tell Grass Valley — dispatch can reach the pilot through its base',
+       this.early&&'it never heard that clearance — with no two-way contact it holds at the 7-mile ring (PMS 520), and a clearance counts only once it is read back (3 Cs)',
+       !G.clear&&'once it answers, give it the full clearance'],
+      `"Tanker 76, ${SC.atgs}, how copy?" No answer: "Tanker 76, Air Attack 230 on Guard, come up Air Tactics 4." Then: "Grass Valley, Air Attack 230, no radio contact with Tanker 76. It\u2019s holding outside 7 miles. Have it come up on Air Tactics 4." Clear it in only after it answers.`);}};
+
+// 7 — Air Attack relief. PMS 505 (Dec 2026) pp. 92–93: order relief ahead of fuel
+// or duty limits, give the incoming ATGS a transition briefing (frequencies,
+// objectives, the fire, resources, hazards), make a positive hand-off — the
+// incoming ATGS takes the fire\u2019s Air Attack callsign — and the outgoing one
+// reports to dispatch.
+CB.DEFS.relief={name:'Air Attack relief (fuel limit)',
+  ready(){return {};},
+  start(){this.G={order:false,freq:false,obj:false,fire:false,res:false,haz:false,hand:false,report:false};this.phase='fuel';this.tA=null;this.nag=false;
+    rtx('AA230 PILOT','Air Attack 230, pilot on intercom. We\u2019re about 30 minutes from bingo fuel.','rx','tanker',null);
+    setNextStep('Your fuel is running low — order relief from Grass Valley');},
+  sendRelief(byYou){this.G.order=byYou;this.phase='enroute';this.tA=S.elapsed+(byYou?60:45);
+    after(1.4,()=>rtx('GRASS VALLEY',byYou?`Air Attack 230, Grass Valley copies. Air Attack 240 is en route to relieve you, about 2 minutes out.`:`Air Attack 230, Grass Valley. Your fuel time is coming up, so we sent Air Attack 240 to relieve you.`,'dsp','dispatch','neu'));},
+  onXmit(s,freq){
+    if(this.over)return false;
+    if(freq==='neu'){
+      if(this.phase==='fuel'&&/relie|relief|replacement|another\s+air\s*attack|second\s+air\s*attack|\bbingo\b|\bfuel\b/.test(s)){this.sendRelief(true);return true;}
+      if(this.phase==='report'&&/depart|leaving|released|relieved|outbound|returning|en\s*route|headed|heading|off\s+(?:the\s+)?(?:fire|incident)|240\s+has/.test(s)){this.G.report=true;
+        after(1.4,()=>rtx('GRASS VALLEY',`Air Attack 230, Grass Valley copies. Air Attack 240 has the ${SC.name}.`,'dsp','dispatch','neu'));
+        after(4,()=>this.grade());return true;}
+      return false;}
+    if(this.phase!=='brief'||!(freq==='tac'||freq==='vhf'))return false;
+    const named=/\b240\b|two\s*forty|2\s*4\s*0/.test(s);
+    if(!named&&addressees(s).length)return false;
+    const brief=/air\s*tac|tactics|victor|122\.?925|a\s*\/?\s*g\b|air\s*to\s*ground|frequenc|objective|priorit|protect|structure|homes|tanker|copter|helicopter|engine|acres|\bhead\b|flank|heel|running|hazard|power\s*line|you\s+have|hand|turn(?:ing)?\s+(?:it\s+)?over|departing|leaving|all\s+yours/.test(s);
+    if(!named&&!brief)return false;
+    const G=this.G;
+    if(/air\s*tac|tactics|victor|122\.?925|a\s*\/?\s*g\b|air\s*to\s*ground|cdf|neu\s*west|frequenc/.test(s))G.freq=true;
+    if(/objective|priorit|protect|structure|homes|keep\s+(?:it|the\s+fire)|hold\s+(?:it|the\s+fire)|contain/.test(s))G.obj=true;
+    if(/acres|\bhead\b|flank|heel|running|spread|behavior|anchor|retardant|\bwind\b/.test(s))G.fire=true;
+    if(/tanker|copter|helicopter|engine|dozer|crews?|aircraft/.test(s))G.res=true;
+    if(RX_HAZ.test(s))G.haz=true;
+    if(/you\s+(?:now\s+)?have\s+(?:the\s+)?(?:fire|incident|air\s*attack|airspace|it|control)|(?:i'?m|we'?re|i\s+am|we\s+are)\s+(?:departing|leaving|released|outbound|off\s+(?:the\s+)?fire)|hand(?:ing)?\s*(?:it\s*)?(?:off|over)|turn(?:ing)?\s+(?:it\s+)?over|you'?re\s+(?:now\s+)?(?:the\s+)?(?:\w+\s+)?(?:air\s*attack|atgs)|it'?s\s+(?:all\s+)?yours/.test(s))G.hand=true;
+    if(G.hand){this.phase='report';
+      after(1.4,()=>rtx('AIR ATTACK 240',`Air Attack 240 has the ${SC.name}. ${SC.atgs}.`,'rx','tanker','tac'));
+      after(3,()=>setNextStep('Report to Grass Valley that Air Attack 240 has the fire and you are departing'));}
+    else after(1.4,()=>rtx('AIR ATTACK 240','Air Attack 240 copies.','rx','tanker','tac'));
+    return true;},
+  tick(){if(this.over)return;const el=S.elapsed-this.t0;
+    if(this.phase==='fuel'){
+      if(el>90&&!this.nag){this.nag=true;rtx('AA230 PILOT','Air Attack 230, pilot. 20 minutes to bingo. Is relief on the way?','rx','tanker',null);}
+      if(el>170)this.sendRelief(false);}
+    if(this.phase==='enroute'&&S.elapsed>=this.tA){this.phase='brief';this.tB=S.elapsed;
+      rtx('AIR ATTACK 240',`${SC.atgs}, Air Attack 240, 12 miles south at ${fmtAlt(AA_ALT+500)}, on Air Tactics 4. Ready for your transition briefing.`,'rx','tanker','tac');
+      setNextStep('Brief Air Attack 240: frequencies, objectives, the fire, resources, hazards — then hand it off');}
+    if(this.phase==='brief'&&S.elapsed-this.tB>200){this.phase='report';rtx('AIR ATTACK 240','Air Attack 230, Air Attack 240, we need to take the fire. Air Attack 240 has it.','rx','tanker','tac');}
+    if(this.phase==='report'&&el>460)this.grade();
+    if(el>520)this.grade();},
+  grade(){const G=this.G;
+    cbRep(this,'Air Attack relief',[['order','ordered relief before the fuel limit'],['freq','briefed the frequencies'],['obj','briefed the objectives'],['fire','briefed the fire'],['res','briefed the resources'],['haz','briefed the hazards'],['hand','made a positive hand-off'],['report','told Grass Valley']],G,
+      [!G.order&&'order your relief from Grass Valley as soon as you know your fuel or duty limit',
+       !(G.freq&&G.obj&&G.fire&&G.res&&G.haz)&&'the transition briefing covers frequencies, objectives, the fire, resources and hazards (PMS 505 pp. 92–93)',
+       !G.hand&&'finish with a positive hand-off so there is never a moment with no one in charge of the air',
+       !G.report&&'tell Grass Valley that 240 has the fire and you are departing'],
+      `"Grass Valley, Air Attack 230, 30 minutes to bingo fuel, request Air Attack relief." Then to 240: "Air Attack 240, ${SC.atgs}. Frequencies: Air Tactics 4 for fixed wing, Rotor Victor for copters, CDF A/G 3 to the IC. Objective: keep it out of the homes on ${SC.road}. The head is running ${dirName((S.wx.dir+180)%360)}, about ${Math.round(fireStats().acres)} acres. Tankers and copters working, Engine ${SC.eng} is the IC. Hazards: the power line along ${SC.road}. You have the fire." Then: "Grass Valley, Air Attack 230, Air Attack 240 has the fire, departing for the base."`);
+    addLog('','In the real world you would depart now. The sim keeps you on the fire so you can keep working it.','sys');}};
+
+// 8 — End of daylight. PMS 505 (Dec 2026) p. 38: daylight runs from 30 minutes
+// before sunrise to 30 minutes after sunset. SEATs and helicopters are limited to
+// those hours; low-level fixed-wing flight within 30 minutes of sunset needs flight
+// crew concurrence and aerial supervision on scene.
+const RX_RELEASE=/releas|return\s+to\s+(?:base|the\s+base|home)|\brtb\b|head(?:ed)?\s+home|go\s+home|cleared\s+to\s+(?:depart|leave)|done\s+for\s+the\s+day|end\s+of\s+(?:daylight|day)|that'?s\s+(?:it|all)\s+for\s+(?:today|tonight)/;
+CB.DEFS.sunset={name:'End of daylight',
+  ready(){return S.aircraft.some(a=>a.onCanvas&&!a.released&&(a.role==='heli'||a.id==='t90'))?{}:null;},
+  start(){this.G={rel:true,concur:false,notify:false};this.dl=S.elapsed+240;this.self=[];this.tAll=0;
+    this.tankers=S.aircraft.some(a=>a.role==='tanker'&&a.id!=='t90'&&a.onCanvas&&!a.released);if(!this.tankers)this.G.concur=true;
+    rtx('GRASS VALLEY','Air Attack 230, Grass Valley, information: official sunset was 26 minutes ago. End of daylight for copters and SEATs is in 4 minutes.','dsp','dispatch','neu');
+    flashLeg('End of daylight for copters and SEATs in 4 minutes','#6a4508');},
+  limited(a){return a.role==='heli'||a.id==='t90';},
+  onXmit(s,freq){
+    if(this.over||freq!=='neu')return false;
+    if(/releas|sunset|daylight|end\s+of\s+(?:the\s+)?day|last\s+(?:load|drop|run)|shut(?:ting)?\s+down|done\s+for\s+the\s+day|night/.test(s)&&!this.G.notify){this.G.notify=true;
+      after(1.4,()=>rtx('GRASS VALLEY','Air Attack 230, Grass Valley copies.','dsp','dispatch','neu'));return true;}
+    return false;},
+  onAC(ac,s,c){
+    if(this.over)return false;const cs=ac.spokenCS;
+    if(this.limited(ac)&&RX_RELEASE.test(s)){sendHome(ac,`${cs}, copy released, headed home. ${cs}.`);return true;}
+    if(ac.role==='tanker'&&!this.limited(ac)&&/concur|comfortable|\bok\s+(?:with|to)|good\s+(?:with|to)|\blight\b|visibility|one\s+more|last\s+(?:load|drop|run)|can\s+you\s+(?:still\s+)?see|sun\s*set|daylight/.test(s)){
+      this.G.concur=true;cbSay(ac,`${cs} concurs. We have the light for one more load, then we\u2019re done for the day.`);return true;}
+    return false;},
+  tick(){if(this.over)return;
+    const G=this.G,left=S.aircraft.some(a=>this.limited(a)&&a.onCanvas&&!a.released);
+    if(!left&&G.concur&&G.notify){if(!this.tAll)this.tAll=S.elapsed;if(S.elapsed-this.tAll>=8){after(Math.max(0,this.dl-S.elapsed),()=>{S.dayOver=true;});this.grade();}return;}
+    if(S.elapsed>=this.dl){S.dayOver=true;
+      S.aircraft.filter(a=>this.limited(a)&&a.onCanvas&&!a.released).forEach((a,i)=>{this.G.rel=false;this.self.push(a.short);
+        after(1.2*i,()=>sendHome(a,`${SC.atgs}, ${a.spokenCS}, that\u2019s end of daylight for us. Departing the fire.`));});
+      this.grade();}},
+  grade(){const G=this.G;
+    cbRep(this,'End of daylight',[['rel','released copters and SEATs by end of daylight'],['concur','got the tanker crews\u2019 concurrence to keep working'],['notify','told Grass Valley']],G,
+      [!G.rel&&`${this.self.join(' and ')} had to leave on their own — release copters and SEATs before end of daylight (sunset plus 30 minutes, PMS 505 p. 38)`,
+       !G.concur&&'low-level flight within 30 minutes of sunset needs the flight crew\u2019s concurrence — ask the tanker pilots before more loads',
+       !G.notify&&'tell Grass Valley who you released and what is still working'],
+      `"Copter 5 Bravo Tango, ${SC.atgs}, end of daylight, you\u2019re released, thanks for the help." — "Tanker 88, ${SC.atgs}, we\u2019re past sunset. Do you concur with another load?" — "Grass Valley, Air Attack 230, copters released for end of daylight. Tankers have one more load."`);}};
+
+// Practice one event at any level: ?cb=mayday, or the Practice event menu
+(function(){
+  const sel=$('cbSel');let want='';
+  try{want=(new URLSearchParams(location.search).get('cb')||'').toLowerCase();}catch(e){}
+  if(!want){try{want=localStorage.getItem('atgsCb')||'';}catch(e){}}
+  if(!CB.DEFS[want])want='';
+  CB.forced=want||null;
+  if(sel){sel.innerHTML='<option value="">None (set by level)</option>'+Object.keys(CB.DEFS).map(k=>`<option value="${k}">${CB.DEFS[k].name}</option>`).join('');
+    sel.value=want;
+    sel.addEventListener('change',()=>{CB.forced=sel.value||null;try{localStorage.setItem('atgsCb',sel.value);}catch(e){}});}
+})();
 </script>
 <script>
 /* ATGS radio trainer — speech-to-text auto-correct layer.
@@ -4726,7 +5015,9 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
     [R('\\btanker\\s+(?:one\\s+eighteen|won\\s+eighteen|one\\s+one\\s+eight|won\\s+won\\s+(?:eight|ate)|1\\s+18|11\\s+8|1\\s+1\\s+8|1:18|118\\s*th|118)\\b'), 'tanker 118', 'Tanker 118'],
     [R('\\btanker\\s+(?:ninety|nine\\s+(?:zero|oh|0)|9\\s+0|90\\s*th|90)\\b'), 'tanker 90', 'Tanker 90'],
     [R('\\btanker\\s+(?:eighty\\s+(?:two|to|too)|eight\\s+two|ate\\s+two|8\\s+2|82\\s*nd|82)\\b'), 'tanker 82', 'Tanker 82'],
-    [R('\\btanker\\s+(88|89|90|82|118)\\s+and\\s+(88|89|90|82|118)\\b'), 'tanker $1 and tanker $2', 'two tankers'],
+    [R('\\btanker\\s+(?:nine\\s+twelve|nine\\s+one\\s+two|9\\s+12|9\\s+1\\s+2|912)\\b'), 'tanker 912', 'Tanker 912'],
+    [R('\\btanker\\s+(?:seventy\\s+six|seven\\s+six|7\\s+6|76)\\b'), 'tanker 76', 'Tanker 76'],
+    [R('\\btanker\\s+(88|89|90|82|118|912|76)\\s+and\\s+(88|89|90|82|118|912|76)\\b'), 'tanker $1 and tanker $2', 'two tankers'],
     [R('\\b' + CPFX + '\\s+(?:5|five|fife)\\s*(?:bt|b\\s+t|bravo\\s+(?:tango|tangle|tangled|tengo|tanko|tank\\s+o|tangoe|tag\\s+o))\\b'), 'copter 5 bravo tango', 'Copter 5 Bravo Tango'],
     [R('\\b(?:five|fife)\\s+bravo\\s+(?:tango|tangle|tengo|tanko)\\b'), '5 bravo tango', 'Copter 5 Bravo Tango'],
     [R('\\bbravo\\s+(?:tangle|tangled|tengo|tanko|tangoe)\\b'), 'bravo tango', 'Bravo Tango'],
@@ -4768,8 +5059,8 @@ CB.DEFS.icfinal={name:'Priority traffic with a tanker on final',
       function(m, g, s){ if(g[1] === 'drop' && g[0] !== 'the' && g[0] !== 'a') return m === 'cleared to drop' ? m : 'cleared to drop';
         return finalCtx(s.replace(m, ' ')) ? 'cleared to drop' : m; }, 'cleared to drop'],
     [R('\\bgo\\s+(?:a\\s+)?round\\b|\\bgo-around\\b|\\bgoaround\\b'), 'go around', 'go around'],
-    [R('\\b(tanker\\s+(?:88|89|90|82|118))\\s+(?:a\\s+)?round\\b(?=\\s*$|\\s+(?:go|around|climb|turn|break|abort|now|you|left|right)\\b)'), '$1 go around', 'go around'],
-    [R('\\b(tanker\\s+(?:88|89|90|82|118))\\s+around\\b(?=\\s*$|\\s+(?:go|around|climb|turn|break|abort|now|you|left|right)\\b)'), '$1 go around', 'go around'],
+    [R('\\b(tanker\\s+(?:88|89|90|82|118|912|76))\\s+(?:a\\s+)?round\\b(?=\\s*$|\\s+(?:go|around|climb|turn|break|abort|now|you|left|right)\\b)'), '$1 go around', 'go around'],
+    [R('\\b(tanker\\s+(?:88|89|90|82|118|912|76))\\s+around\\b(?=\\s*$|\\s+(?:go|around|climb|turn|break|abort|now|you|left|right)\\b)'), '$1 go around', 'go around'],
     [R('\\bclear(?:ed)?\\s+(?:to\\s+|two\\s+|too\\s+|2\\s+)?(?:manure|man\\s+over|man\\s+ever|menu\\s*ver|man\\s+you\\s+ver|man\\s+oover|manoeuvre|maneuvre|maneuvered|maneuvering|maneuvers|manuever|manuver|manouver|maneuver)\\b'), 'cleared to maneuver', 'cleared to maneuver'],
     [R('\\b(?:manoeuvre|maneuvre|manuever|manuver|manouver)\\b'), 'maneuver', 'maneuver'],
     [R('\\b(?:load|loaded|lowed)\\s*(?:in|and|an|n|&)?\\s+(?:return|returned|returns|returning)\\b|\\bloading\\s+return\\b|\\bload\\s*&\\s*return\\b'), 'load and return', 'load and return'],
@@ -6230,6 +6521,8 @@ window.FENCE=FENCE;
    Only write questions the cited source actually says. */
 var QUIZ_CATS = [
   {key:'csas',  name:'CAL FIRE CSAS',               desc:'Standards for Aerial Supervision (March 2025)'},
+  {key:'pms505',name:'NWCG aerial supervision',     desc:'PMS 505 Standards for Aerial Supervision (Dec 2026)'},
+  {key:'pms520',name:'NWCG airspace coordination',  desc:'PMS 520 Standards for Airspace Coordination (Mar 2026): FTA, TFRs, deconfliction'},
   {key:'s373',  name:'Aircraft coordination',       desc:'S-373 Unit 6: separation, altimeters, scripts'},
   {key:'pms515',name:'Fire UAS standards',          desc:'NWCG PMS 515 (Feb 2019): FTA, separation, UAS ops'},
   {key:'terms', name:'Aeronautical terms',          desc:'FAA Pilot/Controller Glossary and PHAK glossary'},
@@ -6249,7 +6542,9 @@ var SRC = {
   cfOV:  {doc:'CAL FIRE Aviation Program, OV-10', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-ov10'},
   cf70:  {doc:'CAL FIRE Aviation Program, S-70i', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-s-70'},
   cfUH:  {doc:'CAL FIRE Aviation Program, UH-1H', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-uh-1h'},
-  csas:  {doc:'CAL FIRE Standards for Aerial Supervision (CSAS), March 1, 2025'}
+  csas:  {doc:'CAL FIRE Standards for Aerial Supervision (CSAS), March 1, 2025'},
+  p505:  {doc:'NWCG Standards for Aerial Supervision, PMS 505 (Dec 2026)', url:'https://www.nwcg.gov/publications/pms505'},
+  p520:  {doc:'NWCG Standards for Airspace Coordination, PMS 520 (Mar 2026)', url:'https://www.nwcg.gov/publications/pms520'}
 };
 // named QSRC, not S: the trainer's own state object is already called S
 function QSRC(k, loc){ var s = SRC[k], o = {doc:s.doc, loc:loc || ''}; if(s.url) o.url = s.url; return o; }
@@ -6257,37 +6552,37 @@ function QSRC(k, loc){ var s = SRC[k], o = {doc:s.doc, loc:loc || ''}; if(s.url)
 var QUIZ_BANK = [
   /* ── CAL FIRE CSAS (March 1, 2025) ─ page numbers are the printed page numbers ── */
   {id:'csas-shall', cat:'csas', q:'In the CSAS, what do "shall" and "will" mean?',
-   choices:['Compliance is mandatory under all circumstances except responding to an in-flight emergency','Compliance is expected in most cases, but some circumstances may preclude it','Compliance is encouraged but not required','Compliance is required only on extended attack incidents'], answer:0,
+   choices:['Compliance is mandatory in all circumstances except responding to an in-flight emergency','Compliance is expected in most cases, but some circumstances may preclude it','Compliance is encouraged but not required, and is left to the pilot’s judgment','Compliance is mandatory, but only on extended attack incidents with an ASM assigned'], answer:0,
    explain:'Shall / Will: compliance is mandatory under all circumstances except for responding to an in-flight emergency. "Should" is expected in most cases; "may" is encouraged but not required.', src:QSRC('csas','Standard Definitions, p. 2')},
   {id:'csas-night', cat:'csas', q:'How does CAL FIRE define nighttime?',
-   choices:['30 minutes after sunset until 30 minutes before sunrise','Sunset until sunrise','1 hour after sunset until 1 hour before sunrise','Civil twilight end until civil twilight start'], answer:0,
+   choices:['30 minutes after sunset until 30 minutes before sunrise','From official sunset until official sunrise at the incident','1 hour after sunset until 1 hour prior to sunrise','End of evening civil twilight until start of morning civil twilight'], answer:0,
    explain:'CAL FIRE defines nighttime as 30 minutes after sunset until 30 minutes prior to sunrise (Policy 8308).', src:QSRC('csas','Glossary, p. 2')},
   {id:'csas-fta-def', cat:'csas', q:'Per the CSAS glossary, what is the Fire Traffic Area (FTA)?',
-   choices:['A communication and deconfliction protocol for firefighting agencies using aerial resources','A legal airspace restriction established by the FAA','Special use airspace charted on sectional charts','The area covered by the incident TFR'], answer:0,
+   choices:['A communication and deconfliction protocol for firefighting agencies using aerial resources','A legal airspace restriction the FAA establishes over every wildland incident with aircraft assigned','Special use airspace charted on sectional charts around each air attack base','The area covered by the incident TFR, out to the 12 nm initial contact ring'], answer:0,
    explain:'The FTA is a communication and deconfliction protocol. It should not be confused with a TFR, which is a legal restriction established by the FAA.', src:QSRC('csas','Glossary, p. 2')},
   {id:'csas-atgs-ia', cat:'csas', q:'In ICS, who does the ATGS work for on initial attack?',
-   choices:['The Incident Commander','The Air Operations Branch Director','The Operations Section Chief','The Emergency Command Center'], answer:0,
+   choices:['The Incident Commander (IC)','The Air Operations Branch Director','The Operations Section Chief','The local Command Center'], answer:0,
    explain:'The ATGS works for the IC on initial attack, and for the OSC, AOBD or operational designee on extended attack.', src:QSRC('csas','Ch. 1, ATGS, p. 4')},
   {id:'csas-asm-c', cat:'csas', q:'What is the CAL FIRE ASM designator?',
-   choices:['Charlie','Bravo','Kilo','Alpha'], answer:0,
+   choices:['Charlie','Bravo','Kilo','November'], answer:0,
    explain:'ASM designators: State of Alaska Alpha, Forest Service Bravo, CAL FIRE Charlie, BLM Kilo (e.g. "Charlie-5").', src:QSRC('csas','Ch. 1, ASM, p. 6; Air Resource Identifiers, p. 20')},
   {id:'csas-aits', cat:'csas', q:'Initial Air Tactical Supervisor (AITS) candidates must have been a qualified primary ATGS for how long?',
    choices:['Two years','One year','Three years','Five years'], answer:0,
    explain:'AITS initial candidates must be qualified as a primary ATGS for two years.', src:QSRC('csas','Ch. 1, ASM, p. 6')},
   {id:'csas-rt378', cat:'csas', q:'To stay current, CAL FIRE ATGS and HLCOs must complete Aerial Supervision Refresher Training (RT-378) how often?',
-   choices:['Once every three years','Every year','Once every two years','Once every five years'], answer:0,
+   choices:['Once every three years','Once each calendar year','Once every two years','Once every eighteen months'], answer:0,
    explain:'All CAL FIRE ATGS and HLCOs must attend and successfully complete RT-378 once every three years.', src:QSRC('csas','Ch. 2, ATGS / HLCO Currency, p. 14')},
   {id:'csas-seat-day', cat:'csas', q:'When may Single Engine Airtankers (SEATs) be airborne?',
-   choices:['Only during daylight hours, 30 minutes before sunrise to 30 minutes after sunset','Any time with aerial supervision on scene','Until 1 hour after sunset when empty','Only from sunrise to sunset'], answer:0,
+   choices:['Only in daylight hours: 30 minutes before sunrise to 30 minutes after sunset','Any time, day or night, as long as aerial supervision is on scene','Until 1 hour after sunset, provided the SEAT is empty and returning to base','Only from official sunrise to official sunset, with no allowance for twilight'], answer:0,
    explain:'SEATs shall not be airborne before or after daylight hours. Daylight hours are 30 minutes prior to sunrise until 30 minutes after sunset.', src:QSRC('csas','Ch. 3, Low Light Conditions, p. 16')},
   {id:'csas-lowlevel-cease', cat:'csas', q:'When must low-level tactical operations cease?',
-   choices:['30 minutes after sunset','At sunset','15 minutes after sunset','1 hour after sunset'], answer:0,
+   choices:['30 minutes after sunset','At official sunset','15 minutes after sunset','1 hour after sunset'], answer:0,
    explain:'Low level tactical operations must cease 30 minutes after sunset; airtankers should be empty or on the ground by then.', src:QSRC('csas','Ch. 3, Low Light Tactical Operations, p. 16')},
   {id:'csas-night-hlco', cat:'csas', q:'A night HLCO shall be assigned to any incident where:',
-   choices:['3 or more aircraft are conducting low-level operations (500 ft AGL and below) in the same working area','Any helicopter is flying after sunset','2 or more helicopters are assigned','Structures are threatened'], answer:0,
+   choices:['3 or more aircraft conduct low-level operations (500 ft AGL and below) in the same working area','Any helicopter is flying after sunset, regardless of how many aircraft are assigned','2 or more helicopters are conducting low-level operations (below 1,000 ft AGL) in the same area','Structures are threatened and any aircraft is working the incident after sunset'], answer:0,
    explain:'Night HLCO shall be assigned where three or more aircraft are conducting low-level operations (500 ft AGL and below) in the same working area.', src:QSRC('csas','Ch. 3, Night Aerial Supervision, p. 17')},
   {id:'csas-tower', cat:'csas', q:'How should a CAL FIRE aviation ground facility be referred to on the radio?',
-   choices:['As a "base", preceded by its location, e.g. "Redding Air Attack Base"','As "Tower", e.g. "Redding Tower"','As "Ops"','By its FAA airport identifier'], answer:0,
+   choices:['As a "base", preceded by its location, e.g. "Redding Air Attack Base"','As "Tower", preceded by its location, e.g. "Redding Tower"','As "Ops", preceded by the unit identifier, e.g. "Shasta-Trinity Ops"','By its FAA three-letter airport identifier, e.g. "RDD"'], answer:0,
    explain:'Use of the term "Tower" for CAL FIRE facilities is not authorized; each facility is a "base" preceded by location.', src:QSRC('csas','Ch. 3, Communications Guidelines, p. 18')},
   {id:'csas-122925', cat:'csas', q:'What is the Primary Backup Air-to-Air frequency, which must be monitored by all incident aircraft?',
    choices:['122.925 VHF-AM','122.750 VHF-AM','168.625 VHF-FM','123.975 VHF-AM'], answer:0,
@@ -6296,10 +6591,10 @@ var QUIZ_BANK = [
    choices:['122.750 VHF-AM','122.925 VHF-AM','168.625 VHF-FM','Rotor Victor'], answer:0,
    explain:'Alternate Backup Air to Air is VHF-AM 122.750, used when all other primary frequencies are unavailable.', src:QSRC('csas','Ch. 3, Air-to-Air Communications, p. 19')},
   {id:'csas-airguard', cat:'csas', q:'What is the interagency Air Guard emergency frequency?',
-   choices:['168.625 VHF-FM, transmit tone 110.9','122.925 VHF-AM','121.5 VHF-AM','168.050 VHF-FM, tone 100.0'], answer:0,
+   choices:['168.625 VHF-FM, transmit tone 110.9','122.925 VHF-AM, no transmit tone','121.500 VHF-AM, no tone required','168.050 VHF-FM, transmit tone 100.0'], answer:0,
    explain:'Air Guard is VHF-FM 168.625 (TX tone 110.9), the interagency emergency frequency.', src:QSRC('csas','Ch. 3, Air Guard, p. 19')},
   {id:'csas-fm-fail', cat:'csas', q:'Your VHF-FM system fails. What does the CSAS say to do?',
-   choices:['Report the problem to other aircraft and dispatch (if able) on VHF-AM, and return to base','Continue the mission using only VHF-AM','Squawk 7600 and orbit the incident','Switch to Air Guard and continue'], answer:0,
+   choices:['Report it to other aircraft and dispatch (if able) on VHF-AM, then return to base','Continue the mission using only VHF-AM, and report the failure at the end of shift','Squawk 7600, orbit the incident, and relay traffic through another aircraft','Switch to Air Guard, advise dispatch, and continue as the aerial supervisor'], answer:0,
    explain:'VHF-FM system failure: report the problem to other aircraft and dispatch (if able) on the VHF-AM system and return to base.', src:QSRC('csas','Ch. 3, In-Flight Communications Failure, p. 20')},
   {id:'csas-fta-radius', cat:'csas', q:'What is the radius of the FTA?',
    choices:['5 nautical miles','7 nautical miles','12 nautical miles','3 nautical miles'], answer:0,
@@ -6308,25 +6603,25 @@ var QUIZ_BANK = [
    choices:['170 KIAS or less','200 KIAS or less','150 KIAS or less','250 KIAS or less'], answer:0,
    explain:'While inside the 7 nm NOCOM ring aircraft will orbit at assigned altitude and fly at 170 KIAS or less.', src:QSRC('csas','Ch. 3, Incident Airspace; the FTA, p. 23')},
   {id:'csas-3cs', cat:'csas', q:'What are the three Cs of initial contact?',
-   choices:['Communication, Clearance, Comply','Call, Confirm, Clear','Contact, Coordinate, Continue','Communicate, Climb, Clear'], answer:0,
+   choices:['Communication, Clearance, Comply','Contact, Confirmation, Clearance','Contact, Coordination, Continue','Coordination, Climb, Clearance'], answer:0,
    explain:'Communication with the controlling aerial supervisor, Clearance to proceed past the NOCOM ring, and Comply with the clearance (or hold outside 7 nm).', src:QSRC('csas','Ch. 3, Incident Airspace; the FTA, p. 23')},
   {id:'csas-first-scene', cat:'csas', q:'If aerial supervision is not at scene, who establishes the FTA protocol?',
-   choices:['The first aircraft at scene','Dispatch','The Incident Commander','The FAA'], answer:0,
+   choices:['The first aircraft at scene','The dispatching Command Center','The Incident Commander on scene','The FAA’s controlling ARTCC'], answer:0,
    explain:'All wildland incidents have an FTA. If aerial supervision is not at scene, the first aircraft at scene will establish the FTA protocol.', src:QSRC('csas','Ch. 3, Incident Airspace; the FTA, p. 22')},
   {id:'csas-tfr-radius', cat:'csas', q:'What is the suggested lateral radius for a wildfire TFR?',
    choices:['7 nm from the center point','5 nm from the center point','12 nm from the center point','20 nm from the center point'], answer:0,
    explain:'The suggested radius for a TFR is 7 nm from the center point. TFRs reaching 20 nm require a special frequency from the FAA.', src:QSRC('csas','Ch. 3, TFR Lateral Dimensions, p. 25')},
   {id:'csas-tfr-vert', cat:'csas', q:'What is the suggested vertical guideline for an incident TFR?',
-   choices:['2,000 ft above the highest flying incident aircraft','1,000 ft above the ATGS','500 ft above the highest terrain','10,000 ft MSL'], answer:0,
+   choices:['2,000 ft above the highest flying incident aircraft','1,000 ft above the ATGS’s assigned orbit altitude','500 ft above the highest terrain within the 7 nm radius','A fixed 10,000 ft MSL regardless of terrain or aircraft'], answer:0,
    explain:'The suggested guideline is 2,000 ft above the highest flying incident aircraft, generally about 4,500 ft above terrain.', src:QSRC('csas','Ch. 3, TFR Vertical Dimensions, p. 25')},
   {id:'csas-91137', cat:'csas', q:'Which paragraph of FAR 91.137 is the most requested TFR for wildfire?',
-   choices:['91.137 (a)(2)','91.137 (a)(1)','91.137 (a)(3)','91.145'], answer:0,
+   choices:['91.137 (a)(2)','91.137 (a)(1)','91.137 (a)(3)','91.145 (a)(1)'], answer:0,
    explain:'The most requested TFR for wildfire is 91.137 (a)(2).', src:QSRC('csas','Ch. 3, Proper Identification of TFR Part 91.137 Paragraph, p. 25')},
   {id:'csas-passthru', cat:'csas', q:'A nonparticipating pilot asks to pass through your TFR. What are the ATGS’s options?',
-   choices:['Release the TFR through ordering channels, or advise the pilot to keep flying around it','Clear the pilot through at an assigned altitude','Waive 14 CFR 91.137 for that flight','Clear the pilot through if the IC agrees'], answer:0,
+   choices:['Release the TFR through ordering channels, or advise the pilot to fly around it','Clear the pilot through at an assigned altitude, then advise dispatch','Waive 14 CFR 91.137 for that flight and log it with the ARTCC','Clear the pilot through at an altitude above all incident aircraft once the IC agrees'], answer:0,
    explain:'ATGS, ASM and HLCO have no legal authority to waive 14 CFR 91.137. Their only options are to release the TFR or advise the requestor to fly around it.', src:QSRC('csas','Ch. 3, TFR Part 91.137 note, p. 25')},
   {id:'csas-intruder', cat:'csas', q:'An intruder is in the TFR and you cannot make radio contact. What should you do?',
-   choices:['Do not drive, guide or force it out; monitor it, keep incident aircraft clear, and report it to dispatch','Have an incident aircraft escort it out of the area','Fly alongside and rock your wings','Continue operations and file a SAFECOM afterward'], answer:0,
+   choices:['Don’t drive, guide or force it out; monitor it, keep incident aircraft clear, and report it to dispatch','Have an incident aircraft escort it out of the area, then report its tail number to dispatch','Fly alongside and rock your wings, then lead it out of the TFR on the shortest route','Continue operations at normal spacing, note its position, and file a SAFECOM afterward'], answer:0,
    explain:'Do not attempt to drive, guide or force the intruder from the area. Monitor it, keep incident aircraft clear (even suspend operations), and report it to dispatch to contact the ARTCC.', src:QSRC('csas','Ch. 3, Airspace Conflicts and Intrusions Inside a TFR, p. 26')},
   {id:'csas-1255', cat:'csas', q:'What transponder code do incident aircraft use unless ATC assigns another?',
    choices:['1255','1200','7600','4000'], answer:0,
@@ -6341,64 +6636,64 @@ var QUIZ_BANK = [
    choices:['9,400 gallons','4,000 gallons','6,000 gallons','12,000 gallons'], answer:0,
    explain:'Table 2 lists the DC-10 VLAT at 9,400 gallons, 380 knots, with 3 constant flow tanks.', src:QSRC('csas','Ch. 4, Table 2 Airtanker Classification, p. 30')},
   {id:'csas-maffs', cat:'csas', q:'How does a MAFFS C-130 deliver retardant?',
-   choices:['3,000 gallons through a pressurized system and one 18-inch nozzle','4,000 gallons through a constant flow tank','3,000 gallons through 5 valves','1,200 gallons through a single door'], answer:0,
+   choices:['3,000 gallons through a pressurized system and one 18-inch nozzle','4,000 gallons through a computer-controlled constant flow tank','3,000 gallons through a gravity tank with five sequenced doors','2,000 gallons through a pressurized system and two 12-inch nozzles'], answer:0,
    explain:'MAFFS C-130s use a pressurized system to discharge 3,000 gallons through one 18-inch nozzle. The line is about 70% as wide as other LAT systems but more continuous.', src:QSRC('csas','Ch. 4, Airtanker Retardant Delivery Systems, p. 31')},
   {id:'csas-scn3-calls', cat:'csas', q:'Inbound with no aircraft on scene (Scenario 3), where do you make your 12- and 7-mile blind calls?',
-   choices:['Primary assigned VHF-FM air-to-air, 122.925 VHF-AM, and the assigned VHF-AM Rotor Victor','Air Guard only','The air-to-ground frequency only','122.750 VHF-AM and Air Guard'], answer:0,
+   choices:['Primary assigned VHF-FM air-to-air, 122.925 VHF-AM, and assigned VHF-AM Rotor Victor','Air Guard 168.625 and the assigned air-to-ground, then 122.750 VHF-AM','The assigned air-to-ground frequency only, so the IC hears your position','122.750 VHF-AM, Air Guard, and the assigned VHF-FM command repeater'], answer:0,
    explain:'Scenario 3: give 12-mile and 7-mile calls in the blind on the primary assigned VHF-FM air-to-air, 122.925 VHF-AM, and assigned VHF-AM Rotor Victor.', src:QSRC('csas','Ch. 6, FTA Entry, Scenario 3, p. 38')},
   {id:'csas-scn3-alt', cat:'csas', q:'In Scenario 3, after verifying with the IC that no other aircraft are on scene, you proceed to the incident at:',
-   choices:['At least 2,500 ft AGL, watching for other aircraft','500 ft AGL','1,500 ft AGL','The FTA clearance altitude given by dispatch'], answer:0,
+   choices:['At least 2,500 ft AGL, watching for other aircraft','500 ft AGL, so you stay under any inbound airtankers','1,500 ft AGL, the standard airtanker orbit altitude','The FTA clearance altitude that dispatch gives you'], answer:0,
    explain:'Proceed to the incident. Maintain at least 2,500 ft AGL and watch for other aircraft.', src:QSRC('csas','Ch. 6, FTA Entry, Scenario 3, p. 39')},
   {id:'csas-orbit', cat:'csas', q:'How does a fixed-wing ATGS enter the incident airspace?',
-   choices:['Right-hand orbit at 2,500 ft AGL unless smoke or terrain dictate otherwise','Left-hand orbit at 2,500 ft AGL','Right-hand orbit at 1,500 ft AGL','Left-hand orbit at 3,500 ft AGL'], answer:0,
+   choices:['Right-hand orbit at 2,500 ft AGL unless the situation dictates otherwise','Left-hand orbit at 2,500 ft AGL unless the IC directs otherwise','Right-hand orbit at 1,500 ft AGL unless visibility requires a climb','Left-hand orbit at 3,500 ft AGL unless winds or turbulence dictate otherwise'], answer:0,
    explain:'ATGS fixed-wing enter in a right-hand orbit at 2,500 ft AGL unless the situation dictates otherwise. LPILs/ASMs enter in a left orbit.', src:QSRC('csas','Ch. 6, Entering Incident Airspace, p. 39')},
   {id:'csas-fc106', cat:'csas', q:'Is a resource order or Aircraft Dispatch Form (FC-106) a clearance into the incident TFR?',
-   choices:['No; clearance comes from the on-scene aerial supervisor or official in charge','Yes, once the aircraft is assigned','Yes, if the TFR frequency is listed on it','Only for airtankers'], answer:0,
+   choices:['No; clearance comes from the on-scene aerial supervisor or official in charge','Yes; once assigned on the order, the aircraft may proceed in at its briefed altitude','Yes, if the TFR frequencies and altitude are listed on the form','Only for airtankers; helicopters need clearance from the helibase'], answer:0,
    explain:'A Resource Order or FC-106 is not a clearance into a TFR. All assigned aircraft must obtain clearance from the on scene aerial supervisor or official in charge.', src:QSRC('csas','Ch. 6, TFR Entry Procedures, p. 39')},
   {id:'csas-initial-brief', cat:'csas', q:'What does the Initial Briefing (clearance to enter) contain?',
-   choices:['Altimeter, assigned altitude, ATGS altitude, other aircraft, hazards','Target, coverage level, drop type, hazards, exit','Start, line, end, instructions','Frequency, heading, speed, altitude'], answer:0,
+   choices:['Altimeter, assigned altitude, ATGS altitude, other aircraft, hazards','Target location, coverage level, drop type, hazards, FTA exit instructions','Drop evaluation (start, line, end), then load instructions','Frequencies, heading, airspeed, assigned altitude, hazards'], answer:0,
    explain:'Initial Briefing: altimeter, assigned altitude, ATGS altitude, other aircraft, hazards. Example: "altimeter 29.92, you’re cleared in at 3,000, Air Attack is at 4,000, no other aircraft, powerlines are your hazards."', src:QSRC('csas','Ch. 6, Standard Briefings, p. 40')},
   {id:'csas-target-desc', cat:'csas', q:'A standard target description includes:',
-   choices:['Target location, coverage level/portion of load, drop objective/type, hazards, FTA exit instructions','Altimeter, assigned altitude, ATGS altitude, other aircraft, hazards','Start, line, end','Consider load, maintain visual, communicate'], answer:0,
+   choices:['Location, coverage level/portion of load, drop objective/type, hazards, FTA exit instructions','Altimeter, assigned altitude, ATGS altitude, other aircraft, hazards and exit route','Drop evaluation (start, line, end), load status, and return, hold or release instructions','Target location, wind direction and speed, drop height, airspeed, and FTA exit heading'], answer:0,
    explain:'Target description: location, coverage level/portion of load, drop objectives/type of drop, hazards, and FTA exit instructions.', src:QSRC('csas','Ch. 6, Tactical Briefing, p. 40')},
   {id:'csas-datum', cat:'csas', q:'What datum and coordinate format does aviation GPS equipment use by standard?',
-   choices:['WGS 84 and decimal minutes','NAD 27 and degrees, minutes, seconds','NAD 83 and decimal degrees','WGS 84 and UTM'], answer:0,
+   choices:['WGS 84 and decimal minutes','NAD 27 and degrees, minutes, seconds','NAD 83 and decimal degrees','WGS 84 and UTM coordinates'], answer:0,
    explain:'Aviation GPS is WGS 84 and decimal minutes, while many ground units default to NAD 27 and degrees, minutes, seconds. Confirm target locations with ground personnel.', src:QSRC('csas','Ch. 6, Describing Target Location, p. 41')},
   {id:'csas-legs', cat:'csas', q:'Which airtanker legs must the ATGS visually observe and acknowledge?',
-   choices:['Downwind, base and final','Final only','Base and final','Downwind and final'], answer:0,
+   choices:['Downwind, base and final','Crosswind, base and final','Initial, base and final','Downwind and final only'], answer:0,
    explain:'The ATGS is required to clear airtankers to maneuver and to drop, and shall visually observe and acknowledge downwind, base and final. A verbal acknowledgment is required on final.', src:QSRC('csas','Ch. 6, Clearance to Maneuver, p. 42')},
   {id:'csas-goaround', cat:'csas', q:'If the aerial supervisor does not affirm the final or call "clear to drop", the airtanker:',
-   choices:['Shall go around','May drop if the line is clear','Holds on final until cleared','Jettisons the load'], answer:0,
+   choices:['Shall perform a go around','May drop if the line is clear','Holds on final until cleared','Jettisons the load and exits'], answer:0,
    explain:'If the aerial supervisor does not affirm the final or call clear to drop, a go around shall be done. Anyone may call a go around at any time.', src:QSRC('csas','Ch. 6, Definitions, p. 42')},
   {id:'csas-two-maneuver', cat:'csas', q:'Without a lead plane or ASM, how many airtankers may be cleared to maneuver at the same time on a CAL FIRE incident?',
-   choices:['No more than two','One','Three','As many as visibility allows'], answer:0,
+   choices:['No more than two at a time','Just one at any given time','No more than three at a time','As many as spacing allows'], answer:0,
    explain:'No more than two aircraft shall be cleared to maneuver simultaneously in the absence of a lead plane/ASM. The trailing aircraft is responsible for separation.', src:QSRC('csas','Ch. 6, Multiple Airtankers at Maneuvering Altitude, p. 43')},
   {id:'csas-trailing', cat:'csas', q:'With two airtankers cleared to maneuver, who is responsible for separation between them?',
-   choices:['The trailing aircraft','The lead aircraft','The ATGS','Both pilots equally'], answer:0,
+   choices:['The trailing aircraft','The #1 (leading) aircraft','The aerial supervisor','Both pilots equally'], answer:0,
    explain:'The trailing aircraft is responsible for separation from the aircraft it is following. The #1 tanker has the right of way.', src:QSRC('csas','Ch. 6, Multiple Airtankers at Maneuvering Altitude, p. 43')},
   {id:'csas-drop-eval', cat:'csas', q:'The drop evaluation in the Departure Briefing covers:',
-   choices:['Start, line, end','Coverage, length, width','Hit, miss, adjust','Altitude, speed, heading'], answer:0,
+   choices:['Start, line and end','Coverage, length, width','Hit, miss, adjust','Altitude, speed, heading'], answer:0,
    explain:'Departure Briefing: drop evaluation (start, line, end), then instructions (load and return/hold/release, location, special instructions).', src:QSRC('csas','Ch. 6, Departure Briefing, p. 44')},
   {id:'csas-vert-sep', cat:'csas', q:'What is the minimum vertical separation for missions in the same airspace?',
    choices:['500 ft minimum, 1,000 ft preferred','1,000 ft minimum, 2,000 ft preferred','300 ft minimum, 500 ft preferred','No minimum if pilots have visual contact'], answer:0,
    explain:'500 feet is the minimum vertical separation for missions in the same airspace; 1,000 feet is preferred whenever possible.', src:QSRC('csas','Ch. 6, Vertical Separation, p. 45')},
   {id:'csas-helo-ceiling', cat:'csas', q:'How should you assign helicopters their altitude?',
-   choices:['A hard ceiling, such as at or below 4,500 ft; never "500 ft AGL" or "low level"','"Low level" so they stay under the tankers','500 ft AGL','The same altitude as the airtanker orbit'], answer:0,
+   choices:['A hard ceiling (e.g. at or below 4,500 ft); never "500 ft AGL" or "low level"','"Low level", so they stay well under the airtanker orbit and drops','"500 ft AGL", with airtankers kept above 1,000 ft AGL to deconflict','The same altitude as the airtanker orbit, offset by direction of turn'], answer:0,
    explain:'Assign helicopters a hard ceiling (i.e. at or below 4,500’). Do NOT assign them 500’ AGL or "low level".', src:QSRC('csas','Ch. 6, Vertical Separation, p. 45')},
   {id:'csas-stacking', cat:'csas', q:'Is vertical stacking of airtankers allowed?',
-   choices:['No; it is prohibited, use an orbit altitude racetrack pattern','Yes, with 500 ft between tankers','Yes, with 1,000 ft between tankers','Only with a lead plane on scene'], answer:0,
+   choices:['No; it is prohibited, use an orbit altitude racetrack pattern','Yes, with at least 500 ft of vertical separation between tankers','Yes, with 1,000 ft between tankers in the same left-hand orbit','Only with a lead plane or ASM on scene to sequence the stack'], answer:0,
    explain:'Vertical stacking of airtankers is prohibited. Utilize an orbit altitude racetrack pattern.', src:QSRC('csas','Ch. 6, Vertical Separation, p. 45')},
   {id:'csas-tanker-orbit', cat:'csas', q:'Per CSAS Table 4, what is the standard airtanker orbit?',
    choices:['1,500 ft AGL, left-hand pattern','2,500 ft AGL, right-hand pattern','1,000 ft AGL, right-hand pattern','3,500 ft AGL, left-hand pattern'], answer:0,
    explain:'Table 4: airtanker orbit 1,500 ft AGL, left pattern. ATGS fixed-wing is 2,500 ft AGL, right pattern.', src:QSRC('csas','Ch. 6, Table 4 Standard Operational Altitudes, p. 46')},
   {id:'csas-seat-min', cat:'csas', q:'What is the minimum maneuvering height for SEATs in Table 4?',
-   choices:['60 ft AGL','150 ft AGL','100 ft AGL','200 ft AGL'], answer:0,
+   choices:['60 ft AGL','150 ft AGL','50 ft AGL','200 ft AGL'], answer:0,
    explain:'Airtanker maneuvering is 150 to 1,000 ft AGL, with a minimum of 60 ft AGL for SEATs.', src:QSRC('csas','Ch. 6, Table 4 footnote, p. 46')},
   {id:'csas-unrestricted', cat:'csas', q:'What does "cleared unrestricted" tell a helicopter?',
-   choices:['Active sequencing has stopped, so no need to call for clearance at the checkpoint; altitude restrictions still apply','It may climb to any altitude','It is cleared into the FTA','It is cleared to any target'], answer:0,
+   choices:['Active sequencing has stopped, no checkpoint calls needed; altitude restrictions still apply','Altitude restrictions are lifted, so it may climb or descend at will; checkpoint calls continue','It is cleared into the FTA/TFR and should call again when at the checkpoint','It is cleared to drop on any target in its assigned division without further calls'], answer:0,
    explain:'"Cleared unrestricted" means active sequencing has stopped and there is no longer a need to call at the checkpoint. Aircraft shall maintain established altitude restrictions. "Cleared in" is the clearance to enter the FTA/TFR.', src:QSRC('csas','Ch. 6, Helicopter Routing Clearances, p. 47')},
   {id:'csas-ip-hold', cat:'csas', q:'If directed to hold at an Initial Point (IP), how should an airtanker hold?',
-   choices:['In an orbit centered on the IP in left-hand turns','In right-hand turns 2 miles east of the IP','At the 12 nm ring until called','Racetrack pattern over the fire'], answer:0,
+   choices:['In an orbit centered on the IP in left-hand turns','In right-hand turns in an orbit 2 miles east of the IP','In a racetrack at the 12 nm ring until called in','In a left-hand racetrack pattern directly over the fire'], answer:0,
    explain:'Pilots call aerial supervision 12 miles from the IP and hold outside 7 until cleared. If directed to hold at an IP, airtankers hold in an orbit centered on the IP in left-hand turns.', src:QSRC('csas','Ch. 6, Initial Points, p. 48')},
 
   /* ── PMS 515 (Feb 2019) ─────────────────────────────────────────── */
@@ -6406,19 +6701,19 @@ var QUIZ_BANK = [
    choices:['12 nautical miles','7 nautical miles','5 nautical miles','20 nautical miles'], answer:0,
    explain:'At or before 12 nm, inbound aircraft contact the ATGS or appropriate aerial resource for permission to proceed.', src:QSRC('p515','Ch. 5 Airspace Coordination, p. 9')},
   {id:'p515-nocom', cat:'pms515', q:'The No Communication (NOCOM) ring is a ring 7 nm from the incident. What does it mean for an inbound aircraft?',
-   choices:['It should not be crossed without first establishing communications with aerial supervision','It is where tankers enter the orbit','It marks the edge of the TFR','It is where aircraft switch to Air Guard'], answer:0,
+   choices:['Do not cross it without first establishing communications with aerial supervision','It is where airtankers descend and enter the left-hand orbit over the fire','It marks the lateral edge of the TFR, which may not be crossed without an FAA waiver','It is where aircraft switch to Air Guard and squawk 1255 before proceeding'], answer:0,
    explain:'The 7 nm NOCOM ring should not be crossed by inbound aircraft without first establishing communications with the appropriate aerial supervision resource.', src:QSRC('p515','Ch. 5 Airspace Coordination, p. 9')},
   {id:'p515-3cs', cat:'pms515', q:'What are the Three Cs of initial contact?',
-   choices:['Communication, Clearance, Comply','Call sign, Clearance, Course','Contact, Confirm, Clear','Communication, Coordination, Control'], answer:0,
+   choices:['Communication, Clearance, Comply','Call sign, Clearance, Course','Contact, Confirmation, Clearance','Communication, Coordination, Control'], answer:0,
    explain:'Establish communications with aerial supervision, receive clearance before proceeding, and comply with that clearance.', src:QSRC('p515','Ch. 5 Airspace Coordination, p. 9')},
   {id:'p515-hold', cat:'pms515', q:'An inbound aircraft has not yet received a clearance it understands. Per the Three Cs, what does it do?',
-   choices:['Holds outside the NOCOM ring (or on the ground) until the clearance is received and understood','Proceeds to the orbit at 2,500 AGL','Enters the FTA and calls again from overhead','Lands at the nearest airport'], answer:0,
+   choices:['Holds outside the NOCOM ring (or on the ground) until it receives and understands the clearance','Proceeds to its orbit at 2,500 AGL and requests clarification from overhead','Enters the FTA at its last assigned altitude and calls the aerial supervisor again from overhead','Lands at the nearest airport and calls dispatch for a new resource order'], answer:0,
    explain:'The inbound pilot acknowledges receipt of clearance or holds outside the NOCOM ring or on the ground until the clearance is received and understood.', src:QSRC('p515','Ch. 5 Airspace Coordination, p. 9')},
   {id:'p515-ftaall', cat:'pms515', q:'Which wildland fire incidents have an FTA?',
-   choices:['All of them, regardless of aircraft on scene','Only incidents with a TFR','Only incidents with aerial supervision on scene','Only extended attack incidents'], answer:0,
+   choices:['All of them, regardless of aircraft on scene','Only incidents that have a TFR in place','Only incidents with aerial supervision on scene','Only extended attack incidents with an ATGS'], answer:0,
    explain:'All wildland fire incidents, regardless of aircraft on scene, have an FTA. If aerial supervision is not on scene, the first aircraft on scene establishes the FTA protocol.', src:QSRC('p515','Ch. 5 Airspace Coordination, p. 9')},
   {id:'p515-ftanot', cat:'pms515', q:'The FTA is a communication protocol for firefighting agencies. Which aircraft does it NOT pertain to?',
-   choices:['A medevac helicopter with legal access within the TFR','A Type 3 helicopter on the order','A lead plane','A Type 4 UAS on the incident'], answer:0,
+   choices:['A medevac helicopter with legal access within the TFR','A Type 3 helicopter assigned on the resource order','A lead plane working the incident with an airtanker','A Type 4 UAS assigned to the incident and on the order'], answer:0,
    explain:'The FTA does not pertain to other aircraft with legal access within a TFR: medevac, law enforcement, media, VFR airport traffic, or IFR traffic cleared by the FAA.', src:QSRC('p515','Ch. 5 Airspace Coordination, p. 9')},
   {id:'p515-atgsalt', cat:'pms515', q:'In the PMS 515 vertical separation table, what is the typical altitude and pattern for a fixed-wing ATGS?',
    choices:['2,000 to 2,500 AGL, right-hand','1,000 to 1,500 AGL, left-hand','3,500 AGL and above, variable','500 to 2,000 AGL, right or left'], answer:0,
@@ -6427,37 +6722,37 @@ var QUIZ_BANK = [
    choices:['1,000 to 1,500 AGL, left','150 to 1,000 AGL, left','2,000 to 2,500 AGL, right','0 to 500 AGL, left or right'], answer:0,
    explain:'Airtanker orbit: 1,000 to 1,500 AGL, left (outside to observe). Airtanker maneuvering is 150 to 1,000 AGL, left.', src:QSRC('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
   {id:'p515-helo', cat:'pms515', q:'What altitude band does the PMS 515 table give helicopters?',
-   choices:['0 to 500 AGL, hard ceiling','0 to 1,000 AGL','500 to 1,500 AGL','Below 1,200 AGL'], answer:0,
+   choices:['0 to 500 AGL, hard ceiling','0 to 1,000 AGL, hard ceiling','500 to 1,500 AGL, left pattern','Below 1,200 AGL, variable'], answer:0,
    explain:'Helicopter: 0 to 500 AGL (hard ceiling), left or right pattern.', src:QSRC('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
   {id:'p515-jumpers', cat:'pms515', q:'Smokejumpers using ram-air chutes typically work at what altitude?',
    choices:['3,000 AGL','1,500 AGL','2,500 AGL','1,000 AGL'], answer:0,
    explain:'Smokejumper ram-air chute: 3,000 AGL, left. Round chute: 1,500 AGL, left.', src:QSRC('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
   {id:'p515-uasalt', cat:'pms515', q:'Which UAS altitude bands match the PMS 515 vertical separation table?',
-   choices:['Type 1 and 2: 3,500 and above; Type 3: 2,500 and below; Type 4: 1,200 and below','Type 1 and 2: 1,200 and below; Type 3 and 4: 3,500 and above','All UAS: 400 AGL and below','Type 1: 2,500 and below; Type 4: 3,500 and above'], answer:0,
+   choices:['Type 1 and 2: 3,500 and above; Type 3: 2,500 and below; Type 4: 1,200 and below','Type 1: 1,200 and below; Type 2: 2,500 and below; Type 3 and 4: 3,500 and above','All UAS types: 400 AGL and below, under the Part 107 limit','Type 1 and 2: 2,500 and above; Type 3: 1,200 and below; Type 4: 400 and below'], answer:0,
    explain:'Unmanned T1 and T2: 3,500 AGL and above. T3: 2,500 and below. T4: 1,200 and below. All variable patterns.', src:QSRC('p515','Ch. 7, Table 2 Vertical Separation, p. 13')},
   {id:'p515-callsign', cat:'pms515', q:'A UAS checks in as “Unmanned R41.” What does R41 tell you?',
-   choices:['Rotor-wing, Type 4, agency/interagency aircraft #1','Region 4, aircraft 41','Rotor-wing, Type 1, aircraft #4','Remote pilot 41'], answer:0,
+   choices:['Rotor-wing, Type 4, agency/interagency aircraft #1','Region 4 aircraft, interagency number 41','Rotor-wing, Type 1, agency/interagency aircraft #4','Remote pilot #41 on the incident’s UAS roster'], answer:0,
    explain:'UAS call signs give configuration (F fixed or R rotor), type, then the agency/interagency number. Unmanned R41 is a rotor-wing Type 4, #1.', src:QSRC('p515','Ch. 2 UAS Typing and Call Signs, pp. 2–3')},
   {id:'p515-t12', cat:'pms515', q:'Where do Type 1 and 2 UAS typically operate relative to other incident aircraft?',
-   choices:['Above all other incident aircraft','Below the helicopters','At the airtanker orbit altitude','Only outside the FTA'], answer:0,
+   choices:['Above all other incident aircraft','Below the helicopter hard ceiling','At the airtanker orbit altitude','Only outside the FTA’s 7 nm ring'], answer:0,
    explain:'Type 1 and 2 UAS are generally contractor-operated for strategic SA and mapping, typically operate above all other incident aircraft, and carry Mode C transponders.', src:QSRC('p515','Ch. 2 Operational Characteristics, p. 2')},
   {id:'p515-giveway', cat:'pms515', q:'Who gives way when a UAS and a manned aircraft conflict?',
-   choices:['The UAS gives way to all manned aircraft','The aircraft on the right','The aircraft at the lower altitude','Whoever the IC designates'], answer:0,
+   choices:['The UAS gives way to all manned aircraft','The aircraft on the right gives way','The aircraft at the lower altitude gives way','Whichever one the aerial supervisor designates'], answer:0,
    explain:'Among the UAS pilot’s requirements: give way to all manned aircraft.', src:QSRC('p515','Ch. 3 Operational Requirements, p. 5')},
   {id:'p515-lostlink', cat:'pms515', q:'A UAS has lost link and the crew has notified aerial supervision, aircraft in the area and ground personnel. What is the next step listed?',
-   choices:['Clear the affected airspace and suspend air operations in the area','Search for the missing UAS','Resume air operations','File a SAFECOM'], answer:0,
+   choices:['Clear the affected airspace and suspend air operations in the area','Search for the missing UAS before its battery or fuel runs out','Resume air operations while dispatch tracks the UAS position','File a SAFECOM and notify the FAA’s nearest flight service station'], answer:0,
    explain:'Order: notify; clear the affected airspace and suspend air operations; notify flight following/dispatch; wait the duration of the fuel or battery load; resume air operations; then search.', src:QSRC('p515','Ch. 6 UAS Emergency Procedures, p. 11')},
   {id:'p515-incursion', cat:'pms515', q:'How does PMS 515 define a UAS incursion?',
-   choices:['A non-participating UAS over or near an incident that intrudes into a TFR or interferes with fire management','Any UAS that loses link','An incident UAS that leaves its assigned block','A UAS flying above 400 AGL'], answer:0,
+   choices:['A non-participating UAS over or near an incident, entering a TFR or interfering with fire management','Any UAS, incident or non-participating, that loses link or flies away from its operator','An incident UAS that leaves its assigned altitude block or flies outside the area briefed by the ATGS','Any UAS flying above 400 AGL within 12 nm of an incident, with or without a TFR in place'], answer:0,
    explain:'An incursion is a non-participating UAS that intrudes into a TFR or interferes with fire management efforts, documented through SAFECOM, SAFENET or a state system.', src:QSRC('p515','Ch. 9 UAS Incursions, p. 16')},
   {id:'p515-noac', cat:'pms515', q:'With no aircraft on scene, what must a UAS pilot do before launch?',
-   choices:['Call dispatch and the IC to confirm no aircraft, then make a blind call on air-to-ground','Launch and listen on Air Guard','Call the nearest airport tower','Wait for an ATGS to be ordered'], answer:0,
+   choices:['Confirm no aircraft with dispatch and the IC, then make a blind call on air-to-ground','Launch, then monitor Air Guard and air-to-ground for any inbound aircraft','Call the nearest airport tower for a clearance, then make a blind call on Air Guard','Request an ATGS through dispatch and wait for its clearance before launching'], answer:0,
    explain:'Scenario 3: verify no aircraft are on scene by calling dispatch and the IC, then make a blind call on air-to-ground prior to launch.', src:QSRC('p515','Ch. 7 Aircraft Coordination Scenarios, p. 13')},
   {id:'p515-modec', cat:'pms515', q:'Mode C transponders are required for fire UAS operations except when which of these applies?',
-   choices:['Otherwise authorized by the aerial supervisor on scene','The UAS is under 55 pounds','The fire is under 10 acres','The flight is below 400 AGL'], answer:0,
+   choices:['Otherwise authorized by the aerial supervisor on scene','The UAS weighs less than 55 pounds at takeoff','The fire is under 10 acres and still on initial attack','The flight stays below 400 AGL inside the assigned block'], answer:0,
    explain:'Exceptions: authorized by the on-scene aerial supervisor, no aerial supervision on scene, or no aircraft on scene (each with the coordination steps PMS 515 lists).', src:QSRC('p515','Ch. 3 Operational Requirements, p. 4')},
   {id:'p515-pic', cat:'pms515', q:'Who ultimately has the authority to decline a flight mission considered excessively hazardous?',
-   choices:['The pilot-in-command','The IC','The AOBD','The ATGS'], answer:0,
+   choices:['The pilot-in-command','The Incident Commander','The incident’s AOBD','The aerial supervisor'], answer:0,
    explain:'Ultimately the pilot-in-command has the authority to decline a flight mission they consider excessively hazardous.', src:QSRC('p515','Ch. 8 Safety, p. 14')},
 
   /* ── S-373 Unit 6, Aircraft Coordination and Separation ─────────── */
@@ -6465,95 +6760,95 @@ var QUIZ_BANK = [
    choices:['Intended receiver, your call sign, frequency name','Your call sign, intended receiver, location','Frequency name, your call sign, intended receiver','Intended receiver, location, altitude'], answer:0,
    explain:'Example: “Harper River Air Attack, Unmanned Romeo 31, on air-to-ground primary.”', src:QSRC('s373','Slide 3, Radio Etiquette')},
   {id:'s373-types', cat:'s373', q:'What are the three aircraft separation principles?',
-   choices:['Temporal, horizontal, vertical','Visual, radio, radar','Lateral, longitudinal, vertical','Time, distance, shielding'], answer:0,
+   choices:['Temporal, horizontal, vertical','Visual, radio and radar','Lateral, longitudinal, vertical','Time, distance, shielding'], answer:0,
    explain:'Temporal, horizontal and vertical separation. The goal: no mid-air collision.', src:QSRC('s373','Slide 5, Aircraft Separation Principles')},
   {id:'s373-temporal', cat:'s373', q:'Working a UAS mission while the copters are out on a fuel cycle is an example of which kind of separation?',
    choices:['Temporal','Horizontal','Vertical','Procedural'], answer:0,
    explain:'Temporal separation is based on time: helicopter fuel cycles, airtanker load and returns, smokejumper ops, day vs. night vs. swing shifts.', src:QSRC('s373','Slide 6, Temporal Separation')},
   {id:'s373-fence', cat:'s373', q:'Horizontal separation using virtual fences depends first on what?',
-   choices:['Good visibility, so everyone can see the reference','Everyone on the same altimeter','A TFR being in place','Transponders on all aircraft'], answer:0,
+   choices:['Good visibility, so everyone can see the reference','Everyone being on the same altimeter setting','A TFR being in place, so nonparticipants stay out','Mode C transponders on all aircraft in the area'], answer:0,
    explain:'Horizontal separation is based on briefed patterns and reference points (roads, rivers, power lines, ridges, lakes) and requires good visibility.', src:QSRC('s373','Slide 7, Horizontal Separation')},
   {id:'s373-agl', cat:'s373', q:'What is the rule of thumb for mission altitudes?',
    choices:['Think in AGL, speak in MSL','Think in MSL, speak in AGL','Always use AGL on the radio','Use pressure altitude on 29.92'], answer:0,
    explain:'Think in AGL, speak in MSL. Round up and be conservative, and don’t request more airspace than the mission needs.', src:QSRC('s373','Slide 9, Mission Altitudes – AGL vs. MSL')},
   {id:'s373-incr', cat:'s373', q:'Altitude clearances are given in what increments?',
-   choices:['500 and 1,000 feet only','100 feet','250 feet','Any altitude requested'], answer:0,
+   choices:['500 and 1,000 feet only','100-foot increments','250 and 500 feet only','Any altitude requested'], answer:0,
    explain:'Clearances are given in 500-foot and 1,000-foot increments only.', src:QSRC('s373','Slide 9, Mission Altitudes – AGL vs. MSL')},
   {id:'s373-samealt', cat:'s373', q:'What does vertical separation require of every aircraft on the incident?',
-   choices:['The same altimeter setting','A transponder','The same airspeed','Radar contact'], answer:0,
+   choices:['The same altimeter setting','A working Mode C transponder','The same indicated airspeed','Radar contact with ATC'], answer:0,
    explain:'Vertical separation requires all aircraft to be on the same altimeter setting.', src:QSRC('s373','Slide 10, Vertical Separation for UAS')},
   {id:'s373-inhg', cat:'s373', q:'Altimeter settings are measured in inches of mercury. What range does the scale generally cover?',
    choices:['28.00 to 31.00','29.00 to 30.00','25.00 to 35.00','900 to 1,050'], answer:0,
    explain:'Pressure is measured in inHg, generally on a scale of 28.00 to 31.00.', src:QSRC('s373','Slide 10, Vertical Separation for UAS')},
   {id:'s373-caal', cat:'s373', q:'Every UAS coordination script carries four pieces of information. What are they?',
-   choices:['Call sign, altimeter, altitude, location','Call sign, frequency, heading, speed','Altitude, airspeed, fuel, location','Call sign, mission, duration, location'], answer:0,
+   choices:['Call sign, altimeter, altitude, location','Call sign, frequency, heading, speed','Altitude, airspeed, fuel state, location','Call sign, mission, duration, location'], answer:0,
    explain:'CAAL: call sign, altimeter, altitude, location. The instructor notes add: never default to 29.92 when picking your own altimeter.', src:QSRC('s373','Slide 16, No Aircraft On Scene')},
   {id:'s373-t34', cat:'s373', q:'For Type 3 and 4 UAS, how does the ATGS assign the ceiling?',
-   choices:['As a hard ceiling in feet MSL','As a block in feet AGL','As a flight level','As a distance from the ATGS'], answer:0,
+   choices:['As a hard ceiling in feet MSL','As a hard ceiling in feet AGL','As a flight level on 29.92','As a distance from the ATGS'], answer:0,
    explain:'Type 3 and 4: surface to 1,199 AGL (COA); the ATGS assigns a hard ceiling in feet MSL. Type 1 and 2: 1,000 feet above the ATGS to the top of the TFR.', src:QSRC('s373','Slide 13, Vertical Separation for UAS')},
   {id:'s373-guard', cat:'s373', q:'Which frequency is used for emergency communication with other aircraft?',
-   choices:['Air Guard, 168.625','Air-to-ground','122.925','Command repeater'], answer:0,
+   choices:['Air Guard, 168.625 Rx/Tx','The air-to-ground frequency','Air-to-air, 122.925','The command repeater'], answer:0,
    explain:'Emergency communication with other aircraft: Air Guard, 168.625 Rx/Tx (Tx tone 110.9). It is never cloned over.', src:QSRC('s373','Slide 4, Radio Communications')},
   {id:'s373-land', cat:'s373', q:'A UAS is flying when a manned aircraft calls in the blind. If the UAS can’t immediately establish positive communication, what does it do?',
-   choices:['Land','Climb above the manned aircraft','Keep flying and call on Air Guard','Hold in place and wait'], answer:0,
+   choices:['Land the UAS','Climb higher','Call on Air Guard','Hold in place'], answer:0,
    explain:'Reply on air-to-ground first, air-to-air second, with call sign, altimeter, altitude and location. If you can’t immediately establish positive communication, land.', src:QSRC('s373','Slide 24, UAS is in Flight and Other Manned Aircraft Arrive')},
   {id:'s373-coord', cat:'s373', q:'No aerial supervision is on scene but a helicopter is working the fire. When the UAS talks to that helicopter, what is it doing?',
-   choices:['Coordinating, not getting a clearance','Getting a formal clearance','Taking over as aerial supervision','Requesting a TFR'], answer:0,
+   choices:['Coordinating only, not clearing','Getting a formal clearance from it','Taking over as aerial supervision','Requesting that it order a TFR'], answer:0,
    explain:'Coordinate and de-conflict using call sign, altimeter, altitude and location; advise helibase if applicable. It is not clearing, just coordinating.', src:QSRC('s373','Slide 21, Other Aircraft On Scene')},
 
   /* ── ATBM Unit 1 ────────────────────────────────────────────────── */
   {id:'atbm-sabo', cat:'atbm', q:'What does SABO stand for?',
-   choices:['NWCG Standards for Airtanker Base Operations','Standard Air Base Orders','State Airtanker Base Operations','Safety and Base Operations'], answer:0,
+   choices:['NWCG Standards for Airtanker Base Operations','NWCG Safety Advisories for Base Operations','State Airtanker Base Operations (CAL FIRE)','USFS Standard Aviation Briefing Outline'], answer:0,
    explain:'The SABO standardizes operations and procedures at interagency airtanker bases.', src:QSRC('atbm','Slide 12')},
   {id:'atbm-abop', cat:'atbm', q:'How often must each airtanker base update its Airtanker Base Operations Plan (ABOP)?',
-   choices:['Annually','Every five years','Only when the SABO changes','Every fire season it is staffed'], answer:0,
+   choices:['Annually, with its local procedures','Every five years, with the SABO revision','Only when the SABO itself changes','Every other year, before fire season'], answer:0,
    explain:'Each airtanker base shall develop and annually update an ABOP with local procedures; it should not repeat the SABO.', src:QSRC('atbm','Slide 15')},
   {id:'atbm-coord', cat:'atbm', q:'The ATBM coordinates all flights with which positions?',
-   choices:['Local Command Center, ATGS, Airtanker Coordinator, and/or AOBD','The FAA tower only','The IC and Division Supervisors','The contracting officer'], answer:0,
+   choices:['Local Command Center, ATGS, Airtanker Coordinator and/or AOBD','The FAA tower, the airport manager and the fuel vendor','The IC, Division Supervisors, Safety Officer and/or Helibase Manager','The contracting officer and each vendor’s chief pilot'], answer:0,
    explain:'Coordinate all flights with the local Command Center, Air Tactical Group Supervisor, Airtanker Coordinator, and/or Air Operations Branch Director.', src:QSRC('atbm','Slide 5')},
   {id:'atbm-cost', cat:'atbm', q:'Who does the ATBM provide aircraft use cost and retardant cost to?',
-   choices:['The Incident Management Team and Command Center','The FAA','The airport manager','The retardant vendor'], answer:0,
+   choices:['The Incident Management Team and Command Center','The airport manager and Fixed Base Operator','The contracting officer and the vendor','The retardant vendor and the airtanker contractor'], answer:0,
    explain:'Provide aircraft use cost and retardant cost to the IMT and Command Center.', src:QSRC('atbm','Slide 7')},
   {id:'atbm-liaison', cat:'atbm', q:'Which of these does the ATBM serve as liaison with?',
-   choices:['Airport management, the FAA and Fixed Base Operators','The media','Law enforcement','The incident’s Division Supervisors'], answer:0,
+   choices:['Airport management, the FAA and Fixed Base Operators','The news media and the Public Information Officer','Law enforcement and the county Office of Emergency Services','The incident’s Division Supervisors and Strike Team Leaders'], answer:0,
    explain:'The ATBM liaises with airport management, the FAA, state and local aviation councils, the military and FBOs.', src:QSRC('atbm','Slide 9')},
 
   /* ── Aeronautical terms (FAA) ───────────────────────────────────── */
   {id:'t-affirm', cat:'terms', q:'In the Pilot/Controller Glossary, what does “AFFIRMATIVE” mean?',
-   choices:['Yes','I have received your message','I will comply','Say again'], answer:0,
+   choices:['Yes','Message received','Will comply','Say again'], answer:0,
    explain:'AFFIRMATIVE: Yes.', src:QSRC('pcgA','A: Affirmative')},
   {id:'t-ack', cat:'terms', q:'In the Pilot/Controller Glossary, what does “ACKNOWLEDGE” ask for?',
-   choices:['Let me know that you have received and understood this message','Repeat my message back word for word','Confirm you will comply','Switch to the assigned frequency'], answer:0,
+   choices:['Let me know that you have received and understood this message','Repeat my message back to me word for word so I can check it','Tell me that you will comply with this message as given','Let me know you are switching to the assigned frequency'], answer:0,
    explain:'ACKNOWLEDGE: Let me know that you have received and understood this message.', src:QSRC('pcgA','A: Acknowledge')},
   {id:'t-aglmsl', cat:'terms', q:'An altitude “MSL” is measured from what?',
-   choices:['Mean sea level','The ground below the aircraft','The standard 29.92 pressure plane','The highest terrain within 5 miles'], answer:0,
+   choices:['Mean sea level (MSL)','The ground below you','The 29.92 inHg plane','The highest nearby terrain'], answer:0,
    explain:'ALTITUDE: height measured in feet above ground level (AGL) or from mean sea level (MSL).', src:QSRC('pcgA','A: Altitude')},
   {id:'t-da', cat:'terms', q:'What is density altitude?',
-   choices:['Pressure altitude corrected for nonstandard temperature','Altitude read directly from the altimeter','Height above the terrain','Altitude above the 29.92 plane'], answer:0,
+   choices:['Pressure altitude corrected for nonstandard temperature','Altitude read directly from the altimeter, uncorrected','True altitude corrected for the height of the terrain','Altitude above the standard 29.92 inHg pressure plane'], answer:0,
    explain:'Density altitude is pressure altitude corrected for nonstandard temperature, and is used in computing aircraft and engine performance.', src:QSRC('phak','p. G-9, Density altitude')},
   {id:'t-pa', cat:'terms', q:'What is pressure altitude?',
-   choices:['Altitude above the standard 29.92 inHg plane','Altitude corrected for temperature','Height above the terrain','Altitude shown with the local altimeter set'], answer:0,
+   choices:['Altitude above the standard 29.92 inHg plane','Altitude corrected for nonstandard temperature','Height above the terrain below the aircraft','Altitude shown with the local altimeter set'], answer:0,
    explain:'Pressure altitude: altitude above the standard 29.92 inHg plane.', src:QSRC('phak','p. G-23, Pressure altitude')},
   {id:'t-abs', cat:'terms', q:'What is absolute altitude?',
-   choices:['The actual distance between the aircraft and the terrain it is flying over','Altitude above mean sea level','Altitude above the 29.92 plane','The highest altitude the aircraft can reach'], answer:0,
+   choices:['Actual distance between the aircraft and the terrain it is over','The aircraft’s true height above mean sea level','The aircraft’s height above the standard 29.92 inHg plane','The highest altitude the aircraft can reach at its current weight'], answer:0,
    explain:'Absolute altitude: the actual distance between an aircraft and the terrain over which it is flying.', src:QSRC('phak','p. G-1, Absolute altitude')},
   {id:'t-ind', cat:'terms', q:'What is indicated altitude?',
-   choices:['The altitude read directly from the altimeter when set to the current altimeter setting','Altitude corrected for temperature','The distance to the terrain below','Altitude above the 29.92 plane'], answer:0,
+   choices:['Altitude read directly from the altimeter set to the current altimeter setting','Altitude read from the altimeter, then corrected for nonstandard temperature','The actual distance between the aircraft and the terrain directly below','Altitude read from the altimeter when it is set to 29.92 inHg'], answer:0,
    explain:'Indicated altitude: the altitude read directly from the altimeter (uncorrected) when it is set to the current altimeter setting.', src:QSRC('phak','p. G-15, Indicated altitude')},
   {id:'t-altset', cat:'terms', q:'What is an altimeter setting?',
-   choices:['Station pressure corrected for the station’s height above sea level','The pressure at 18,000 feet','Always 29.92 inHg','The temperature correction for density altitude'], answer:0,
+   choices:['Station pressure corrected for the station’s height above sea level','The barometric pressure at 18,000 ft, where Class A airspace begins','Always 29.92 inHg, the standard sea-level pressure used by all aircraft','The temperature correction applied to pressure altitude for density altitude'], answer:0,
    explain:'Altimeter setting: station pressure (the barometric pressure where the reading is taken) corrected for the height of the station above sea level.', src:QSRC('phak','p. G-3, Altimeter setting')},
   {id:'t-classg', cat:'terms', q:'Class G airspace is best described as what?',
-   choices:['Uncontrolled airspace not designated A, B, C, D or E','Airspace around a towered airport','Airspace from 18,000 feet up','Restricted military airspace'], answer:0,
+   choices:['Uncontrolled airspace not designated A, B, C, D or E','Controlled airspace around a towered airport, up to 2,500 ft','Controlled airspace from 18,000 ft MSL up to FL600','Special use airspace restricted for military operations'], answer:0,
    explain:'Class G: airspace that is uncontrolled (except with a temporary control tower) and not designated Class A, B, C, D or E.', src:QSRC('phak','p. G-7, Class G airspace')},
   {id:'t-modec', cat:'terms', q:'What is Mode C?',
-   choices:['Altitude-reporting transponder mode','The emergency transponder code','A radio mode for air-to-ground','Collision avoidance system'], answer:0,
+   choices:['Altitude-reporting transponder mode','The emergency squawk mode','A radio mode used for air-to-ground','A collision avoidance system'], answer:0,
    explain:'Mode C: altitude reporting transponder mode.', src:QSRC('phak','p. G-20, Mode C')},
   {id:'t-tfr', cat:'terms', q:'Which of these is one of the listed purposes of a Temporary Flight Restriction?',
-   choices:['Provide a safe environment for the operation of disaster relief aircraft','Reserve airspace for media aircraft','Close an airport for maintenance','Set the altimeter for an incident'], answer:0,
+   choices:['Provide a safe environment for the operation of disaster relief aircraft','Reserve airspace for media and news aircraft covering the incident','Close nearby airports to all traffic for the duration of the incident','Set a single altimeter setting for all aircraft operating over the incident'], answer:0,
    explain:'TFR purposes include protecting people and property from a flight hazard, providing a safe environment for disaster relief aircraft, and preventing unsafe congestion of sightseeing aircraft above an incident.', src:QSRC('phak','p. G-30, Temporary flight restriction')},
   {id:'t-notam', cat:'terms', q:'What is a NOTAM?',
-   choices:['A notice filed with an aviation authority to alert pilots of hazards en route or at a location','A weather briefing','A flight plan amendment','A pilot’s report of turbulence'], answer:0,
+   choices:['A notice filed with an aviation authority alerting pilots to hazards en route or at a location','A weather briefing filed by flight service covering hazards along a planned route','A flight plan amendment filed by the pilot with the aviation authority before departure','A pilot’s report to ATC of turbulence, icing or other hazards encountered en route'], answer:0,
    explain:'NOTAM: a notice filed with an aviation authority to alert pilots of any hazards en route or at a specific location.', src:QSRC('phak','p. G-21, NOTAM')},
 
   /* ── CAL FIRE aircraft (fire.ca.gov) ────────────────────────────── */
@@ -6564,13 +6859,13 @@ var QUIZ_BANK = [
    choices:['4,000 gallons','3,000 gallons','1,200 gallons','9,400 gallons'], answer:0,
    explain:'CAL FIRE’s C-130H carries 4,000 gallons of long-term retardant with a three-person crew: pilot, co-pilot and flight engineer.', src:QSRC('cf130','C-130 specifications')},
   {id:'f-130orig', cat:'fleet', q:'Where did CAL FIRE’s C-130H airtankers come from?',
-   choices:['The U.S. Coast Guard (HC-130H)','The U.S. Forest Service','The Air National Guard','Commercial cargo carriers'], answer:0,
+   choices:['The U.S. Coast Guard (HC-130H)','The U.S. Forest Service (C-130H)','The Air National Guard (MAFFS)','Commercial cargo carriers (L-100)'], answer:0,
    explain:'The aircraft were originally operated by the United States Coast Guard as HC-130Hs. California secured approval in July 2018 to acquire seven.', src:QSRC('cf130','C-130 specifications')},
   {id:'f-ovrole', cat:'fleet', q:'What is the OV-10’s role in CAL FIRE?',
-   choices:['Primary command and control platform on wildland incidents','Initial attack airtanker','Smokejumper platform','Training and intelligence platform'], answer:0,
+   choices:['Primary command and control platform on wildland incidents','Initial attack airtanker on smaller wildland incidents','Smokejumper and paracargo platform for remote incidents','Training, mapping and intelligence platform for incidents'], answer:0,
    explain:'CAL FIRE uses the OV-10s as the primary command and control platform on wildland incidents, crewed by a pilot and an observer (Chief Officer or Fire Captain).', src:QSRC('cfOV','OV-10 specifications')},
   {id:'f-ovorig', cat:'fleet', q:'Who originally flew CAL FIRE’s OV-10As before 1993?',
-   choices:['U.S. Navy/Marines','U.S. Air Force','U.S. Army','NASA'], answer:0,
+   choices:['U.S. Navy/Marines','U.S. Air Force','U.S. Army Aviation','NASA research fleet'], answer:0,
    explain:'Original owner: U.S. Navy/Marines, 1968–1993. CAL FIRE acquired 15 OV-10As through the Federal Excess Personal Property program in 1993.', src:QSRC('cfOV','OV-10 specifications')},
   {id:'f-hawk', cat:'fleet', q:'How much water does the CAL FIRE S-70i HAWK’s tank hold?',
    choices:['1,000 gallons','360 gallons','700 gallons','1,200 gallons'], answer:0,
@@ -6583,7 +6878,158 @@ var QUIZ_BANK = [
    explain:'The program lists one airtanker base, 13 air attack bases and 11 helitack bases, with a goal of reaching the most remote SRA fires in about 20 minutes.', src:QSRC('cfAv','Aviation Program overview')},
   {id:'f-20min', cat:'fleet', q:'CAL FIRE says its aircraft can reach the most remote State Responsibility Area fires in about how long?',
    choices:['20 minutes','10 minutes','30 minutes','45 minutes'], answer:0,
-   explain:'Approximately 20 minutes, supporting the goal of keeping 95% of fires at 10 acres or less.', src:QSRC('cfAv','Aviation Program overview')}
+   explain:'Approximately 20 minutes, supporting the goal of keeping 95% of fires at 10 acres or less.', src:QSRC('cfAv','Aviation Program overview')},
+  /* ── NWCG PMS 505 (Dec 2026) and PMS 520 (Mar 2026) ─ printed page numbers ── */
+  /* ── NWCG PMS 505, Standards for Aerial Supervision (Dec 2026) ─ printed "NN of 129" page numbers ── */
+  {id:'p505-daylight', cat:'pms505', q:'How does PMS 505 define daylight hours for aerial operations?',
+   choices:['30 minutes prior to sunrise through 30 minutes after sunset','Official sunrise through official sunset, with no extension','1 hour prior to sunrise through 1 hour after sunset','30 minutes after sunrise through 30 minutes before sunset'], answer:0,
+   explain:'Daylight hours are defined as 30 minutes prior to sunrise through 30 minutes after sunset.', src:QSRC('p505','Ch. 3, Low Light Conditions (Sunrise and Sunset), p. 38')},
+  {id:'p505-lowlight-fw', cat:'pms505', q:'Low-level fixed-wing operations within 30 minutes before or after sunrise or sunset are permitted only when what conditions are met?',
+   choices:['The involved flight crews concur and aerial supervision is on scene','The GACC approves it and a leadplane is holding at the initial point','A TFR is in effect and the airtanker is IFR equipped','The pilot requests it and the ATGS logs it with dispatch'], answer:0,
+   explain:'Low-level fixed-wing operations are permitted 30 minutes before and after sunrise and sunset, but must have concurrence by the involved flight crews, and aerial supervision (lead, ATCO, ASM or ATGS) must be on scene.', src:QSRC('p505','Ch. 3, Low Light Conditions (Sunrise and Sunset), p. 38')},
+  {id:'p505-seat-helo-day', cat:'pms505', q:'Under the PMS 505 low light rules, SEATs and helicopters are limited to flight during:',
+   choices:['Official daylight hours only','Official sunrise to sunset','Daylight plus 30 minutes if empty','Any time with an ATGS overhead'], answer:0,
+   explain:'Note in the low light section: Single-Engine Airtankers (SEATs) and helicopters are limited to flight during official daylight hours.', src:QSRC('p505','Ch. 3, Low Light Conditions (Sunrise and Sunset), p. 38')},
+  {id:'p505-fta-12', cat:'pms505', q:'In the FTA, where is the Initial Communication Ring?',
+   choices:['12 nm from the center point of the incident','7 nm from the center point of the incident','5 nm from the center point of the incident','20 nm from the center point of the incident'], answer:0,
+   explain:'The Initial Communication Ring is 12 nm from the incident center point. At or prior to 12 nm, inbound aircraft contact the ATGS or appropriate aerial resource for permission to proceed.', src:QSRC('p505','Ch. 3, Incident Airspace – Fire Traffic Area (FTA), p. 50')},
+  {id:'p505-nocom', cat:'pms505', q:'What is the No Communication (NoCom) ring?',
+   choices:['A 7 nm ring not to be crossed until cleared by on-scene aircraft','A 12 nm ring where inbound aircraft make their very first radio call','A 5 nm ring marking the lateral edge of the incident TFR','A 3 nm ring inside which only helicopters may operate'], answer:0,
+   explain:'The NoCom ring is 7 nm from the incident center point and should not be crossed by inbound aircraft without first receiving clearance from the appropriate on-scene incident aircraft.', src:QSRC('p505','Ch. 3, Incident Airspace – Fire Traffic Area (FTA), p. 50')},
+  {id:'p505-3cs', cat:'pms505', q:'What are the three Cs of initial contact in the FTA?',
+   choices:['Communication, Clearance, Comply','Contact, Confirmation, Cleared','Communication, Coordination, Control','Call, Clearance, Confirmation'], answer:0,
+   explain:'The 3 Cs are Communication (establish contact with the controlling aerial supervisor or an on-scene aircraft), Clearance (to proceed past the NoCom ring) and Comply.', src:QSRC('p505','Ch. 3, Incident Airspace – Fire Traffic Area (FTA), p. 50')},
+  {id:'p505-cant-comply', cat:'pms505', q:'An inbound aircraft cannot comply with the clearance it was given. What does it do?',
+   choices:['Remain outside the NoCom ring until an amended clearance is understood','Continue at the cleared altitude and explain on arrival over the fire','Hold at the 12 nm ring and switch to the Air Guard frequency','Return to the reload base and have dispatch call the aerial supervisor'], answer:0,
+   explain:'Comply: inbound aircraft will comply with clearance. If compliance cannot be accomplished, the inbound aircraft will remain outside the NoCom ring until an amended clearance is received and understood.', src:QSRC('p505','Ch. 3, Incident Airspace – Fire Traffic Area (FTA), p. 50')},
+  {id:'p505-blind-calls', cat:'pms505', q:'Inbound with no aircraft on scene, an aerial supervisor gives calls in the blind at which points?',
+   choices:['At 12 miles and at 7 miles','Only at 12 miles out','At 20 miles and at 12 miles','At 7 miles and at 3 miles'], answer:0,
+   explain:'Scenario 3 (no aircraft on scene): give 12-mile and 7-mile calls in the blind on the primary and secondary assigned air-to-air frequencies, then verify with the IC that no other aircraft are on scene.', src:QSRC('p505','Ch. 6, FTA Entry Procedures, Scenario 3, p. 76')},
+  {id:'p505-atgs-orbit', cat:'pms505', q:'Unless the situation dictates otherwise, how does a fixed-wing ATGS enter the incident airspace?',
+   choices:['Right-hand orbit at 2,500 ft AGL','Left-hand orbit at 2,500 ft AGL','Right-hand orbit at 1,500 ft AGL','Left-hand orbit at 3,500 ft AGL'], answer:0,
+   explain:'The fixed-wing ATGS enters in a right-hand orbit at 2,500 ft AGL unless the situation dictates otherwise (for example smoke or mountainous terrain). LPILs and ASMs enter in a left orbit.', src:QSRC('p505','Ch. 6, Entering Incident Airspace, p. 76; Table 7, p. 84')},
+  {id:'p505-tanker-orbit', cat:'pms505', q:'Per the standard operational altitudes table, what is the airtanker/water scooper orbit?',
+   choices:['1,500 ft AGL, left pattern','2,500 ft AGL, right pattern','1,000 ft AGL, left pattern','3,500 ft AGL, right pattern'], answer:0,
+   explain:'Table 7: airtanker/water scooper orbit is 1,500 ft AGL, left pattern; maneuvering is 150 to 1,000 ft AGL, left.', src:QSRC('p505','Ch. 6, Aircraft Separation, Table 7, p. 84')},
+  {id:'p505-vert-sep', cat:'pms505', q:'What vertical separation does PMS 505 set for missions in the same airspace?',
+   choices:['500 ft minimum; 1,000 ft preferred','1,000 ft minimum; 2,000 ft preferred','300 ft minimum; 500 ft preferred','500 ft minimum; 750 ft preferred'], answer:0,
+   explain:'500 feet is the minimum vertical separation for missions in the same airspace. The preference is 1,000 feet and should be used whenever possible.', src:QSRC('p505','Ch. 6, Aircraft Separation, Vertical Separation, p. 83')},
+  {id:'p505-helo-ceiling', cat:'pms505', q:'How should an aerial supervisor assign helicopter altitudes?',
+   choices:['Give a hard ceiling, such as "at or below 4,500 feet"','Assign "500 feet AGL" or "low-level" to keep them down','Stack them 500 feet apart above the airtanker orbit','Let each pilot pick any altitude below the ATGS'], answer:0,
+   explain:'Assign helicopters a hard ceiling (for example, at or below 4,500 feet). Do not assign them 500 feet AGL or "low-level."', src:QSRC('p505','Ch. 6, Aircraft Separation, Vertical Separation, p. 83')},
+  {id:'p505-clearance', cat:'pms505', q:'Which list matches the Clearance to Enter elements of the standard initial briefing?',
+   choices:['Altimeter, clearance altitude, ATGS altitude, other aircraft altitudes, hazards','Altimeter, drop heading, coverage level, exit route, reload base and ETE','Frequency, target description, coverage level, ATGS altitude, ground contact, hazards','Altimeter, IP location, ground contact, drop height, other aircraft, ETA'], answer:0,
+   explain:'Clearance to Enter: altimeter setting ("Altimeter 2992"), clearance altitude ("Cleared in 7000"), ATGS altitude, other aircraft altitudes, and hazards.', src:QSRC('p505','Ch. 6, Standard Briefings, Initial Briefing, p. 77')},
+  {id:'p505-final-ack', cat:'pms505', q:'In the Clearance to Maneuver script, which airtanker leg call requires acknowledgment from the ATGS?',
+   choices:['Final','Downwind','Base','Abeam'], answer:0,
+   explain:'The ATGS must clear airtankers to "maneuver" and to "drop." Acknowledging downwind and base is not required; the final call requires acknowledgment: "I have your final. Clear to drop."', src:QSRC('p505','Ch. 6, Guiding Aircraft to Targets, Table 6 Clearance to Maneuver Script, p. 79')},
+  {id:'p505-go-around', cat:'pms505', q:'An airtanker is on final, but the aerial supervisor has not affirmed the final or called "clear to drop." What should it do?',
+   choices:['Go around and re-establish downwind','Drop, since it is already on final','Make a dry run over the target line','Call "base" again and continue the run'], answer:0,
+   explain:'If the aerial supervisor does not affirm the final or call clear to drop, a go around should be done. During a go around the airtanker re-establishes downwind, or exits the FTA per the exit brief if a load was released.', src:QSRC('p505','Ch. 6, Guiding Aircraft to Targets, Go Around, p. 79')},
+  {id:'p505-vlat-dispatch', cat:'pms505', q:'What must be in place before a VLAT is dispatched to an incident?',
+   choices:['A leadplane or ASM must be on scene','An HLCO must be over the incident','A TFR must be in effect for the fire','Two LATs must already be working'], answer:0,
+   explain:'The leadplane or ASM must be on scene prior to dispatching the VLAT. Aerial supervision is required by contract and interagency policy for VLATs while dropping retardant.', src:QSRC('p505','Ch. 4, Very Large Airtankers (VLAT), p. 55')},
+  {id:'p505-vlat-wake', cat:'pms505', q:'After a VLAT drops, how long must you wait before resuming aerial operations near its drop pattern?',
+   choices:['3 minutes','1 minute','5 minutes','10 minutes'], answer:0,
+   explain:'To avoid wake turbulence, wait a minimum of 3 minutes after the VLAT has dropped to resume aerial operations near the pattern from the drop. Sequencing guidance repeats the 3-minute VLAT delay.', src:QSRC('p505','Ch. 4, Very Large Airtankers (VLAT), p. 55; Ch. 6, Sequencing, p. 87')},
+  {id:'p505-drop-heights', cat:'pms505', q:'What are the minimum drop heights above the top of the vegetation?',
+   choices:['VLAT 250 ft, LAT 150 ft, SEAT 60 ft','VLAT 300 ft, LAT 200 ft, SEAT 100 ft','VLAT 250 ft, LAT 200 ft, SEAT 150 ft','VLAT 200 ft, LAT 150 ft, SEAT 50 ft'], answer:0,
+   explain:'Minimum drop heights above the top of the vegetation: 250 ft for VLAT, 150 ft for LAT, 60 ft for SEAT. Drop heights should generally increase when using higher coverage levels.', src:QSRC('p505','Ch. 8, Drop Height, p. 105')},
+  {id:'p505-type1', cat:'pms505', q:'Per the airtanker typing table, what capacity defines a Type 1 airtanker?',
+   choices:['3,000 to 5,999 gallons','1,800 to 2,999 gallons','6,000 gallons or more','4,000 to 7,999 gallons'], answer:0,
+   explain:'Table 2: VLAT 6,000 or more; Type 1 (LAT) 3,000 to 5,999; Type 2 (LAT) 1,800 to 2,999; Type 3 (SEAT or multi-engine) 800 to 1,799; Type 4 up to 799 gallons.', src:QSRC('p505','Ch. 4, Airtanker Typing, Table 2, p. 56')},
+  {id:'p505-flame4', cat:'pms505', q:'Direct attack with retardant at the prescribed coverage level is generally effective up to what flame length?',
+   choices:['4 feet','8 feet','2 feet','11 feet'], answer:0,
+   explain:'Retardant at the prescribed coverage level is generally effective in flame lengths up to 4 feet. Flame lengths of 4 to 8 feet require increasingly higher coverage levels.', src:QSRC('p505','Ch. 8, Factors Influencing Drop Effectiveness, Flame Lengths, p. 106')},
+  {id:'p505-flame8', cat:'pms505', q:'What does PMS 505 say about retardant when flame lengths are greater than 8 feet?',
+   choices:['Not generally effective unless in heavy coverage and greater widths','Effective at coverage level 4 when dropped as a trail drop','Effective only when dropped downhill, down sun and into the wind','Effective if the airtanker drops below its minimum drop height'], answer:0,
+   explain:'Retardant, unless applied in heavy coverage levels and greater widths, is not generally effective when flame lengths are greater than 8 feet. It is most effective on available fuels outside the fire perimeter.', src:QSRC('p505','Ch. 8, Factors Influencing Drop Effectiveness, Flame Lengths, p. 106')},
+  {id:'p505-ten-sun', cat:'pms505', q:'Which is one of the Ten Principles of Retardant Application?',
+   choices:['Drop downhill and down sun, when feasible','Drop uphill and into the sun for contrast','Drop with a tailwind to lengthen the line','Use indirect attack when ground support is on scene'], answer:0,
+   explain:'The ten principles include: drop downhill and down sun, when feasible; drop into the wind for best accuracy; use direct attack when ground support is available; establish an anchor point and work from it.', src:QSRC('p505','Ch. 8, Ten Principles of Retardant Application, pp. 108–109')},
+  {id:'p505-headwind', cat:'pms505', q:'What is the effect of dropping retardant into the wind?',
+   choices:['It shortens line length and increases coverage level','It lengthens the line and reduces the coverage level','It widens the line and reduces the coverage level','It has no effect if the drop height is correct'], answer:0,
+   explain:'Headwind: dropping into the wind shortens the line length and increases coverage level. Crosswind drops increase line width and cover a larger area at reduced coverage levels. The ten principles say drop into the wind for best accuracy.', src:QSRC('p505','Ch. 8, Factors Influencing Drop Effectiveness, Wind, p. 106')},
+  {id:'p505-mayday', cat:'pms505', q:'When an on-scene aircraft declares "Mayday," the emergency remains the highest priority until:',
+   choices:['The aircraft lands safely','Dispatch has been notified','The aircraft exits the FTA','A relief ATGS is on scene'], answer:0,
+   explain:'The emergency is the highest priority until the aircraft lands safely. Other steps: determine the pilot’s intentions, clear the airspace, dedicate and clear a frequency, jettison load if feasible.', src:QSRC('p505','Ch. 6, Emergency Procedures, Flight Emergencies, p. 94')},
+  {id:'p505-mishap-121', cat:'pms505', q:'An incident aircraft is missing and the crash site is unknown. Which emergency frequency should be monitored?',
+   choices:['121.5','122.925','123.975','168.650'], answer:0,
+   explain:'Mishap considerations: monitor the emergency frequency (121.5) if the crash site is not known or the aircraft is missing and its status is unknown; check with dispatch for AFF last known coordinates.', src:QSRC('p505','Ch. 6, Incident Aircraft Mishap Considerations, p. 94')},
+  {id:'p505-handoff', cat:'pms505', q:'What makes a hand-off of aircraft between aerial supervisors a "positive hand-off"?',
+   choices:['Both agree, then confirm in a three-step exchange using call signs','The outgoing supervisor announces it once on air-to-ground','Dispatch approves it and then tells each aircraft who its new contact is','The aircraft checks in with the new supervisor at 12 nm'], answer:0,
+   explain:'Both aerial supervisors first must agree to and confirm the hand-off. A positive hand-off is a three-step process in which the call sign(s) of the aircraft are used.', src:QSRC('p505','Ch. 6, Coordination Between Aerial Supervisors, Positive Hand-Off, p. 88')},
+  {id:'p505-trans-callsign', cat:'pms505', q:'At the positive hand-off that ends a transition briefing, what happens to the call signs?',
+   choices:['Incoming takes the fire name air attack; outgoing reverts to tail number','Both keep their tail number call signs until dispatch approves','Incoming keeps its tail number until the outgoing ATGS lands','Outgoing keeps the fire name call sign; incoming becomes "relief air attack"'], answer:0,
+   explain:'Positive hand-off: the incoming ATGS assumes fire name air attack and takes all fire frequencies; the outbound ATGS goes back to tail number air attack and communicates transition complete and relief order to dispatch.', src:QSRC('p505','Ch. 6, Transition Briefings, p. 93')},
+  {id:'p505-trans-relief', cat:'pms505', q:'In a transition brief, how are aerial supervision relief times given?',
+   choices:['Local time, as ETA over the fire','Zulu time, as ETA over the fire','Local time, as departure from base','Zulu time, as departure from base'], answer:0,
+   explain:'Aerial supervision relief times: local time will be used, and the time is the estimated time of arrival (ETA) over the fire.', src:QSRC('p505','Ch. 6, Transition Briefings, Elements of a Transition Brief, p. 93')},
+  {id:'p505-intrude-noradio', cat:'pms505', q:'An intruder enters the TFR and radio contact cannot be established. What should the aerial supervisor do?',
+   choices:['Keep incident aircraft clear, track it, and have dispatch call the ARTCC','Fly alongside the intruder and guide it out of the TFR to the nearest edge','Send an airtanker to escort it out of the TFR on the departure route','Continue operations normally and file a SAFECOM at the end of shift'], answer:0,
+   explain:'Without radio contact: do not attempt to drive, guide or force the intruder from the area; monitor its position, keep incident aircraft clear (even suspending operations), and report it to dispatch to contact the ARTCC. Submit a SAFECOM per policy.', src:QSRC('p505','Ch. 3, Protocol for Airspace Conflicts and Intrusions Inside a TFR, p. 53')},
+  {id:'p505-intrude-radio', cat:'pms505', q:'An intruder in the TFR answers on the radio and has no legitimate authority to be there. What do you do?',
+   choices:['Ask it to depart, assign altitude and heading if needed, keep contact','Clear it to continue at its altitude if it stays above the ATGS','Direct it to land at the nearest airport and report to dispatch','Let it continue but move all incident aircraft to holding areas'], answer:0,
+   explain:'With radio contact: inform the intruder of the incident and restrictions, determine if it has legitimate authority, request that it depart the TFR (assign an altitude and heading if necessary), and ask it to stay in radio contact until clear.', src:QSRC('p505','Ch. 3, Protocol for Airspace Conflicts and Intrusions Inside a TFR, p. 53')},
+  {id:'p505-unrestricted', cat:'pms505', q:'What does the sequencing clearance "cleared unrestricted" mean?',
+   choices:['Sequencing has stopped; no checkpoint clearance calls needed','The aircraft may enter the FTA at any altitude that it chooses','The aircraft may pass through the WA/AO to the helispot','The aircraft may drop without calling its final leg'], answer:0,
+   explain:'"Cleared unrestricted" denotes that active sequencing has stopped and there is no longer a need to call for clearances at the designated checkpoint. "Cleared to transition" is for passing through the WA/AO.', src:QSRC('p505','Ch. 6, Sequencing Clearances, p. 87')},
+  {id:'p505-cleared-in', cat:'pms505', q:'How does the "cleared in" call differ from a sequencing clearance such as "cleared to target"?',
+   choices:['"Cleared in" is clearance to enter the FTA or TFR','"Cleared in" is clearance to the target or drop area','"Cleared in" is clearance to leave orbit and maneuver','"Cleared in" is clearance through the WA/AO to a helispot'], answer:0,
+   explain:'Sequencing clearances should not be confused with the "cleared in" call, which denotes the clearance for an aircraft to enter the FTA or TFR.', src:QSRC('p505','Ch. 6, Sequencing Clearances, p. 87')},
+
+  /* ── NWCG PMS 520, Standards for Airspace Coordination (Mar 2026) ─ printed "NN of 163" page numbers ── */
+  {id:'p520-fta-dims', cat:'pms520', q:'Per PMS 520, what are the dimensions of a standard FTA?',
+   choices:['Minimum 5 NM radius, 3,000 ft AGL ceiling','Minimum 7 NM radius, 4,500 ft AGL ceiling','Minimum 12 NM radius, 2,500 ft AGL ceiling','Minimum 3 NM radius, 2,000 ft AGL ceiling'], answer:0,
+   explain:'The standard FTA uses a minimum 5 NM radius from the incident latitude/longitude and a 3,000 ft AGL minimum ceiling; both may be larger if the incident needs them. The 12 NM initial contact ring and 7 NM NOCOM ring sit outside it.', src:QSRC('p520','Ch. 7, Airspace Operating Guidelines, Fire Traffic Area, pp. 127–128')},
+  {id:'p520-fta-classd', cat:'pms520', q:'The FTA structure and communication requirements are patterned after which airspace?',
+   choices:['Class D','Class C','Class B','Class G'], answer:0,
+   explain:'The FTA structure and communication requirements are patterned after Class D airspace with some specific differences. An aircraft should not enter the FTA until it receives a clearance.', src:QSRC('p520','Ch. 7, Airspace Operating Guidelines, Fire Traffic Area, p. 127')},
+  {id:'p520-fta-vs-tfr', cat:'pms520', q:'How does PMS 520 distinguish the FTA from a TFR?',
+   choices:['FTA: agency communication protocol; TFR: FAA legal restriction','FTA: FAA legal restriction; TFR: agency communication protocol','Both are FAA restrictions; the FTA covers only airtankers','Both are agency protocols that bind every aircraft nearby'], answer:0,
+   explain:'The FTA is a communication protocol for firefighting agencies and does not apply to other aircraft with legal access to a TFR. A TFR is a legal restriction established by the FAA to restrict aviation traffic.', src:QSRC('p520','Ch. 7, Airspace Operating Guidelines, Fire Traffic Area, p. 127')},
+  {id:'p520-tfr-past12', cat:'pms520', q:'A TFR polygon extends beyond the 12-mile initial contact ring. What applies to an inbound fire aircraft?',
+   choices:['Clearance is still required to enter the TFR','No clearance is needed until the 7 NM ring','The FTA calls replace any TFR clearance','Only the FAA can clear it into the TFR'], answer:0,
+   explain:'Participating aircraft must adhere to TFR regulations. If the boundary of a TFR polygon exceeds the 12-mile initial contact ring, clearance will still be required to enter the TFR. If the TFR is within the 12-mile ring, use standard FTA procedures.', src:QSRC('p520','Ch. 7, Airspace Operating Guidelines, Fire Traffic Area, p. 127')},
+  {id:'p520-classb', cat:'pms520', q:'Why will a TFR generally not be issued in Class B airspace?',
+   choices:['Traffic there is already separated by ATC radar and strict comms','Class B lies above the altitudes that fire aircraft normally use','Fire aircraft are prohibited from entering Class B in any case','Class B already counts as a TFR for firefighting aircraft'], answer:0,
+   explain:'A TFR will generally not be issued in Class B airspace because all traffic is already separated by ATC radar and strict communications requirements; TFRs near Class B must be carefully coordinated with the FAA.', src:QSRC('p520','Ch. 3, Airspace Classifications, Class B Airspace, p. 24')},
+  {id:'p520-tfr-size', cat:'pms520', q:'What is the guidance for a typical circular firefighting TFR?',
+   choices:['At least 7 NM radius, 4,500 ft above the highest terrain','At least 5 NM radius, 3,000 ft above the highest terrain','At least 12 NM radius, 2,500 ft above the highest terrain','At least 3 NM radius, 1,200 ft above the highest terrain'], answer:0,
+   explain:'The guidance for a typical circular firefighting TFR is a minimum 7 NM radius and 4,500 ft above the highest terrain or obstacle in the fire area, tailored if the standard does not fit.', src:QSRC('p520','Ch. 6, Dimensions of a TFR, p. 111')},
+  {id:'p520-tfr-vertical', cat:'pms520', q:'How is the vertical dimension of a 91.137(a)(2) TFR defined?',
+   choices:['Up to 4,500 ft above highest terrain, or 2,000 ft above participating aircraft','Up to 3,000 ft above highest terrain, or 1,000 ft above participating aircraft','Up to 2,500 ft above highest terrain, or 500 ft above participating aircraft','Up to 10,000 ft MSL, or 1,500 ft above the highest participating aircraft'], answer:0,
+   explain:'Vertical dimension: airspace extending up to 4,500 ft above the highest terrain, or 2,000 ft above the operating altitude of participating aircraft within the lateral dimension. PMS 505 gives the same 2,000 ft / generally 4,500 ft guideline.', src:QSRC('p520','Ch. 6, Dimensions of a TFR, Vertical Dimension, p. 112')},
+  {id:'p520-tfr-msl', cat:'pms520', q:'In what reference is a TFR ceiling given to the FAA, and why?',
+   choices:['MSL, because AGL ignores terrain changes and aircraft altitudes','AGL, because terrain varies too much across the fire area for MSL','MSL, because the FAA converts it to AGL before issuing the NOTAM','AGL, because incident aircraft fly assigned altitudes in AGL'], answer:0,
+   explain:'The TFR ceiling is given to the FAA in MSL and the NOTAM is issued in MSL. Altitude described in AGL is unacceptable: it does not consider terrain changes, differences in aircraft altitudes, or smoke and visibility.', src:QSRC('p520','Ch. 6, Dimensions of a TFR, Vertical Dimension, p. 112')},
+  {id:'p520-tfr-dms', cat:'pms520', q:'In what format will the U.S. NOTAM Office accept TFR latitude and longitude?',
+   choices:['Degrees, minutes, seconds (ddmmssN/dddmmssW)','Degrees and decimal minutes (dd mm.mm N)','Decimal degrees only, with a minus sign for W','Any format, if a VOR bearing/distance is given'], answer:0,
+   explain:'The U.S. NOTAM Office will only accept TFR requests in degrees, minutes, seconds, standardized as ddmmssN/dddmmssW (e.g. 450700N/1100730W). PMS 505 notes field coordinates in DDM are converted to DMS by the GACC or dispatch.', src:QSRC('p520','Ch. 6, Ordering Procedures for TFR, p. 115')},
+  {id:'p520-tfr-entry', cat:'pms520', q:'Which aircraft may legally enter a 91.137(a)(2) fire TFR without being a participating aircraft?',
+   choices:['An aircraft carrying law enforcement officials','A local pilot the ATGS lets through to save time','An agency mapping flight on its normal business','A sightseeing flight staying above 1,500 ft AGL'], answer:0,
+   explain:'The five categories allowed into a 91.137(a)(2) TFR are participating aircraft, law enforcement, IFR traffic, airport traffic, and accredited media. Agency mapping or recon flights on normal business may be intruders, and letting GA aircraft through is against the regulation.', src:QSRC('p520','Ch. 6, 14 CFR 91.137(a)(2), pp. 104–107')},
+  {id:'p520-media', cat:'pms520', q:'Accredited media aircraft have filed a flight plan and stay above the relief aircraft in the TFR. What can the aerial supervisor do?',
+   choices:['Allow them to stay; they cannot be removed from the TFR','Order them out whenever the ATGS decides it is necessary','Require them to check in with dispatch before they enter','Clear them only below the altitude of the relief aircraft'], answer:0,
+   explain:'Aerial supervisors may allow media to fly lower when it can be done safely, but do not have the authority to remove media from the TFR if they have met the criteria in 91.137(c). No prior communication with dispatch is required.', src:QSRC('p520','Ch. 6, 14 CFR 91.137(a)(2), Media, p. 107')},
+  {id:'p520-airports', cat:'pms520', q:'An airport lies inside a 91.137(a)(2) TFR. What does PMS 520 say?',
+   choices:['TFRs do not close airports; VFR traffic to or from it may still fly','The airport is closed to all traffic until the TFR is cancelled','Only IFR traffic may use the airport while the TFR is active','Each departure needs clearance from the ATGS before takeoff'], answer:0,
+   explain:'TFRs do not close airports. VFR traffic is still allowed inside the TFR if the flight is conducted directly to or from an airport within the area (with notification to the FSS or ATC facility named), and it must not hamper relief activities.', src:QSRC('p520','Ch. 6, 14 CFR 91.137(a)(2), Airport Traffic, p. 107')},
+  {id:'p520-mtr-digits', cat:'pms520', q:'An MTR is identified by four numbers, such as VR1305. What does that tell you?',
+   choices:['No segment of the route is above 1,500 ft AGL','It is flown under IFR regardless of the weather','At least one segment is above 1,500 ft AGL','It is a slow route flown at 250 knots or less'], answer:0,
+   explain:'IR or VR routes with no segment above 1,500 ft AGL get four numbers (e.g. VR1305); routes with one or more segments above 1,500 ft AGL get three numbers (e.g. IR 252). IR routes are flown under IFR; VR routes under VFR.', src:QSRC('p520','Ch. 3, Military Training Routes, Basic Information About MTRs, p. 42')},
+  {id:'p520-mtr-approval', cat:'pms520', q:'An agency operational area overlaps an MTR. Is approval from the scheduling agency required?',
+   choices:['No; approval is required for regulatory SUA, not MTRs','Yes; no aircraft may enter until the MTR is released','Yes; the FAA must approve it before any flight','No; MTRs are inactive during fire season months'], answer:0,
+   explain:'Dispatch should contact the scheduling agency to coordinate and deconflict, but approval is required for regulatory SUA, not for MTRs and non-regulatory SUA. With no response, exercise extreme caution.', src:QSRC('p520','Ch. 7, Airspace Deconfliction, p. 122')},
+  {id:'p520-moa', cat:'pms520', q:'May civilian VFR flights operate within an active MOA?',
+   choices:['Yes; no clearance is required for VFR flights','No; the controlling agency must clear them in','No; MOAs are closed to all but military traffic','Yes; but only above the MOA’s published floor'], answer:0,
+   explain:'Civilian VFR flights are allowed within an MOA even when it is in use by the military, and a clearance is not required for VFR operations. Contacting ATC or the controlling agency for status is strongly recommended.', src:QSRC('p520','Ch. 3, Military Operations Areas (MOAs), pp. 36–37')},
+  {id:'p520-nmac', cat:'pms520', q:'Under FAA Order 8020.11D, a near mid-air collision requires a recorded proximity of less than:',
+   choices:['500 ft vertical and 0.5 NM lateral','1,000 ft vertical and 1 NM lateral','500 ft vertical and 1 NM lateral','300 ft vertical and 0.25 NM lateral'], answer:0,
+   explain:'FAA Order 8020.11D: an NMAC is reported by one of the involved flight crew and results in recorded proximity of less than 500 ft vertical and 0.5 NM lateral to another aircraft.', src:QSRC('p520','Ch. 8, Defining Situations of Unsafe Aircraft Operations, p. 130')},
+  {id:'p520-nonpart', cat:'pms520', q:'An agency resource-management flight (not a fire mission) approaches a fire TFR. What is its status?',
+   choices:['Non-participating; it must go around or over the TFR','Participating, since it is a land agency aircraft','Participating, once it reports at the 12 NM ring','Exempt, since agency flights are law enforcement'], answer:0,
+   explain:'Agency resource flights are non-participating aircraft under 91.137(a)(2) with no authorized access to the TFR. They may transit around the perimeter or cross above the ceiling in the TFR NOTAM. (Fire mission aircraft not assigned to the incident are a different case: p. 105 counts them as participating aircraft that may request real-time access.)', src:QSRC('p520','Ch. 7, Airspace Operating Guidelines, Incidents with a TFR, p. 127; Ch. 6, Participating Aircraft, p. 105')}
 ];
 window.QUIZ_BANK = QUIZ_BANK; window.QUIZ_CATS = QUIZ_CATS;
 
