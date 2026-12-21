@@ -6759,6 +6759,8 @@ window.FENCE=FENCE;
      answer  index into choices of the correct answer
      explain one or two sentences shown after answering
      src     { doc:'document name', loc:'page / slide / section', url:'optional link' }
+     idq     optional true on a photo's "which aircraft is this?" question; it is asked before
+             the other questions on the same photo
      img     optional { src:'images/x.jpg', alt:'...', credit:'photographer', license:'CC BY 2.0',
                         licenseUrl:'https://...', page:'https://commons.wikimedia.org/wiki/File:...' }
              Photos live in images/, fetched by the Photo data workflow; credits in images/credits.json.
@@ -7597,7 +7599,7 @@ var QUIZ_BANK = [
    choices:['Non-participating; it must go around or over the TFR','Participating, since it is a land agency aircraft','Participating, once it reports at the 12 NM ring','Exempt, since agency flights are law enforcement'], answer:0,
    explain:'Agency resource flights are non-participating aircraft under 91.137(a)(2) with no authorized access to the TFR. They may transit around the perimeter or cross above the ceiling in the TFR NOTAM. (Fire mission aircraft not assigned to the incident are a different case: p. 105 counts them as participating aircraft that may request real-time access.)', src:QSRC('p520','Ch. 7, Airspace Operating Guidelines, Incidents with a TFR, p. 127; Ch. 6, Participating Aircraft, p. 105')},
   /* ── Aircraft ID: photos from Wikimedia Commons, credits in images/credits.json ── */
-  {id:'id-s2t', cat:'acid', img:IMG.s2t, q:'Which airtanker is this?',
+  {id:'id-s2t', cat:'acid', idq:true, img:IMG.s2t, q:'Which airtanker is this?',
    choices:['Grumman S-2T Tracker','North American OV-10A Bronco','Air Tractor AT-802F','Canadair CL-415'], answer:0,
    explain:'CAL FIRE S-2T, Tanker 93 at Chico. CAL FIRE converted S-2E/G Trackers acquired in 1996 to turboprop S-2Ts; one pilot, 1,200 gallons of long-term retardant.', src:QSRC('cfS2','S-2T specifications')},
   {id:'id-s2t-type', cat:'acid', img:IMG.s2t, q:'Under CSAS airtanker typing, what type is the airtanker in this photo?',
@@ -7606,7 +7608,7 @@ var QUIZ_BANK = [
   {id:'id-s2t-crew', cat:'acid', img:IMG.s2t, q:'How many pilots fly this airtanker?',
    choices:['One','Two','Two and a flight engineer','One and an observer'], answer:0,
    explain:'The CAL FIRE S-2T is flown by one pilot.', src:QSRC('cfS2','S-2T specifications')},
-  {id:'id-c130', cat:'acid', img:IMG.c130h, q:'Which airtanker is this?',
+  {id:'id-c130', cat:'acid', idq:true, img:IMG.c130h, q:'Which airtanker is this?',
    choices:['Lockheed C-130H Hercules','McDonnell Douglas DC-10','Grumman S-2T Tracker','Avro RJ85'], answer:0,
    explain:'CAL FIRE C-130H, Tanker 118 (N466DF), at McClellan. CAL FIRE’s C-130Hs came from the U.S. Coast Guard (HC-130H).', src:QSRC('cf130','C-130 specifications')},
   {id:'id-c130-type', cat:'acid', img:IMG.c130h, q:'Per CSAS Table 2, what type and load is the airtanker in this photo?',
@@ -7615,7 +7617,7 @@ var QUIZ_BANK = [
   {id:'id-c130-crew', cat:'acid', img:IMG.c130h, q:'Who crews this CAL FIRE airtanker?',
    choices:['Pilot, co-pilot and flight engineer','A single pilot','Pilot and co-pilot only','Pilot, co-pilot and an air attack observer'], answer:0,
    explain:'CAL FIRE’s C-130H has a three-person crew: pilot, co-pilot and flight engineer.', src:QSRC('cf130','C-130 specifications')},
-  {id:'id-dc10', cat:'acid', img:IMG.dc10, q:'This drop is on the 2013 Rim Fire. Which airtanker is dropping?',
+  {id:'id-dc10', cat:'acid', idq:true, img:IMG.dc10, q:'This drop is on the 2013 Rim Fire. Which airtanker is dropping?',
    choices:['McDonnell Douglas DC-10','Boeing 747 Supertanker','Lockheed C-130H Hercules','Boeing 737 Fireliner'], answer:0,
    explain:'The USDA photo shows a DC-10 airtanker dropping on the Rim Fire. Three engines, one on the tail, set the DC-10 apart.', src:PHOTO('dc10')},
   {id:'id-dc10-type', cat:'acid', img:IMG.dc10, q:'Per CSAS Table 2, how is the aircraft in this photo classed?',
@@ -7624,7 +7626,7 @@ var QUIZ_BANK = [
   {id:'id-dc10-wake', cat:'acid', img:IMG.dc10, q:'You’re sequencing a helicopter to the same target behind this airtanker. What minimum delay does the CSAS give for its wake turbulence?',
    choices:['3 minutes','1 minute','2 minutes','5 minutes'], answer:0,
    explain:'Consider wake turbulence when sequencing any type of aircraft. VLATs require a minimum 3-minute delay for wake turbulence.', src:QSRC('csas','Ch. 6, Sequencing, p. 49')},
-  {id:'id-huey', cat:'acid', img:IMG.huey, q:'Which CAL FIRE helicopter is this?',
+  {id:'id-huey', cat:'acid', idq:true, img:IMG.huey, q:'Which CAL FIRE helicopter is this?',
    choices:['UH-1H Super Huey','S-70i HAWK','Bell 407','Sikorsky S-64 Aircrane'], answer:0,
    explain:'A CAL FIRE Super Huey working a bucket (NASA photo from a 2021 field test with CAL FIRE).', src:QSRC('cfUH','UH-1H specifications')},
   {id:'id-huey-bucket', cat:'acid', img:IMG.huey, q:'This Super Huey is flying a bucket. How much water does the bucket hold?',
@@ -7633,7 +7635,7 @@ var QUIZ_BANK = [
   {id:'id-huey-crew', cat:'acid', img:IMG.huey, q:'Besides the pilot, who does this CAL FIRE helicopter carry?',
    choices:['Two Helitack Captains and eight personnel','One Helitack Captain and six personnel','A hoist operator and a paramedic only','Two Helitack Captains and four personnel'], answer:0,
    explain:'CAL FIRE lists the UH-1H crew as one pilot, two Helitack Captains, and eight personnel.', src:QSRC('cfUH','UH-1H specifications')},
-  {id:'id-ov10', cat:'acid', img:IMG.ov10, q:'Which CAL FIRE aircraft is this?',
+  {id:'id-ov10', cat:'acid', idq:true, img:IMG.ov10, q:'Which CAL FIRE aircraft is this?',
    choices:['North American OV-10A Bronco','Grumman S-2T Tracker','Rockwell Aero Commander 690','Cessna O-2A Skymaster'], answer:0,
    explain:'A CAL FIRE OV-10, twin booms and a high tail joining them. CAL FIRE uses the OV-10 as its air attack platform, crewed by a pilot and an observer (Chief Officer or Fire Captain).', src:QSRC('cfOV','OV-10 specifications')},
   {id:'id-ov10-replaced', cat:'acid', img:IMG.ov10, q:'When CAL FIRE converted these aircraft to air attack platforms, which aircraft did they replace?',
@@ -7642,7 +7644,7 @@ var QUIZ_BANK = [
   {id:'id-ov10-crew', cat:'acid', img:IMG.ov10, q:'Who flies in the CAL FIRE aircraft in this photo?',
    choices:['A pilot and an observer (Chief Officer or Fire Captain)','A pilot and a Lead Plane Pilot sharing the flying duties','A pilot, a co-pilot and a Helitack Captain as observer','A single pilot'], answer:0,
    explain:'CAL FIRE OV-10 crew: pilot and observer (Chief Officer or Fire Captain), the ATGS in the back seat.', src:QSRC('cfOV','OV-10 specifications')},
-  {id:'id-cl415', cat:'acid', img:IMG.cl415, q:'This aircraft is refilling at Lake Isabella. What is it?',
+  {id:'id-cl415', cat:'acid', idq:true, img:IMG.cl415, q:'This aircraft is refilling at Lake Isabella. What is it?',
    choices:['Canadair CL-415 scooper','Grumman S-2T Tracker','Air Tractor AT-802F Fire Boss','Lockheed C-130H Hercules'], answer:0,
    explain:'The USDA photo shows Aero Flite CL-415 Scooper 261 scooping at Lake Isabella for the 2016 Cedar Fire on the Sequoia National Forest.', src:PHOTO('cl415')},
   {id:'id-cl415-gal', cat:'acid', img:IMG.cl415, q:'Per CSAS Table 2, how much does the aircraft in this photo carry?',
@@ -7651,7 +7653,7 @@ var QUIZ_BANK = [
   {id:'id-cl415-call', cat:'acid', img:IMG.cl415, q:'On the radio, how is the aircraft in this photo identified?',
    choices:['"Scooper" plus its number','"Tanker" plus its number','"Water" plus its number','"Copter" plus its number'], answer:0,
    explain:'Scoopers are identified as "Scooper" plus the identification number, e.g. Scooper 260 is "Scooper two-six-zero". For the FTA they are treated like land-based airtankers.', src:QSRC('csas','Ch. 3, Air Resource Identifiers, p. 20')},
-  {id:'id-maffs', cat:'acid', img:IMG.maffs, q:'This Air National Guard C-130 is training for wildfire work. What system is it carrying?',
+  {id:'id-maffs', cat:'acid', idq:true, img:IMG.maffs, q:'This Air National Guard C-130 is training for wildfire work. What system is it carrying?',
    choices:['MAFFS, the Modular Airborne FireFighting System','A fixed constant-flow retardant tank installed in the hold','A belly tank for scooping water','A variable tank door system'], answer:0,
    explain:'A Nevada Air National Guard C-130 releasing water during MAFFS Spring Training 2023 over the Angeles National Forest.', src:PHOTO('maffs')},
   {id:'id-maffs-load', cat:'acid', img:IMG.maffs, q:'How does the system in this photo deliver its load, per the CSAS?',
@@ -7660,13 +7662,13 @@ var QUIZ_BANK = [
   {id:'id-maffs-call', cat:'acid', img:IMG.maffs, q:'How is an aircraft like this one identified on the radio?',
    choices:['"MAFFS" plus its number','"Tanker" plus its number','"Guard" plus its number','"Herc" plus its number'], answer:0,
    explain:'MAFFS aircraft are identified as "MAFFS" plus the identification number, e.g. "MAFFS six".', src:QSRC('csas','Ch. 3, Air Resource Identifiers, p. 20')},
-  {id:'id-rj85', cat:'acid', img:IMG.rj85, q:'Four engines, a high wing and a T-tail. Which airtanker is this, dropping on the 2025 South Rim Fire?',
+  {id:'id-rj85', cat:'acid', idq:true, img:IMG.rj85, q:'Four engines, a high wing and a T-tail. Which airtanker is this, dropping on the 2025 South Rim Fire?',
    choices:['Avro RJ85 (BAe 146 family)','Lockheed C-130H Hercules','McDonnell Douglas DC-10','De Havilland Q-400'], answer:0,
    explain:'Four jet engines under a high wing with a T-tail mark the RJ85/BAe-146 family; the C-130 has propellers and a low tail. The photo is filed on Commons as an Avro RJ85 on the South Rim Fire.', src:PHOTO('rj85')},
   {id:'id-rj85-type', cat:'acid', img:IMG.rj85, q:'Per CSAS Table 2, what type and load is an RJ-85 airtanker?',
    choices:['Type 1, 3,000 gallons','Type 1, 4,000 gallons','Type 2, 2,600 gallons','Type 3, 1,600 gallons'], answer:0,
    explain:'CSAS Table 2: RJ-85, Type 1, 3,000 gallons, 340 knots, one constant-flow system. The BAe-146 is also 3,000 gallons.', src:QSRC('csas','Ch. 4, Table 2 Airtanker Classification, p. 30')},
-  {id:'id-b737', cat:'acid', img:IMG.b737, q:'Which airtanker is this?',
+  {id:'id-b737', cat:'acid', idq:true, img:IMG.b737, q:'Which airtanker is this?',
    choices:['Boeing 737 Fireliner','McDonnell Douglas DC-10','Avro RJ85','Lockheed C-130H Hercules'], answer:0,
    explain:'Coulson Aviation’s Boeing 737 "Fireliner", photographed by the Chilean presidency’s press office in 2024.', src:PHOTO('b737')},
   {id:'id-b737-type', cat:'acid', img:IMG.b737, q:'Per CSAS Table 2, what type and load is the B-737 airtanker?',
@@ -7757,8 +7759,21 @@ window.QUIZ_BANK = QUIZ_BANK; window.QUIZ_CATS = QUIZ_CATS;
     body.appendChild(el('div', 'qz-note', 'A study aid, not policy. Your CAL FIRE references and instructors are the authority. Keys: 1–5 to answer, Enter for next.'));
   }
 
+  // Show a photo's "which aircraft is this?" question before the other questions on the same
+  // photo, so their answers don't name the aircraft first.
+  function idFirst(qs){
+    qs = qs.slice(); var groups = {};
+    qs.forEach(function(q, i){ if(q.img && q.img.src) (groups[q.img.src] = groups[q.img.src] || []).push(i); });
+    Object.keys(groups).forEach(function(k){
+      var ix = groups[k], at = -1; ix.forEach(function(i){ if(qs[i].idq) at = i; });
+      if(at > ix[0]){ var t = qs[ix[0]]; qs[ix[0]] = qs[at]; qs[at] = t; }
+    });
+    return qs;
+  }
+
   function start(qs){
     if(!qs.length) return;
+    qs = idFirst(qs);
     state = {qs:qs.map(function(q){ var order = shuffle(q.choices.map(function(_, i){ return i; })); return {q:q, order:order}; }), i:0, right:0, log:[]};
     renderQ();
   }
