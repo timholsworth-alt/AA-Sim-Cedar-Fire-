@@ -75,7 +75,6 @@
    "query": "C-130 airtanker Coulson"
   }
  ],
- "maffs": [],
  "dc10": [
   {
    "title": "File:DC-10 Tanker 910 parked at AUS 7-21-2022.jpg",
@@ -276,65 +275,6 @@
    "query": "Tanker 911 DC-10"
   }
  ],
- "rj85": [
-  {
-   "title": "File:EI-RJX CDG (48833230531).jpg",
-   "license": "CC BY-SA 2.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "free": true,
-   "artist": "ERIC  SALARD from Paris, FRANCE",
-   "credit": "EI-RJX  CDG",
-   "attribution_required": "true",
-   "description": "MSN 2372 LN 372\nBAE 146  /  AVRO RJ85\nCITYJET\nCDG AIRPORT\nEX MESABA AS N536XJ\n\nNOW AERO FLITE AS N403AC",
-   "date": "2018-06-23 07:40",
-   "categories": "EI-RJX (aircraft)|2018 at Paris-Charles de Gaulle Airport|Flickr images reviewed by FlickreviewR 2|Files with coordinates missing SDC location of creation (49\u00b0 N, 2\u00b0 E)|Photographs by Eric Salard|Files from ERIC SALARD Flickr stream|Avro RJ of CityJet at Paris-Charles de Gaulle Airport",
-   "page": "https://commons.wikimedia.org/wiki/File:EI-RJX_CDG_(48833230531).jpg",
-   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/EI-RJX_CDG_%2848833230531%29.jpg/330px-EI-RJX_CDG_%2848833230531%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 4288,
-   "height": 2848,
-   "file": "rj85-1.jpg",
-   "query": "Aero-Flite RJ85"
-  },
-  {
-   "title": "File:EI-RJY CDG (50452886958).jpg",
-   "license": "CC BY-SA 2.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "free": true,
-   "artist": "ERIC  SALARD from Paris, FRANCE",
-   "credit": "EI-RJY CDG",
-   "attribution_required": "true",
-   "description": "MSN 2307 LN 307\nBAE-146 / AVRO RJ85\nCITYJET\nCDG AIRPORT\nEX MESABA AS N502XJ\nSTORED 12-2019 TO 02-2020\n\nNOW AERO FLITE AS N285AC CONVERTED FIRE BOMBER",
-   "date": "2019-09-08 13:19",
-   "categories": "Flickr images reviewed by FlickreviewR 2|Files with coordinates missing SDC location of creation (49\u00b0 N, 2\u00b0 E)|Photographs by Eric Salard|EI-RJY (aircraft)|Files from ERIC SALARD Flickr stream|Avro RJ of CityJet at Paris-Charles de Gaulle Airport",
-   "page": "https://commons.wikimedia.org/wiki/File:EI-RJY_CDG_(50452886958).jpg",
-   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/EI-RJY_CDG_%2850452886958%29.jpg/330px-EI-RJY_CDG_%2850452886958%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 2960,
-   "height": 1973,
-   "file": "rj85-2.jpg",
-   "query": "Aero-Flite RJ85"
-  },
-  {
-   "title": "File:EI-RJY CDG (49635171542).jpg",
-   "license": "CC BY-SA 2.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "free": true,
-   "artist": "ERIC  SALARD from Paris, FRANCE",
-   "credit": "EI-RJY  CDG",
-   "attribution_required": "true",
-   "description": "MSN 2307 LN 307\nBAE146 / AVRO RJ85 / BAE-146\nCITYJET\nCDG AIRPORT\nEX MESABA AS N502XJ / STORED 12/2019 AT TUS \n\nTO ENTER IN SERVICE AERO FLITE AS N285AC",
-   "date": "2019-09-08 13:19",
-   "categories": "Flickr images reviewed by FlickreviewR 2|Files with coordinates missing SDC location of creation (49\u00b0 N, 2\u00b0 E)|Photographs by Eric Salard|EI-RJY (aircraft)|Files from ERIC SALARD Flickr stream|Avro RJ of CityJet at Paris-Charles de Gaulle Airport",
-   "page": "https://commons.wikimedia.org/wiki/File:EI-RJY_CDG_(49635171542).jpg",
-   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/EI-RJY_CDG_%2849635171542%29.jpg/330px-EI-RJY_CDG_%2849635171542%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "width": 4288,
-   "height": 2848,
-   "file": "rj85-3.jpg",
-   "query": "Aero-Flite RJ85"
-  }
- ],
- "b737": [],
- "cl415": [],
- "firehawk": [],
  "huey": [
   {
    "title": "File:CAL FIRE Super Huey-N488DF.jpg",
@@ -444,6 +384,5 @@
    "file": "huey-6.jpg",
    "query": "CAL FIRE UH-1H helicopter"
   }
- ],
- "ov10": []
+ ]
 }

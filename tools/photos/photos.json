@@ -2,37 +2,38 @@
   "_about": "Aircraft photos for the practice tests. 'search' lists Commons searches whose results are saved as small candidates for review; 'pick' lists the chosen Commons files, downloaded to images/ with their license and credit in images/credits.json. Only freely licensed files are kept.",
   "search": {
     "maffs": [
-      "MAFFS C-130 retardant",
-      "Modular Airborne FireFighting System"
+      "\"MAFFS\" C-130",
+      "\"Modular Airborne Fire Fighting System\""
     ],
     "rj85": [
-      "RJ85 airtanker",
-      "Aero-Flite RJ85"
+      "\"RJ85\" airtanker",
+      "\"Aero-Flite\"",
+      "\"RJ85\" fire retardant"
     ],
     "b737": [
-      "Coulson 737 Fireliner",
-      "Boeing 737 Fireliner tanker"
+      "\"Fireliner\"",
+      "Coulson \"737\" tanker"
     ],
     "cl415": [
-      "CL-415 water bomber",
-      "Bombardier 415 firefighting"
+      "\"CL-415\" fire",
+      "\"Canadair CL-415\"",
+      "\"Bombardier 415\""
     ],
     "firehawk": [
-      "CAL FIRE S-70i",
-      "Firehawk helicopter Los Angeles County"
-    ],
-    "huey": [
-      "CAL FIRE Super Huey",
-      "CAL FIRE UH-1H helicopter"
+      "\"S-70i\" fire",
+      "\"Firehawk\" helicopter",
+      "\"CAL FIRE\" Hawk helicopter"
     ],
     "ov10": [
-      "CAL FIRE OV-10 Bronco",
-      "OV-10 air attack fire"
+      "\"OV-10\" \"CAL FIRE\"",
+      "\"OV-10A\" fire",
+      "\"Bronco\" air attack fire"
     ]
   },
   "pick": {
     "s2t": "File:CAL FIRE Chico S-2T Airtanker 93 N450DF (2024)-104A6791.jpg",
     "c130h": "File:N466DF C-130H, CAL Fire, McClellan 07-18-26.jpg",
-    "dc10": "File:Rim Fire DC-10 Drop.png"
+    "dc10": "File:Rim Fire DC-10 Drop.png",
+    "huey": "File:Cal Fire Super Huey during STEReO Field Testing (NHQ202105040051).jpg"
   }
 }
