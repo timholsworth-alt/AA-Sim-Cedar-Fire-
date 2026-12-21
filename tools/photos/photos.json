@@ -1,0 +1,15 @@
+{
+  "_about": "Aircraft photos for the practice tests. 'search' lists Commons searches whose results are saved as small candidates for review; 'pick' lists the chosen Commons files, downloaded to images/ with their license and credit in images/credits.json. Only freely licensed files are kept.",
+  "search": {},
+  "pick": {
+    "s2t": "File:CAL FIRE Chico S-2T Airtanker 93 N450DF (2024)-104A6791.jpg",
+    "c130h": "File:N466DF C-130H, CAL Fire, McClellan 07-18-26.jpg",
+    "dc10": "File:Rim Fire DC-10 Drop.png",
+    "huey": "File:Cal Fire Super Huey during STEReO Field Testing (NHQ202105040051).jpg",
+    "ov10": "File:Rim Fire 20130817-FS-UNK-0026 (9630162258).jpg",
+    "cl415": "File:Cedar Fire-California (20160821-FS-LSC-1633).jpg",
+    "maffs": "File:Modular Airborne Fire Fighting System Spring Training.jpg",
+    "rj85": "File:South Rim Fire retardent drop.jpg",
+    "b737": "File:Dsc03887 653x431.jpg"
+  }
+}

@@ -1,0 +1,33 @@
+# Fetches freely licensed aircraft photos from Wikimedia Commons for the
+# practice tests (see tools/photos/photos.json) and commits them back to the
+# branch: review candidates in tools/photos/candidates/, chosen photos in
+# images/ with their credits in images/credits.json.
+name: Photo data
+on:
+  workflow_dispatch:
+  push:
+    branches: [csas-and-tanker-photos]
+    paths: ['tools/photos/photos.json', 'tools/photos/fetch_photos.py', '.github/workflows/photo-data.yml']
+permissions:
+  contents: write
+concurrency: { group: photo-data, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Fetch photos
+        run: |
+          python tools/photos/fetch_photos.py || true
+          if [ -f tools/photos/last-run.log ]; then tail -n 40 tools/photos/last-run.log | while IFS= read -r l; do echo "::notice::$l"; done; fi
+      - name: Commit results
+        run: |
+          git config user.name "photo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tools/photos images 2>/dev/null || git add -A tools/photos
+          git diff --cached --quiet || git commit -m "Fetch aircraft photos"
+          git pull --rebase -X theirs origin ${GITHUB_REF_NAME} 2>&1 | tail -2 || true
+          git push origin HEAD:${GITHUB_REF_NAME} 2>&1 | tee push.log || true
+          while IFS= read -r l; do echo "::warning::push: $l"; done < push.log
