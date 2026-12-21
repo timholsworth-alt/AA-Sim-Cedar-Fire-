@@ -1,0 +1,20 @@
+s2t: 2 candidates
+c130h: 2 candidates
+maffs: 0 candidates
+dc10: 11 candidates
+  retry 1 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+  retry 2 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+  retry 3 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+rj85: 0 candidates
+b737: 0 candidates
+cl415: 0 candidates
+firehawk: 0 candidates
+  retry 1 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+  retry 2 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+  retry 3 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+  retry 4 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+search failed CAL FIRE helicopter Huey: failed https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=filetype%3Abitmap+CAL+FIRE+helicopter+Huey&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url%7Cextmetadata%7Csize&iiurlwidth=320
+huey: 0 candidates
+  retry 1 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+  retry 2 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+ov10: 0 candidates
