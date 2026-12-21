@@ -389,7 +389,7 @@ button{font:inherit;color:inherit;}
       <div id="mtResult"></div>
     </div>
     <div id="progRow"></div>
-    <div class="note">Version 3.16 — graded to the CAL FIRE CSAS (March 2025), with NWCG PMS 505 (Dec 2026) and PMS 520 (Mar 2026). Works in Safari, Chrome and Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
+    <div class="note">Version 3.17 — graded to the CAL FIRE CSAS (March 2025), with NWCG PMS 505 (Dec 2026) and PMS 520 (Mar 2026). Works in Safari, Chrome and Edge. Hold a radio key (or <kbd>Space</kbd>) and talk; your call goes out when you release. A headset mic works best.</div>
   </div>
 </div>
 
@@ -6774,7 +6774,8 @@ var QUIZ_CATS = [
   {key:'terms', name:'Aeronautical terms',          desc:'FAA Pilot/Controller Glossary and PHAK glossary'},
   {key:'fleet', name:'CAL FIRE aircraft',           desc:'Fleet facts from the CAL FIRE Aviation Program'},
   {key:'atbm',  name:'Airtanker base',              desc:'ATBM Unit 1: roles, SABO, base plans'},
-  {key:'acid',  name:'Aircraft ID (photos)',        desc:'Name the aircraft in the photo, then its type, load and call sign'}
+  {key:'acid',  name:'Aircraft ID (photos)',        desc:'Name the aircraft in the photo, then its type, load and call sign'},
+  {key:'hlco',  name:'HLCO terminology',            desc:'HLCO Common Terminology handout: clearances, requests, fuel and patterns'}
 ];
 
 var SRC = {
@@ -6791,7 +6792,8 @@ var SRC = {
   cfUH:  {doc:'CAL FIRE Aviation Program, UH-1H', url:'https://www.fire.ca.gov/what-we-do/fire-protection/aviation-program/cal-fire-uh-1h'},
   csas:  {doc:'CAL FIRE Standards for Aerial Supervision (CSAS), March 1, 2025'},
   p505:  {doc:'NWCG Standards for Aerial Supervision, PMS 505 (Dec 2026)', url:'https://www.nwcg.gov/publications/pms505'},
-  p520:  {doc:'NWCG Standards for Airspace Coordination, PMS 520 (Mar 2026)', url:'https://www.nwcg.gov/publications/pms520'}
+  p520:  {doc:'NWCG Standards for Airspace Coordination, PMS 520 (Mar 2026)', url:'https://www.nwcg.gov/publications/pms520'},
+  hlco:  {doc:'HLCO Common Terminology handout'}
 };
 // named QSRC, not S: the trainer's own state object is already called S
 function QSRC(k, loc){ var s = SRC[k], o = {doc:s.doc, loc:loc || ''}; if(s.url) o.url = s.url; return o; }
@@ -7674,6 +7676,82 @@ var QUIZ_BANK = [
   {id:'id-b737-type', cat:'acid', img:IMG.b737, q:'Per CSAS Table 2, what type and load is the B-737 airtanker?',
    choices:['Type 1, 4,000 gallons','VLAT, 9,400 gallons','Type 1, 3,000 gallons','Type 2, 2,600 gallons'], answer:0,
    explain:'CSAS Table 2: B-737, Type 1, 4,000 gallons, 450 knots, one constant-flow system.', src:QSRC('csas','Ch. 4, Table 2 Airtanker Classification, p. 30')},
+  /* ── HLCO Common Terminology handout (2 pages, from Tim's sheet) ── */
+  {id:'hl-atbelow', cat:'hlco', q:'What does "cleared in at/below" give a helicopter?',
+   choices:['An altitude ceiling and a vertical operating area','A clearance to fly the shortest route to a point','Permission to lift from the helispot when ready','A place in the sequence behind another copter'], answer:0,
+   explain:'Cleared in at/below: helicopter clearance giving altitude ceiling and vertical operating area.', src:QSRC('hlco','p. 1')},
+  {id:'hl-maintain', cat:'hlco', q:'An HLCO tells a copter "maintain 3,500 ft". What does that mean?',
+   choices:['Don’t climb above or descend below 3,500 ft','Stay at or below 3,500 ft in the work area','Climb to 3,500 ft once clear of the dip','Report when passing through 3,500 ft'], answer:0,
+   explain:'Maintain ___ ft: an altitude an aircraft shall not vertically ascend above or descend below.', src:QSRC('hlco','p. 1')},
+  {id:'hl-direct', cat:'hlco', q:'What is "cleared direct to"?',
+   choices:['Clearance to fly a straight line, the shortest route','Clearance to fly the published route to the helispot','Clearance to the target to drop on it','Clearance to stop calling at the checkpoint'], answer:0,
+   explain:'Cleared direct to: clearance to fly a straight line, the shortest route of travel. Direct is also a route.', src:QSRC('hlco','p. 1')},
+  {id:'hl-transition', cat:'hlco', q:'A copter is headed back to helibase through the work area. Which clearance fits?',
+   choices:['"Cleared to transition"','"Cleared to target"','"Cleared unrestricted"','"Cleared in at/below"'], answer:0,
+   explain:'Cleared to transition: the helicopter is cleared through an area (one way to a helispot or sling spot, back to helibase, on a recon, etc.). Cleared to target is to a target/drop area.', src:QSRC('hlco','p. 1')},
+  {id:'hl-unrestricted', cat:'hlco', q:'What does "cleared unrestricted" tell a helicopter?',
+   choices:['Sequencing has stopped; no more calls needed at the checkpoint or fence','It may fly any route and any altitude it wants anywhere in the work area','It is cleared to the target with no other traffic','It may lift from the LZ without calling ready to lift'], answer:0,
+   explain:'Cleared unrestricted: the active sequencing has stopped and there is no longer a need to call for clearances at the designated checkpoint or fence.', src:QSRC('hlco','p. 1')},
+  {id:'hl-number', cat:'hlco', q:'What is the purpose of "You’re #2 behind 5AS"?',
+   choices:['Telling an aircraft who they’re working with in an area','Telling the copter to hold short until 5AS has landed at the helispot','Assigning a radio order for the next blind call','Telling 5AS to let the other copter pass'], answer:0,
+   explain:'You’re #__ behind __: advising an aircraft who they are working with in a specific area.', src:QSRC('hlco','p. 1')},
+  {id:'hl-holdshort', cat:'hlco', q:'What does "hold short" ask of a copter?',
+   choices:['Hold before advancing past a certain location','Hold out away from a specific location','Land and shut down until further notice','Hover in place over the drop zone until cleared'], answer:0,
+   explain:'Hold short: a request from HLCO for a copter to hold prior to advancing past a certain location. Hold out is to hold out from a specific location, and should never be vague.', src:QSRC('hlco','p. 1')},
+  {id:'hl-follow', cat:'hlco', q:'What does "follow terrain" ask of a copter?',
+   choices:['Stay low level while transitioning','Fly up one drainage and down the next','Keep a ridge between you and other traffic','Climb to clear the terrain by 500 ft'], answer:0,
+   explain:'Follow terrain: HLCO’s request of a copter to stay low level while transitioning.', src:QSRC('hlco','p. 1')},
+  {id:'hl-saylocation', cat:'hlco', q:'"3PJ, River HLCO, say location." Which is the expected answer?',
+   choices:['"River HLCO, 3PJ 3 miles south Big dip."','"River HLCO, 3PJ four thousand five hundred."','"River HLCO, 3PJ requesting a recon of Branch 1."','"River HLCO, 3PJ is on the ground."'], answer:0,
+   explain:'Say location: HLCO’s request of a specific helicopter requiring a prompt answer for its exact location, e.g. "River HLCO, 3PJ 3 miles south Big dip."', src:QSRC('hlco','p. 1')},
+  {id:'hl-sayint', cat:'hlco', q:'What does HLCO want when it calls "5AS, River HLCO, say intentions"?',
+   choices:['A prompt answer saying what 5AS plans to do','5AS’s exact position from a named landmark or dip site','5AS’s altitude in feet MSL','How long 5AS can stay before fuel'], answer:0,
+   explain:'Say intentions: HLCO’s request of a specific helicopter requiring a prompt answer for their intentions, e.g. "River HLCO, 5AS requesting a counterclockwise recon of Branch 1."', src:QSRC('hlco','p. 1')},
+  {id:'hl-ivegot', cat:'hlco', q:'What does "I’ve got HLCO" mean?',
+   choices:['Positive exchange of the HLCO call sign','HLCO has the copter in sight','The copter has HLCO on Rotor Victor','HLCO accepts handoff of a copter'], answer:0,
+   explain:'"I’ve got HLCO": positive exchange of the HLCO call sign.', src:QSRC('hlco','p. 1')},
+  {id:'hl-bingo', cat:'hlco', q:'On the sheet, how does "bingo fuel" differ from "time on station"?',
+   choices:['Bingo is the exact time to return for fuel; time on station is time remaining','Bingo is the fuel left in pounds; time on station is the exact time to head back','Bingo is the time to hot fuel; time on station is time until shutdown','They mean the same thing on HLCO frequencies'], answer:0,
+   explain:'Time on station: amount of time remaining before required return for fuel. Bingo fuel: the exact time they will need to return to helibase for fuel.', src:QSRC('hlco','p. 1')},
+  {id:'hl-readylift', cat:'hlco', q:'After "advise ready to lift", when does the copter lift?',
+   choices:['Only once HLCO approves it','As soon as it reports ready','After it calls out of the LZ','When the helibase manager clears it'], answer:0,
+   explain:'Advise ready to lift: a request from HLCO to communicate readiness to lift from an LZ or helispot. The act of lifting doesn’t occur without HLCO’s approval.', src:QSRC('hlco','p. 1')},
+  {id:'hl-callcheck', cat:'hlco', q:'Why does HLCO ask copters to "call Rock check"?',
+   choices:['A position report at the checkpoint that helps every aircraft’s awareness','So HLCO can log the flight time of each copter for the helibase manager','To confirm the copter has the right frequency','To mark where the copter will hold short'], answer:0,
+   explain:'Call ___ check: HLCO’s request for copters to verbalize their arrival at a check point, a position report that benefits all aircraft with situational awareness.', src:QSRC('hlco','p. 1')},
+  {id:'hl-contact', cat:'hlco', q:'"Contact HLCO" asks an inbound copter to call HLCO on which frequency?',
+   choices:['Rotor Victor','Air Tactics','Air Guard','The helibase frequency'], answer:0,
+   explain:'Contact HLCO: a request of HLCO to an inbound copter to call HLCO on Rotor Victor.', src:QSRC('hlco','p. 1')},
+  {id:'hl-seeavoid', cat:'hlco', q:'When does an HLCO typically use "see and avoid"?',
+   choices:['When telling a copter about other copters in the same area','When a copter is cleared unrestricted','When a copter is about to cross a power line near the dip site or drop','When handing a copter to the ATGS'], answer:0,
+   explain:'See and avoid: each person operating an aircraft shall maintain vigilance to see and avoid other aircraft; HLCO typically uses it when notifying a copter of other copters in the same area.', src:QSRC('hlco','p. 1')},
+  {id:'hl-fuelhold', cat:'hlco', q:'In a departure brief, what does "fuel and hold" mean?',
+   choices:['Stay at helibase after fueling','Return to the incident after fueling','Hot fuel, then hold at the checkpoint','Fuel, then hold short of the dip'], answer:0,
+   explain:'Fuel and hold: remain at helibase after fueling. Fuel and return: return after fueling.', src:QSRC('hlco','p. 1')},
+  {id:'hl-hotfuel', cat:'hlco', q:'What does the sheet say about "hot fuel and return"?',
+   choices:['Not all copters can hot fuel; most hot fuel once before mandatory shutdown','All copters can hot fuel as often as needed, with no mandatory shutdown','Hot fueling is only done at the incident’s MRB','Copters must shut down before every hot fuel'], answer:0,
+   explain:'Hot fuel and return: return after hot fueling. Not all copters can "hot fuel"; most will "hot fuel" once before mandatory shutdown.', src:QSRC('hlco','p. 2')},
+  {id:'hl-loadreturn', cat:'hlco', q:'For a copter, "load and return" means return after taking on more retardant from where?',
+   choices:['The MRB','The dip site','The airtanker base','The helibase fuel truck'], answer:0,
+   explain:'Load and return: a request from HLCO to another copter during a departure brief to return after taking on more retardant from the MRB.', src:QSRC('hlco','p. 2')},
+  {id:'hl-lineclear', cat:'hlco', q:'Who can give "line is clear"?',
+   choices:['Ground resources, or HLCO to a copter','Only the IC, on the air-to-ground frequency','Only the copter pilot','Only the ATGS'], answer:0,
+   explain:'Line is clear: an advisement by ground resources, or from HLCO to a copter, that the drop zone is clear of personnel and it’s safe to drop.', src:QSRC('hlco','p. 2')},
+  {id:'hl-tolc', cat:'hlco', q:'"Frequency change approved" lets a copter switch its primary frequency to what?',
+   choices:['Take Off And Landing (TOLC)','Air Guard','Rotor Victor','The air-to-ground frequency'], answer:0,
+   explain:'Frequency change approved: HLCO’s acknowledgment and approval to a copter to switch primary frequency to Take Off And Landing (TOLC). Notify frequency change asks the copter to report once it has helibase, for flight following and accountability.', src:QSRC('hlco','p. 2')},
+  {id:'hl-daisy', cat:'hlco', q:'What makes it a "daisy chain"?',
+   choices:['Two or more copters on the same dip site and drop location with an agreed pattern','A line of copters waiting at a checkpoint for their clearance to the target in turn','Copters taking turns at the helibase fuel truck','A single copter flying repeated dips without a break'], answer:0,
+   explain:'Daisy chain: two or more copters working out of the same dip site and dropping in the same location. The pattern between dip and drop is agreed upon and communicated, typically right or left hand.', src:QSRC('hlco','p. 2')},
+  {id:'hl-dipsdrops', cat:'hlco', q:'"Call dips and drops" asks copters to announce on which frequency, and why?',
+   choices:['Rotor Victor, for "hear and avoid" and "see and avoid"','Air Tactics, so the ATGS can time the airtanker drops around them','Air-to-ground, so crews know to clear the line','Helibase, for flight following'], answer:0,
+   explain:'Call dips and drops: water-dropping copters verbally announce on Rotor Victor when they are on and off the dip and drop locations, basic position reporting for "hear and avoid" and "see and avoid".', src:QSRC('hlco','p. 2')},
+  {id:'hl-rules', cat:'hlco', q:'Under "rules of the road", which side of a centerline or route do transitioning copters keep to?',
+   choices:['The right side','The left side','The upwind side','The side away from the fire'], answer:0,
+   explain:'Rules of the road: copters assume that while transitioning, aircraft will stay on the right side of a centerline or described route, for horizontal deconfliction.', src:QSRC('hlco','p. 2')},
+  {id:'hl-lefttoleft', cat:'hlco', q:'What does "left to left" mean for two copters?',
+   choices:['They pass each other on the left side of each aircraft','Both make left-hand patterns at the dip','The second copter follows the first one on the left','They turn left to separate after the drop'], answer:0,
+   explain:'Left to left: an expectation that two copters will pass each other on the left side of each aircraft. Right to right is the same on the right.', src:QSRC('hlco','p. 2')}
 ];
 window.QUIZ_BANK = QUIZ_BANK; window.QUIZ_CATS = QUIZ_CATS;
 
