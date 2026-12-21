@@ -1,20 +1,10 @@
-s2t: 2 candidates
-c130h: 2 candidates
 maffs: 0 candidates
-dc10: 11 candidates
-  retry 1 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-  retry 2 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-  retry 3 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-rj85: 0 candidates
+rj85: 3 candidates
 b737: 0 candidates
 cl415: 0 candidates
 firehawk: 0 candidates
-  retry 1 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-  retry 2 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-  retry 3 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-  retry 4 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-search failed CAL FIRE helicopter Huey: failed https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=filetype%3Abitmap+CAL+FIRE+helicopter+Huey&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url%7Cextmetadata%7Csize&iiurlwidth=320
-huey: 0 candidates
-  retry 1 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
-  retry 2 https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearc: HTTP Error 429: Too Many Requests
+huey: 6 candidates
 ov10: 0 candidates
+picked s2t <- File:CAL FIRE Chico S-2T Airtanker 93 N450DF (2024)-104A6791.jpg (CC BY-SA 4.0)
+picked c130h <- File:N466DF C-130H, CAL Fire, McClellan 07-18-26.jpg (CC BY 4.0)
+picked dc10 <- File:Rim Fire DC-10 Drop.png (Public domain)
