@@ -1,12 +1,6 @@
 {
   "_about": "Aircraft photos for the practice tests. 'search' lists Commons searches whose results are saved as small candidates for review; 'pick' lists the chosen Commons files, downloaded to images/ with their license and credit in images/credits.json. Only freely licensed files are kept.",
-  "search": {
-    "firehawk": [
-      "\"S-70i\"",
-      "Firehawk",
-      "\"CAL FIRE\" helicopter \"S-70\""
-    ]
-  },
+  "search": {},
   "pick": {
     "s2t": "File:CAL FIRE Chico S-2T Airtanker 93 N450DF (2024)-104A6791.jpg",
     "c130h": "File:N466DF C-130H, CAL Fire, McClellan 07-18-26.jpg",

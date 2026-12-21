@@ -29,15 +29,18 @@ Each fire sits on a real place, with real elevations from USGS 3DEP and aerial p
 Each fire is data, not code. The `<script type="application/json" id="scenario-data">` block near the top of `index.html` holds every fire's names, roads, dip site, engine, homes, map points, terrain, fuel, weather ranges and the speech words for its place names. To add a fire, copy an entry in that block, give it a new `id` and change its values; the briefing screen picks it up.
 
 ## Publish or update
-1. Upload `index.html` to the repository root (Add file → Upload files → Commit changes). The file must be named exactly `index.html`. Keep the `terrain` folder in the repository too.
+1. Upload `index.html` to the repository root (Add file → Upload files → Commit changes). The file must be named exactly `index.html`. Keep the `terrain` and `images` folders in the repository too.
 2. Settings → Pages → Deploy from a branch → `main` / root.
 3. After a minute or two, reload the site with Ctrl+Shift+R. The briefing screen shows the version number.
 
-The trainer is the single file `index.html` plus the `terrain` folder of map data. It loads three.js and fonts from public CDNs and needs an internet connection for speech recognition.
+The trainer is the single file `index.html` plus the `terrain` folder of map data and the `images` folder of aircraft photos. It loads three.js and fonts from public CDNs and needs an internet connection for speech recognition.
 
 This is a training aid, not policy. The CSAS and your instructors are the authority.
 
 ## Practice tests
 **Practice tests** on the briefing screen (or open the site with `#practice` on the end of the address) gives multiple choice tests built from air attack documents. Pick the topics and the length, answer with the mouse or keys 1–5, and each answer shows its source document and page or slide. The results screen lists every miss with its citation, and **Retry my missed** drills only the questions you got wrong. Scores and misses are kept in the browser.
 
-Questions live in `QUIZ_BANK` near the end of `index.html`, one object per question with its category, choices, answer, explanation and source. Write only what the cited source says. A question can also carry a photo (`img` with the file, credit and license). Current topics: CAL FIRE CSAS (March 2025, cited by printed page), aircraft coordination (S-373 Unit 6), fire UAS standards (PMS 515, Feb 2019), FAA aeronautical terms, CAL FIRE aircraft, and airtanker base (ATBM Unit 1).
+Questions live in `QUIZ_BANK` near the end of `index.html`, one object per question with its category, choices, answer, explanation and source. Write only what the cited source says. A question can also carry a photo (`img` with the file, credit, license and source page; the caption links the license and the photo's page). Current topics: CAL FIRE CSAS (March 2025, all nine chapters, cited by printed page), NWCG PMS 505 and PMS 520, aircraft coordination (S-373 Unit 6), fire UAS standards (PMS 515, Feb 2019), FAA aeronautical terms, CAL FIRE aircraft, airtanker base (ATBM Unit 1), and Aircraft ID from photos.
+
+### Aircraft photos
+The Aircraft ID photos are freely licensed files from Wikimedia Commons (public domain or Creative Commons), kept in `images/` with each file's author, license and Commons page in `images/credits.json`. To add or change one, edit `tools/photos/photos.json` (`"pick"`: an id and the Commons `File:` name; `"search"`: Commons searches whose results are saved to `tools/photos/candidates/` for review) and run the **Photo data** workflow under Actions. It skips any file that isn't public domain, CC0, CC BY or CC BY-SA. **The `images` folder must be published next to `index.html`**, like `terrain`.

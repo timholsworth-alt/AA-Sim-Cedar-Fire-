@@ -48,7 +48,8 @@
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Rim_Fire_DC-10_Drop.png/1280px-Rim_Fire_DC-10_Drop.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "width": 1413,
   "height": 1208,
-  "file": "dc10.png"
+  "file": "dc10.jpg",
+  "note": "converted from PNG to JPEG"
  },
  "huey": {
   "title": "File:Cal Fire Super Huey during STEReO Field Testing (NHQ202105040051).jpg",
@@ -133,7 +134,8 @@
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/South_Rim_Fire_retardent_drop.jpg/1280px-South_Rim_Fire_retardent_drop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "width": 1600,
   "height": 1600,
-  "file": "rj85.jpg"
+  "file": "rj85.jpg",
+  "note": "cropped to the aircraft and drop"
  },
  "b737": {
   "title": "File:Dsc03887 653x431.jpg",
