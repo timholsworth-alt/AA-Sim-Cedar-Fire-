@@ -1,0 +1,16 @@
+{
+  "_about": "Aircraft photos for the practice tests. 'search' lists Commons searches whose results are saved as small candidates for review; 'pick' lists the chosen Commons files, downloaded to images/ with their license and credit in images/credits.json. Only freely licensed files are kept.",
+  "search": {
+    "s2t":      ["CAL FIRE S-2T", "Grumman S-2T airtanker", "S-2T Tracker fire retardant"],
+    "c130h":    ["CAL FIRE C-130H", "CAL FIRE HC-130H airtanker", "C-130 airtanker Coulson"],
+    "maffs":    ["MAFFS C-130 retardant drop"],
+    "dc10":     ["DC-10 Air Tanker", "Tanker 910 DC-10", "Tanker 911 DC-10"],
+    "rj85":     ["RJ85 airtanker", "Avro RJ85 air tanker retardant"],
+    "b737":     ["Coulson 737 Fireliner", "Boeing 737 airtanker Tanker 137"],
+    "cl415":    ["Canadair CL-415 water bomber", "CL-415 scooping"],
+    "firehawk": ["CAL FIRE S-70i", "CAL FIRE Firehawk helicopter", "Sikorsky S-70i Firehawk"],
+    "huey":     ["CAL FIRE UH-1H Super Huey", "CAL FIRE helicopter Huey"],
+    "ov10":     ["CAL FIRE OV-10", "OV-10 Bronco air attack"]
+  },
+  "pick": {}
+}
