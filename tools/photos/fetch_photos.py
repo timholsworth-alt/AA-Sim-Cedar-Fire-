@@ -3,7 +3,7 @@
 Reads tools/photos/photos.json.
   search: {key: [query, ...]}  -> tools/photos/candidates/<key>-<n>.jpg (320 px)
                                   and tools/photos/candidates.json (license, author, source)
-  pick:   {id: "File:Name.jpg"} -> images/<id>.jpg (1000 px wide at most)
+  pick:   {id: "File:Name.jpg"} -> images/<id>.jpg or .png (1000 px wide at most)
                                   and images/credits.json
 Files whose license is not public domain, CC0, CC BY or CC BY-SA are skipped.
 """
@@ -28,7 +28,8 @@ def get(url, binary=False):
                 data = r.read()
             return data if binary else json.loads(data.decode('utf-8'))
         except Exception as e:
-            log('  retry %d %s: %s' % (i + 1, url[:90], e)); time.sleep(3 * (i + 1))
+            wait = 30 * (2 ** i) if '429' in str(e) else 3 * (i + 1)
+            log('  retry %d in %ds %s: %s' % (i + 1, wait, url[:90], e)); time.sleep(wait)
     raise RuntimeError('failed ' + url)
 
 def strip(s):
@@ -58,7 +59,7 @@ def meta(page):
         'width': ii.get('width'), 'height': ii.get('height'),
     }
 
-def search(q, n=8, width=320):
+def search(q, n=6, width=320):
     p = {'action': 'query', 'format': 'json', 'generator': 'search', 'gsrsearch': 'filetype:bitmap ' + q,
          'gsrnamespace': '6', 'gsrlimit': str(n), 'prop': 'imageinfo',
          'iiprop': 'url|extmetadata|size', 'iiurlwidth': str(width)}
@@ -76,8 +77,12 @@ def main():
     cfg = json.load(open(CFG))
     if cfg.get('search'):
         os.makedirs(CAND_DIR, exist_ok=True)
-        out, seen = {}, set()
+        cj = os.path.join(ROOT, 'tools', 'photos', 'candidates.json')
+        out = json.load(open(cj)) if os.path.exists(cj) else {}
+        seen = set(m['title'] for v in out.values() for m in v)
         for key, qs in cfg['search'].items():
+            if out.get(key):
+                log('%s: kept %d earlier candidates' % (key, len(out[key]))); continue
             out[key] = []
             n = 0
             for q in qs:
@@ -89,26 +94,32 @@ def main():
                     m['file'] = '%s-%d.jpg' % (key, n)
                     m['query'] = q
                     try:
+                        time.sleep(2)
                         open(os.path.join(CAND_DIR, m['file']), 'wb').write(get(m['thumb'], True))
                     except Exception as e: log('thumb failed %s: %s' % (m['title'], e)); continue
                     out[key].append(m)
-                time.sleep(1)
+                time.sleep(8)
             log('%s: %d candidates' % (key, len(out[key])))
         json.dump(out, open(os.path.join(ROOT, 'tools', 'photos', 'candidates.json'), 'w'), indent=1)
     if cfg.get('pick'):
         os.makedirs(IMG_DIR, exist_ok=True)
-        credits = {}
+        cr = os.path.join(IMG_DIR, 'credits.json')
+        credits = json.load(open(cr)) if os.path.exists(cr) else {}
         for pid, title in cfg['pick'].items():
+            old = credits.get(pid) or {}
+            if old.get('title') == title and os.path.exists(os.path.join(IMG_DIR, old.get('file', ''))): continue
             try: m = info(title)
             except Exception as e: log('info failed %s: %s' % (title, e)); continue
             if not m['free']:
                 log('SKIP %s: license %r is not free' % (title, m['license'])); continue
+            ext = (os.path.splitext(urllib.parse.urlparse(m['thumb']).path)[1] or '.jpg').lower()
+            m['file'] = pid + ext
             try:
-                open(os.path.join(IMG_DIR, pid + '.jpg'), 'wb').write(get(m['thumb'], True))
+                open(os.path.join(IMG_DIR, m['file']), 'wb').write(get(m['thumb'], True))
             except Exception as e: log('download failed %s: %s' % (title, e)); continue
             credits[pid] = m
             log('picked %s <- %s (%s)' % (pid, title, m['license']))
-            time.sleep(1)
+            time.sleep(8)
         json.dump(credits, open(os.path.join(IMG_DIR, 'credits.json'), 'w'), indent=1)
     open(os.path.join(ROOT, 'tools', 'photos', 'last-run.log'), 'w').write('\n'.join(LOG) + '\n')
 

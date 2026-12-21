@@ -1,16 +1,38 @@
 {
   "_about": "Aircraft photos for the practice tests. 'search' lists Commons searches whose results are saved as small candidates for review; 'pick' lists the chosen Commons files, downloaded to images/ with their license and credit in images/credits.json. Only freely licensed files are kept.",
   "search": {
-    "s2t":      ["CAL FIRE S-2T", "Grumman S-2T airtanker", "S-2T Tracker fire retardant"],
-    "c130h":    ["CAL FIRE C-130H", "CAL FIRE HC-130H airtanker", "C-130 airtanker Coulson"],
-    "maffs":    ["MAFFS C-130 retardant drop"],
-    "dc10":     ["DC-10 Air Tanker", "Tanker 910 DC-10", "Tanker 911 DC-10"],
-    "rj85":     ["RJ85 airtanker", "Avro RJ85 air tanker retardant"],
-    "b737":     ["Coulson 737 Fireliner", "Boeing 737 airtanker Tanker 137"],
-    "cl415":    ["Canadair CL-415 water bomber", "CL-415 scooping"],
-    "firehawk": ["CAL FIRE S-70i", "CAL FIRE Firehawk helicopter", "Sikorsky S-70i Firehawk"],
-    "huey":     ["CAL FIRE UH-1H Super Huey", "CAL FIRE helicopter Huey"],
-    "ov10":     ["CAL FIRE OV-10", "OV-10 Bronco air attack"]
+    "maffs": [
+      "MAFFS C-130 retardant",
+      "Modular Airborne FireFighting System"
+    ],
+    "rj85": [
+      "RJ85 airtanker",
+      "Aero-Flite RJ85"
+    ],
+    "b737": [
+      "Coulson 737 Fireliner",
+      "Boeing 737 Fireliner tanker"
+    ],
+    "cl415": [
+      "CL-415 water bomber",
+      "Bombardier 415 firefighting"
+    ],
+    "firehawk": [
+      "CAL FIRE S-70i",
+      "Firehawk helicopter Los Angeles County"
+    ],
+    "huey": [
+      "CAL FIRE Super Huey",
+      "CAL FIRE UH-1H helicopter"
+    ],
+    "ov10": [
+      "CAL FIRE OV-10 Bronco",
+      "OV-10 air attack fire"
+    ]
   },
-  "pick": {}
+  "pick": {
+    "s2t": "File:CAL FIRE Chico S-2T Airtanker 93 N450DF (2024)-104A6791.jpg",
+    "c130h": "File:N466DF C-130H, CAL Fire, McClellan 07-18-26.jpg",
+    "dc10": "File:Rim Fire DC-10 Drop.png"
+  }
 }
